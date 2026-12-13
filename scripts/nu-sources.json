@@ -1,0 +1,319 @@
+{
+  "$comment": "Official National University (nu.ac.bd) honours syllabus sources for Release 1 departments. Paths relative to baseUrl, already URL-encoded. member matched by basename case-insensitive inside archive. NOTE verified 2026-12-14: nu.ac.bd lists 2024-2025 2nd-year PDFs on syllabus-honours.php but every file in honours-second-year-2024-2025/ returns HTTP 404, so 2024-2025 currently has 1st Year only. Add 2nd-year entries back when NU actually uploads them.",
+  "baseUrl": "https://www.nu.ac.bd/",
+  "departments": {
+    "physics": {
+      "title": "Physics",
+      "programme": "bsc-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BSc_Honours/Physics_First_Year_Pub_Date_12112025.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Physics.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Physics.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Physics.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Physics.doc"
+          }
+        }
+      }
+    },
+    "chemistry": {
+      "title": "Chemistry",
+      "programme": "bsc-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BSc_Honours/Chemistry_First_Year_Pub_Date_12112025.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Chemistry-1H.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Chemistry-2H.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Chemistry-3H.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Chemistry-4H.doc"
+          }
+        }
+      }
+    },
+    "bangla": {
+      "title": "Bangla",
+      "programme": "ba-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BA_Honours/Bangla_First_Year_Pub_Date_12112025.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Bangla.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Bangla.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Bangla.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Bangla.doc"
+          }
+        }
+      }
+    },
+    "english": {
+      "title": "English",
+      "programme": "ba-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BA_Honours/English_First_Year_Pub_Date_12112025.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "English.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "English.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "English.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "English.doc"
+          }
+        }
+      }
+    },
+    "accounting": {
+      "title": "Accounting",
+      "programme": "bba-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BBA_Honours/Accounting_First_Year_Pub_Date_12112025.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Accounting.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Accounting.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Accounting.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Accounting.doc"
+          }
+        }
+      }
+    },
+    "management": {
+      "title": "Management",
+      "programme": "bba-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BBA_Honours/Management_First_Year_Pub_Date_12112025.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Management.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Management.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Management.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Management.doc",
+            "note": "Management is missing from the 2013-2014 4th year archive — needs a separate official source"
+          }
+        }
+      }
+    },
+    "finance-and-banking": {
+      "title": "Finance & Banking",
+      "programme": "bba-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BBA_Honours/Finance_and_Banking_First_Year_Pub_Date_12112025.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Finance and Banking.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Finance and Banking.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Finance and Banking.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Finance and Banking.doc"
+          }
+        }
+      }
+    },
+    "marketing": {
+      "title": "Marketing",
+      "programme": "bba-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BBA_Honours/Marketing_First_Year_Pub_Date_12112025.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Marketing.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Marketing.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Marketing.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Marketing.doc"
+          }
+        }
+      }
+    }
+  }
+}

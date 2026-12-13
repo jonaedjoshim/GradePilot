@@ -1,0 +1,3 @@
+# Dev-only dependencies for scripts/extract-nu-syllabus.py
+# The app itself has no Python dependency.
+pypdf>=5.0
