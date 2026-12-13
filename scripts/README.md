@@ -41,7 +41,7 @@ Without Word, LibreOffice works too:
   lists files under `honours-second-year-2024-2025/` but every one returns
   HTTP 404. Only 1st-year 2024-2025 PDFs actually download. Entries were
   removed from `nu-sources.json` until NU uploads them.
-- **Management 2013-2014 4th year** is missing from the official 4th-year ZIP.
+- **Management 2013-2014 4th year** member is misspelled `Managment.doc` in the official ZIP.
 - Old-syllabus `.doc` tables sometimes merge "or" (either/or) papers into one
   title cell, and some codes lose their marks cell. The parser prints warnings
   for these — treat every warning as "check by hand against the source".
