@@ -34,3 +34,6 @@ Thumbs.db
 
 # Local agent instructions
 AGENTS.md
+
+# Local working notes (plans, scratch data — never pushed)
+local/
