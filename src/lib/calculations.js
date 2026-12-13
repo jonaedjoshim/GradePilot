@@ -2,6 +2,9 @@ import { GRADE_POINTS } from "../data/gradeData.js";
 
 export const MAX_GPA = 4.0;
 
+// A subject counts toward GPA/CGPA only when it has a name, a real grade,
+// and positive credit. Ungraded preset subjects (grade "") and non-credit
+// courses (credit 0) are therefore excluded from every calculation below.
 export function isValidSubject(subject) {
   if (!subject || typeof subject !== "object") {
     return false;

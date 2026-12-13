@@ -8,6 +8,7 @@ import {
   calculatePredictedCGPA,
   calculateRequiredGPA,
   calculateImprovementCGPA,
+  isValidSubject,
 } from "./calculations.js";
 
 const subjects = [
@@ -105,4 +106,77 @@ test("ignores invalid subjects", () => {
 
   assert.equal(result.gpa, 0);
   assert.equal(result.totalCredits, 0);
+});
+
+const presetSubjects = [
+  ...subjects,
+  {
+    id: "3",
+    name: "Mechanics",
+    credit: 4,
+    grade: "",
+    yearSemester: "1st Year",
+    courseCode: "212701",
+    type: "core",
+  },
+  {
+    id: "4",
+    name: "English (Compulsory)",
+    credit: 0,
+    grade: "",
+    yearSemester: "2nd Year",
+    courseCode: "221109",
+    type: "compulsory",
+    nonCredit: true,
+  },
+];
+
+test("excludes ungraded and non-credit preset subjects from GPA", () => {
+  assert.equal(isValidSubject(presetSubjects[2]), false);
+  assert.equal(isValidSubject(presetSubjects[3]), false);
+  assert.equal(
+    isValidSubject({ ...presetSubjects[3], grade: "A" }),
+    false,
+  );
+
+  const result = calculateGPA(presetSubjects);
+
+  assert.equal(result.gpa, 3.38);
+  assert.equal(result.totalCredits, 6);
+  assert.equal(result.subjectCount, 2);
+});
+
+test("all-ungraded subjects produce zero GPA but keep previous CGPA", () => {
+  const ungradedOnly = presetSubjects.slice(2);
+
+  const gpa = calculateGPA(ungradedOnly);
+  assert.equal(gpa.gpa, 0);
+  assert.equal(gpa.totalCredits, 0);
+  assert.equal(gpa.subjectCount, 0);
+
+  const cgpa = calculateCGPA(ungradedOnly, 3.25, 60);
+  assert.equal(cgpa.cgpa, 3.25);
+  assert.equal(cgpa.totalCredits, 60);
+  assert.equal(cgpa.currentCredits, 0);
+  assert.equal(cgpa.subjectCount, 0);
+});
+
+test("group GPA ignores periods with only ungraded subjects", () => {
+  const groups = calculateGroupGPA(presetSubjects);
+
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].gpa, 3.38);
+  assert.equal(groups[0].subjectCount, 2);
+});
+
+test("improvement simulation does not count ungraded subjects", () => {
+  const result = calculateImprovementCGPA({
+    subjects: presetSubjects,
+    selectedIds: ["1", "3"],
+    improvementGrade: "A+",
+  });
+
+  // Subject 1 improves A -> A+; the ungraded selected subject stays excluded.
+  assert.equal(result.subjectCount, 2);
+  assert.equal(result.totalCredits, 6);
 });

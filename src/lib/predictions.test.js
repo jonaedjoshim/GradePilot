@@ -6,6 +6,7 @@ import {
   calculateRequiredGPA,
   getPredictionDifficulty,
 } from "./predictions.js";
+import { calculateCGPA } from "./calculations.js";
 
 test("predicts future CGPA using weighted credits", () => {
   const result = predictCGPA({
@@ -69,4 +70,42 @@ test("classifies prediction difficulty", () => {
   assert.equal(getPredictionDifficulty(4.5).label, "Not achievable");
 
   assert.equal(getPredictionDifficulty(3.8).label, "Very challenging");
+});
+
+test("completed credits derived from subjects exclude ungraded preset courses", () => {
+  // PredictionPage feeds predictCGPA with calculateCGPA() output; ungraded
+  // preset rows must not inflate completed credits.
+  const current = calculateCGPA([
+    {
+      id: "1",
+      name: "Mechanics",
+      credit: 4,
+      grade: "A+",
+      yearSemester: "1st Year",
+      courseCode: "212701",
+      type: "core",
+    },
+    {
+      id: "2",
+      name: "Heat, Thermodynamics and Radiation",
+      credit: 4,
+      grade: "",
+      yearSemester: "1st Year",
+      courseCode: "212705",
+      type: "core",
+    },
+  ]);
+
+  assert.equal(current.cgpa, 4);
+  assert.equal(current.totalCredits, 4);
+
+  const result = predictCGPA({
+    currentCGPA: current.cgpa,
+    completedCredits: current.totalCredits,
+    expectedGPA: 3,
+    futureCredits: 12,
+  });
+
+  assert.equal(result.cgpa, 3.25);
+  assert.equal(result.totalCredits, 16);
 });
