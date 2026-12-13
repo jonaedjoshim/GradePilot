@@ -1,0 +1,250 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  expandPreset,
+  getSyllabusProgress,
+  listDepartments,
+  loadSyllabus,
+  mergePreset,
+  suggestSession,
+} from "./syllabus.js";
+
+function createIdFactory(prefix = "row") {
+  let counter = 0;
+  return () => `${prefix}-${++counter}`;
+}
+
+test("listDepartments returns a defensive copy of the registry", () => {
+  const departments = listDepartments();
+  assert.ok(departments.length >= 8);
+  assert.ok(departments.some((department) => department.slug === "physics"));
+
+  departments[0].sessions.push("1999-2000");
+  assert.ok(!listDepartments()[0].sessions.includes("1999-2000"));
+});
+
+test("loadSyllabus loads a registered dataset", async () => {
+  const dataset = await loadSyllabus("physics", "2024-2025");
+  assert.equal(dataset.department, "physics");
+  assert.equal(dataset.session, "2024-2025");
+  await assert.rejects(() => loadSyllabus("physics", "1999-2000"));
+});
+
+test("suggestSession maps admission years to syllabus sessions", () => {
+  assert.equal(suggestSession(2024), "2024-2025");
+  assert.equal(suggestSession("2025-2026"), "2024-2025");
+  assert.equal(suggestSession(2023), "2013-2014");
+  assert.equal(suggestSession("2019-2020"), "2013-2014");
+  assert.equal(suggestSession(" 2024-25 "), "2024-2025");
+  assert.equal(suggestSession(""), null);
+  assert.equal(suggestSession("unknown"), null);
+  assert.equal(suggestSession(null), null);
+  assert.equal(suggestSession(undefined), null);
+});
+
+test("expandPreset loads fixed courses plus selected packages, ungraded", async () => {
+  const dataset = await loadSyllabus("physics", "2024-2025");
+  const rows = expandPreset(
+    dataset,
+    { years: ["1st Year"], selectedPackages: { allied: ["A", "C"] } },
+    createIdFactory(),
+  );
+
+  assert.equal(rows.length, 11);
+  assert.deepEqual(
+    rows.map((row) => row.courseCode),
+    [
+      "212701",
+      "212703",
+      "212705",
+      "212706",
+      "219901",
+      "219903",
+      "219904",
+      "213709",
+      "213711",
+      "213607",
+      "213610",
+    ],
+  );
+  assert.ok(rows.every((row) => row.grade === ""));
+  assert.ok(rows.every((row) => row.yearSemester === "1st Year"));
+  assert.equal(rows.reduce((sum, row) => sum + row.credit, 0), 36);
+  assert.deepEqual(rows[0], {
+    id: "row-1",
+    name: "Mechanics",
+    credit: 4,
+    grade: "",
+    yearSemester: "1st Year",
+    courseCode: "212701",
+    type: "core",
+  });
+  assert.equal(rows.find((row) => row.courseCode === "212706").type, "practical");
+  assert.equal(rows.find((row) => row.courseCode === "219904").type, "practical");
+  assert.equal(rows.find((row) => row.courseCode === "219901").type, "compulsory");
+});
+
+test("expandPreset without package selection loads only fixed courses", async () => {
+  const dataset = await loadSyllabus("physics", "2024-2025");
+  const rows = expandPreset(dataset, { years: ["1st Year"] }, createIdFactory());
+  assert.equal(rows.length, 7);
+  assert.ok(!rows.some((row) => row.courseCode === "213709"));
+});
+
+test("expandPreset supports multiple years and keeps non-credit flag", async () => {
+  const dataset = await loadSyllabus("bangla", "2013-2014");
+  const rows = expandPreset(
+    dataset,
+    { years: ["2nd Year"], selectedPackages: { allied: ["sociology-of-bangladesh"] } },
+    createIdFactory(),
+  );
+
+  const english = rows.find((row) => row.courseCode === "221109");
+  assert.equal(english.credit, 0);
+  assert.equal(english.nonCredit, true);
+  assert.equal(english.type, "compulsory");
+  assert.ok(rows.some((row) => row.courseCode === "222009"));
+  assert.ok(!rows.some((row) => row.courseCode === "222115"));
+  assert.ok(rows.some((row) => row.courseCode === "221909"));
+});
+
+test("expandPreset rejects unknown years, packages, and over-selection", async () => {
+  const dataset = await loadSyllabus("physics", "2024-2025");
+
+  assert.throws(
+    () => expandPreset(dataset, { years: ["5th Year"] }, createIdFactory()),
+    /Unknown year/,
+  );
+  assert.throws(
+    () =>
+      expandPreset(
+        dataset,
+        { years: ["1st Year"], selectedPackages: { allied: ["Z"] } },
+        createIdFactory(),
+      ),
+    /Unknown package/,
+  );
+  assert.throws(
+    () =>
+      expandPreset(
+        dataset,
+        { years: ["1st Year"], selectedPackages: { allied: ["A", "B", "C"] } },
+        createIdFactory(),
+      ),
+    /at most 2/,
+  );
+  assert.throws(() => expandPreset(null), /requires a syllabus dataset/);
+});
+
+test("mergePreset preserves grades by courseCode and keeps custom subjects", async () => {
+  const dataset = await loadSyllabus("physics", "2024-2025");
+  const incoming = expandPreset(
+    dataset,
+    { years: ["1st Year"], selectedPackages: { allied: ["A", "B"] } },
+    createIdFactory(),
+  );
+
+  const existing = [
+    {
+      id: "keep-mechanics",
+      name: "Old Mechanics Name",
+      credit: 3,
+      grade: "A+",
+      yearSemester: "1st Year",
+      courseCode: "212701",
+      type: "core",
+    },
+    {
+      id: "removed-course",
+      name: "Removed Course",
+      credit: 2,
+      grade: "B",
+      yearSemester: "1st Year",
+      courseCode: "212799",
+      type: "core",
+    },
+    {
+      id: "custom-1",
+      name: "My Custom Subject",
+      credit: 3,
+      grade: "A-",
+      yearSemester: "1st Year",
+      courseCode: null,
+      type: "custom",
+    },
+  ];
+
+  const merged = mergePreset(existing, incoming);
+  const mechanics = merged.find((row) => row.courseCode === "212701");
+  assert.equal(mechanics.id, "keep-mechanics");
+  assert.equal(mechanics.grade, "A+");
+  assert.equal(mechanics.name, "Mechanics");
+  assert.equal(mechanics.credit, 4);
+
+  const removed = merged.find((row) => row.id === "removed-course");
+  assert.equal(removed.courseCode, null);
+  assert.equal(removed.type, "custom");
+  assert.equal(removed.grade, "B");
+  assert.equal(removed.name, "Removed Course");
+
+  const custom = merged.find((row) => row.id === "custom-1");
+  assert.equal(custom.name, "My Custom Subject");
+  assert.equal(custom.grade, "A-");
+  assert.equal(custom.courseCode, null);
+
+  const presetCodes = merged.map((row) => row.courseCode).filter(Boolean);
+  assert.equal(new Set(presetCodes).size, presetCodes.length);
+  assert.equal(merged.length, incoming.length + 2);
+});
+
+test("mergePreset keeps a switched package's grades by code", async () => {
+  const dataset = await loadSyllabus("physics", "2024-2025");
+  const firstLoad = expandPreset(
+    dataset,
+    { years: ["1st Year"], selectedPackages: { allied: ["A", "B"] } },
+    createIdFactory(),
+  ).map((row) => (row.courseCode === "212807" ? { ...row, grade: "B+" } : row));
+
+  const secondLoad = expandPreset(
+    dataset,
+    { years: ["1st Year"], selectedPackages: { allied: ["A", "C"] } },
+    createIdFactory("second"),
+  );
+  const merged = mergePreset(firstLoad, secondLoad);
+  const switchedOut = firstLoad.find((row) => row.courseCode === "212807");
+  const kept = merged.find((row) => row.id === switchedOut.id);
+  assert.equal(kept.grade, "B+");
+  assert.equal(kept.courseCode, null);
+  assert.equal(kept.type, "custom");
+  assert.ok(merged.some((row) => row.courseCode === "213607"));
+});
+
+test("getSyllabusProgress counts only graded preset subjects in the period", () => {
+  const subjects = [
+    { id: "1", courseCode: "212701", grade: "A+", credit: 4, yearSemester: "1st Year" },
+    { id: "2", courseCode: "212703", grade: "", credit: 4, yearSemester: "1st Year" },
+    { id: "3", courseCode: null, grade: "A", credit: 3, yearSemester: "1st Year" },
+    { id: "4", courseCode: "222701", grade: "B", credit: 4, yearSemester: "2nd Year" },
+  ];
+
+  assert.deepEqual(getSyllabusProgress(subjects, "1st Year"), {
+    graded: 1,
+    total: 2,
+    gradedCredits: 4,
+    totalCredits: 8,
+    complete: false,
+  });
+
+  const completed = subjects.map((subject) =>
+    subject.id === "2" ? { ...subject, grade: "B-" } : subject,
+  );
+  assert.equal(getSyllabusProgress(completed, "1st Year").complete, true);
+  assert.deepEqual(getSyllabusProgress([], "1st Year"), {
+    graded: 0,
+    total: 0,
+    gradedCredits: 0,
+    totalCredits: 0,
+    complete: false,
+  });
+});
