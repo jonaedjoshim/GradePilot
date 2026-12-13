@@ -57,6 +57,8 @@ export const DEFAULT_SUBJECT = () => ({
   id: crypto.randomUUID(),
   name: '',
   credit: 3,
-  grade: 'B+',
+  grade: '',
   yearSemester: '1st Year - 1st Semester',
+  courseCode: null,
+  type: 'custom',
 });

@@ -8,7 +8,14 @@ import {
 } from "../data/universityData.js";
 
 const STORAGE_KEY = "gradepilot_state";
-const STORAGE_VERSION = 2;
+// v3: subjects gain courseCode/type (preset vs custom) and may be ungraded
+// (grade ""). Older saved subjects are migrated by normalizeSubject below:
+// missing courseCode -> null, missing/invalid type -> "custom", missing or
+// invalid grade -> "" (previously these silently became "B+").
+const STORAGE_VERSION = 3;
+
+const SUBJECT_TYPES = new Set(["core", "practical", "compulsory", "optional", "custom"]);
+const COURSE_CODE_RE = /^\d{6}$/;
 
 const PROFILE_FIELDS = [
   "subjects",
@@ -103,9 +110,23 @@ function normalizeSubject(subject, university) {
 
     credit: validCredit ? credit : 3,
 
-    grade: Object.hasOwn(GRADE_POINTS, subject.grade) ? subject.grade : "B+",
+    // "" means not graded yet (preset syllabus subjects); invalid/missing
+    // grades normalize to "" instead of inventing a "B+".
+    grade:
+      subject.grade !== "" && Object.hasOwn(GRADE_POINTS, subject.grade)
+        ? subject.grade
+        : "",
 
     yearSemester: normalizePeriod(subject.yearSemester, university),
+
+    courseCode:
+      typeof subject.courseCode === "string" && COURSE_CODE_RE.test(subject.courseCode)
+        ? subject.courseCode
+        : null,
+
+    type: SUBJECT_TYPES.has(subject.type) ? subject.type : "custom",
+
+    ...(subject.nonCredit === true ? { nonCredit: true } : {}),
   };
 }
 

@@ -24,15 +24,19 @@ function isMeaningfulSubject(subject) {
     return false;
   }
 
+  // Ungraded subjects (empty default rows, freshly loaded preset courses)
+  // are not meaningful user data on their own — only a chosen grade counts.
+  const grade = typeof subject.grade === "string" ? subject.grade.trim() : "";
+
+  if (grade === "") {
+    return false;
+  }
+
   if (typeof subject.name === "string" && subject.name.trim() !== "") {
     return true;
   }
 
-  if (
-    typeof subject.grade === "string" &&
-    subject.grade !== "" &&
-    subject.grade !== "B+"
-  ) {
+  if (grade !== "B+") {
     return true;
   }
 

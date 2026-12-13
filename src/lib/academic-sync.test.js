@@ -47,6 +47,30 @@ test("ignores empty default subjects when detecting meaningful data", () => {
   assert.equal(hasMeaningfulAcademicState(createState()), false);
 });
 
+test("ignores ungraded preset subjects but counts them once graded", () => {
+  const ungradedPreset = {
+    id: "preset-1",
+    name: "Mechanics",
+    credit: 4,
+    grade: "",
+    yearSemester: "1st Year",
+    courseCode: "212701",
+    type: "core",
+  };
+
+  assert.equal(
+    hasMeaningfulAcademicState(createState({ subjects: [ungradedPreset] })),
+    false,
+  );
+
+  assert.equal(
+    hasMeaningfulAcademicState(
+      createState({ subjects: [{ ...ungradedPreset, grade: "B+" }] }),
+    ),
+    true,
+  );
+});
+
 test("detects named subjects and profile values as meaningful data", () => {
   assert.equal(
     hasMeaningfulAcademicState(
