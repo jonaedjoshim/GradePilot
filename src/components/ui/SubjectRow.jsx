@@ -1,7 +1,24 @@
 import { memo } from "react";
-import { Trash2 } from "lucide-react";
+import { Lock, Trash2 } from "lucide-react";
 import { GRADE_LIST, GRADE_POINTS } from "../../data/gradeData";
 import { getAcademicPeriods } from "../../data/universityData";
+
+function LockedField({ label, value, title }) {
+  return (
+    <div className="min-w-0">
+      <span className="gp-label block">{label}</span>
+      <div
+        className="gp-input flex items-center justify-between gap-2 bg-(--gp-surface-2)"
+        title={title ?? value}
+      >
+        <span className="truncate text-sm" style={{ color: "var(--gp-text)" }}>
+          {value}
+        </span>
+        <Lock size={14} className="shrink-0" style={{ color: "var(--gp-text-muted)" }} />
+      </div>
+    </div>
+  );
+}
 
 function SubjectRow({
   subject,
@@ -13,6 +30,8 @@ function SubjectRow({
 }) {
   const periods = getAcademicPeriods(university);
   const inputId = `subject-${subject.id}`;
+  const isPreset = Boolean(subject.courseCode);
+  const isUngraded = !subject.grade;
 
   const handleChange = (field) => (event) => {
     const value =
@@ -41,12 +60,36 @@ function SubjectRow({
             {index + 1}
           </span>
 
-          <span
-            className="text-xs font-semibold"
-            style={{ color: "var(--gp-text-secondary)" }}
-          >
-            Subject {index + 1}
-          </span>
+          {isPreset ? (
+            <span className="flex min-w-0 flex-wrap items-center gap-2">
+              <span
+                className="font-mono text-xs font-bold tracking-wide"
+                style={{ color: "var(--gp-primary)" }}
+              >
+                {subject.courseCode}
+              </span>
+              <span
+                className="truncate text-xs font-semibold"
+                style={{ color: "var(--gp-text)" }}
+                title={subject.name}
+              >
+                {subject.name}
+              </span>
+              {subject.nonCredit && (
+                <span className="gp-badge gp-badge-warning">Non-credit</span>
+              )}
+              {isUngraded && (
+                <span className="gp-badge gp-badge-warning">Not graded</span>
+              )}
+            </span>
+          ) : (
+            <span
+              className="text-xs font-semibold"
+              style={{ color: "var(--gp-text-secondary)" }}
+            >
+              Subject {index + 1}
+            </span>
+          )}
         </div>
 
         <button
@@ -63,39 +106,52 @@ function SubjectRow({
       </div>
 
       <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_90px_140px_minmax(0,1fr)]">
-        <div className="min-w-0">
-          <label htmlFor={`${inputId}-name`} className="gp-label">
-            Subject Name
-          </label>
+        {isPreset ? (
+          <LockedField label="Course" value={subject.name ?? ""} />
+        ) : (
+          <div className="min-w-0">
+            <label htmlFor={`${inputId}-name`} className="gp-label">
+              Subject Name
+            </label>
 
-          <input
-            id={`${inputId}-name`}
-            type="text"
-            value={subject.name ?? ""}
-            onChange={handleChange("name")}
-            placeholder="e.g. Mathematics"
-            autoComplete="off"
-            maxLength={150}
-            className="gp-input"
+            <input
+              id={`${inputId}-name`}
+              type="text"
+              value={subject.name ?? ""}
+              onChange={handleChange("name")}
+              placeholder="e.g. Mathematics"
+              autoComplete="off"
+              maxLength={150}
+              className="gp-input"
+            />
+          </div>
+        )}
+
+        {isPreset ? (
+          <LockedField
+            label="Credits"
+            value={
+              Number(subject.credit) === 0 ? "Non-credit" : `${subject.credit} credits`
+            }
           />
-        </div>
+        ) : (
+          <div className="min-w-0">
+            <label htmlFor={`${inputId}-credit`} className="gp-label">
+              Credits
+            </label>
 
-        <div className="min-w-0">
-          <label htmlFor={`${inputId}-credit`} className="gp-label">
-            Credits
-          </label>
-
-          <input
-            id={`${inputId}-credit`}
-            type="number"
-            min="0"
-            max="30"
-            step="0.5"
-            value={subject.credit ?? ""}
-            onChange={handleChange("credit")}
-            className="gp-input"
-          />
-        </div>
+            <input
+              id={`${inputId}-credit`}
+              type="number"
+              min="0"
+              max="30"
+              step="0.5"
+              value={subject.credit ?? ""}
+              onChange={handleChange("credit")}
+              className="gp-input"
+            />
+          </div>
+        )}
 
         <div className="min-w-0">
           <label htmlFor={`${inputId}-grade`} className="gp-label">
@@ -104,10 +160,11 @@ function SubjectRow({
 
           <select
             id={`${inputId}-grade`}
-            value={subject.grade}
+            value={subject.grade ?? ""}
             onChange={handleChange("grade")}
             className="gp-input cursor-pointer"
           >
+            <option value="">Select grade</option>
             {GRADE_LIST.map((grade) => (
               <option key={grade} value={grade}>
                 {grade} · {GRADE_POINTS[grade].toFixed(2)}
@@ -116,24 +173,31 @@ function SubjectRow({
           </select>
         </div>
 
-        <div className="min-w-0">
-          <label htmlFor={`${inputId}-period`} className="gp-label">
-            {university === "national" ? "Academic Year" : "Semester"}
-          </label>
-
-          <select
-            id={`${inputId}-period`}
+        {isPreset ? (
+          <LockedField
+            label={university === "national" ? "Academic Year" : "Semester"}
             value={subject.yearSemester}
-            onChange={handleChange("yearSemester")}
-            className="gp-input cursor-pointer"
-          >
-            {periods.map((period) => (
-              <option key={period} value={period}>
-                {period}
-              </option>
-            ))}
-          </select>
-        </div>
+          />
+        ) : (
+          <div className="min-w-0">
+            <label htmlFor={`${inputId}-period`} className="gp-label">
+              {university === "national" ? "Academic Year" : "Semester"}
+            </label>
+
+            <select
+              id={`${inputId}-period`}
+              value={subject.yearSemester}
+              onChange={handleChange("yearSemester")}
+              className="gp-input cursor-pointer"
+            >
+              {periods.map((period) => (
+                <option key={period} value={period}>
+                  {period}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
     </div>
   );

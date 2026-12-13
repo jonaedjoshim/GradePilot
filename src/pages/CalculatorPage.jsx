@@ -27,7 +27,7 @@ import LoginPromptModal from "../components/auth/LoginPromptModal";
 import SubjectRow from "../components/ui/SubjectRow";
 import UniversitySelector from "../components/ui/UniversitySelector";
 import SyllabusLoaderModal from "../components/syllabus/SyllabusLoaderModal";
-import { mergePreset } from "../lib/syllabus";
+import { mergePreset, getSyllabusProgress } from "../lib/syllabus";
 import { GRADE_POINTS, DEFAULT_SUBJECT } from "../data/gradeData";
 import {
   getAcademicPeriods,
@@ -404,6 +404,41 @@ export default function CalculatorPage() {
     });
   };
 
+  const handleClearYearPreset = async (period) => {
+    const presetInPeriod = subjects.filter(
+      (subject) => subject.courseCode && subject.yearSemester === period,
+    );
+
+    if (presetInPeriod.length === 0) return;
+
+    const gradedCount = presetInPeriod.filter((subject) => subject.grade).length;
+
+    const result = await Swal.fire({
+      title: `Clear ${period} syllabus courses?`,
+      text: `This removes ${presetInPeriod.length} preset course(s)${
+        gradedCount > 0 ? `, including ${gradedCount} graded course(s)` : ""
+      }. Your custom subjects in this year will stay.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: "Clear courses",
+    });
+
+    if (!result.isConfirmed) return;
+
+    dispatch({
+      type: "SET_SUBJECTS",
+      payload: subjects.filter(
+        (subject) => !(subject.courseCode && subject.yearSemester === period),
+      ),
+    });
+
+    toast.success(`${period} preset courses cleared`, {
+      id: "gradepilot-clear-year",
+    });
+  };
+
   const handleReset = async () => {
     const result = await Swal.fire({
       title: "Reset academic results?",
@@ -695,6 +730,7 @@ export default function CalculatorPage() {
                     );
 
                     const stats = getPeriodStats(periodSubjects);
+                    const progress = getSyllabusProgress(subjects, period);
                     const collapsed = collapsedPeriods[period];
 
                     return (
@@ -710,7 +746,7 @@ export default function CalculatorPage() {
                           className="flex w-full items-center justify-between gap-3 p-4 text-left"
                           style={{ background: "var(--gp-surface-2)" }}
                         >
-                          <div className="flex min-w-0 items-center gap-2">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
                             {collapsed ? (
                               <ChevronRight size={17} />
                             ) : (
@@ -727,6 +763,19 @@ export default function CalculatorPage() {
                             <span className="gp-badge gp-badge-primary">
                               {stats.count}
                             </span>
+
+                            {progress.total > 0 && (
+                              <span
+                                className={`gp-badge ${
+                                  progress.complete
+                                    ? "gp-badge-success"
+                                    : "gp-badge-warning"
+                                }`}
+                              >
+                                {progress.graded}/{progress.total} graded ·{" "}
+                                {progress.gradedCredits}/{progress.totalCredits} cr
+                              </span>
+                            )}
                           </div>
 
                           <div className="shrink-0 text-right">
@@ -771,14 +820,38 @@ export default function CalculatorPage() {
                               </p>
                             )}
 
-                            <button
-                              type="button"
-                              onClick={() => handleAddToPeriod(period)}
-                              className="gp-btn gp-btn-secondary w-full sm:w-auto"
-                            >
-                              <Plus size={16} />
-                              Add Subject
-                            </button>
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleAddToPeriod(period)}
+                                className="gp-btn gp-btn-secondary w-full sm:w-auto"
+                              >
+                                <Plus size={16} />
+                                Add Subject
+                              </button>
+
+                              {progress.total > 0 && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => setSyllabusLoaderOpen(true)}
+                                    className="gp-btn gp-btn-secondary w-full sm:w-auto"
+                                  >
+                                    <BookOpen size={16} />
+                                    Change syllabus
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleClearYearPreset(period)}
+                                    className="gp-btn gp-btn-ghost w-full sm:w-auto"
+                                    style={{ color: "var(--gp-danger)" }}
+                                  >
+                                    Clear this year
+                                  </button>
+                                </>
+                              )}
+                            </div>
                           </div>
                         )}
                       </div>
