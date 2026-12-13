@@ -61,6 +61,10 @@ function normalizeNumber(value) {
   return String(Number(value));
 }
 
+const SUBJECT_TYPES = new Set(["core", "practical", "compulsory", "optional", "custom"]);
+
+const COURSE_CODE_RE = /^\d{6}$/;
+
 function validateSubject(subject, university) {
   if (!isPlainObject(subject)) {
     return null;
@@ -90,7 +94,28 @@ function validateSubject(subject, university) {
     return null;
   }
 
-  if (!GRADE_POINTS.has(subject.grade)) {
+  // Ungraded syllabus subjects carry grade "" until the student picks a grade.
+  if (subject.grade !== "" && !GRADE_POINTS.has(subject.grade)) {
+    return null;
+  }
+
+  let courseCode = null;
+  if (subject.courseCode !== null && subject.courseCode !== undefined) {
+    if (typeof subject.courseCode !== "string" || !COURSE_CODE_RE.test(subject.courseCode)) {
+      return null;
+    }
+    courseCode = subject.courseCode;
+  }
+
+  let type = "custom";
+  if (subject.type !== null && subject.type !== undefined) {
+    if (!SUBJECT_TYPES.has(subject.type)) {
+      return null;
+    }
+    type = subject.type;
+  }
+
+  if (subject.nonCredit !== undefined && typeof subject.nonCredit !== "boolean") {
     return null;
   }
 
@@ -104,6 +129,9 @@ function validateSubject(subject, university) {
     credit: Number(subject.credit),
     grade: subject.grade,
     yearSemester: subject.yearSemester,
+    courseCode,
+    type,
+    ...(subject.nonCredit === true ? { nonCredit: true } : {}),
   };
 }
 
