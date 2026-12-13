@@ -42,6 +42,12 @@ export const NU_DEPARTMENTS = [
     programme: "bba-honours",
     sessions: ["2024-2025", "2013-2014"],
   },
+  {
+    slug: "finance-and-banking",
+    title: "Finance & Banking",
+    programme: "bba-honours",
+    sessions: ["2024-2025", "2013-2014"],
+  },
 ];
 
 const LOADERS = {
@@ -57,6 +63,10 @@ const LOADERS = {
   "accounting/2013-2014": () => import("./departments/accounting/2013-2014.js"),
   "management/2024-2025": () => import("./departments/management/2024-2025.js"),
   "management/2013-2014": () => import("./departments/management/2013-2014.js"),
+  "finance-and-banking/2024-2025": () =>
+    import("./departments/finance-and-banking/2024-2025.js"),
+  "finance-and-banking/2013-2014": () =>
+    import("./departments/finance-and-banking/2013-2014.js"),
 };
 
 export function isValidNuDepartment(slug) {
