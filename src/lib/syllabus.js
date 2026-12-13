@@ -114,12 +114,22 @@ export function expandPreset(dataset, selections = {}, createId) {
   return rows;
 }
 
+function isEmptyPlaceholderSubject(subject) {
+  return (
+    !subject?.courseCode &&
+    !(typeof subject.name === "string" && subject.name.trim()) &&
+    !(typeof subject.grade === "string" && subject.grade.trim())
+  );
+}
+
 /**
  * Merge freshly expanded preset rows into existing subjects.
  * - same courseCode: keep the existing id and grade, refresh the other fields
  * - preset code no longer present: keep the subject as a custom row
  *   (courseCode cleared, grade preserved) so user data is never deleted
- * - custom subjects (no courseCode) pass through untouched
+ * - custom subjects (no courseCode) pass through untouched, except empty
+ *   placeholders (no name and no grade — e.g. the default seeded rows),
+ *   which are dropped so they don't appear as blank extra inputs
  */
 export function mergePreset(existingSubjects = [], incomingRows = []) {
   const existingByCode = new Map();
@@ -156,7 +166,7 @@ export function mergePreset(existingSubjects = [], incomingRows = []) {
     }
     if (subject?.courseCode) {
       merged.push({ ...subject, courseCode: null, type: "custom" });
-    } else {
+    } else if (!isEmptyPlaceholderSubject(subject)) {
       merged.push(subject);
     }
   }

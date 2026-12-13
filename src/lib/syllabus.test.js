@@ -198,6 +198,59 @@ test("mergePreset preserves grades by courseCode and keeps custom subjects", asy
   assert.equal(merged.length, incoming.length + 2);
 });
 
+test("mergePreset drops empty placeholder subjects but keeps named or graded customs", async () => {
+  const dataset = await loadSyllabus("physics", "2024-2025");
+  const incoming = expandPreset(
+    dataset,
+    { years: ["1st Year"], selectedPackages: { allied: ["A", "B"] } },
+    createIdFactory(),
+  );
+
+  const emptyPlaceholder = (id) => ({
+    id,
+    name: "",
+    credit: 3,
+    grade: "",
+    yearSemester: "1st Year",
+    courseCode: null,
+    type: "custom",
+  });
+
+  const existing = [
+    emptyPlaceholder("empty-1"),
+    emptyPlaceholder("empty-2"),
+    emptyPlaceholder("empty-3"),
+    {
+      id: "named-ungraded",
+      name: "My Subject",
+      credit: 3,
+      grade: "",
+      yearSemester: "2nd Year",
+      courseCode: null,
+      type: "custom",
+    },
+    {
+      id: "unnamed-graded",
+      name: "",
+      credit: 3,
+      grade: "A",
+      yearSemester: "1st Year",
+      courseCode: null,
+      type: "custom",
+    },
+  ];
+
+  const merged = mergePreset(existing, incoming);
+  const ids = merged.map((subject) => subject.id);
+
+  assert.ok(!ids.includes("empty-1"));
+  assert.ok(!ids.includes("empty-2"));
+  assert.ok(!ids.includes("empty-3"));
+  assert.ok(ids.includes("named-ungraded"));
+  assert.ok(ids.includes("unnamed-graded"));
+  assert.equal(merged.length, incoming.length + 2);
+});
+
 test("mergePreset keeps a switched package's grades by code", async () => {
   const dataset = await loadSyllabus("physics", "2024-2025");
   const firstLoad = expandPreset(
