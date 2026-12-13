@@ -6,12 +6,13 @@
 // - 1st Year: a vertically merged title cell joins three titles with "or"
 //   across codes 212009/212111/211909 -> choose one (positional mapping;
 //   212009 "Introducing Sociology" is confirmed by its detailed section).
-// - 2nd Year: the marks table is inconsistent (it lists code 222109 with no
-//   title/detail, while the detailed sections give exactly three allied
-//   papers: 222009 Sociology of Bangladesh, 222115 Bangladesh Society and
-//   Culture, 221909 Political Organisation...). Credit/marks totals (600/24)
-//   require core 4 + allied 2, so the group below is choose-2-of-3 using the
-//   detailed-section titles. Flagged for owner review.
+// - 2nd Year: the marks table lists code 222109 with no title/detail, while
+//   the detailed sections give three allied papers (222009 Sociology of
+//   Bangladesh, 222115 Bangladesh Society and Culture, 221909 Political
+//   Organisation...). The English department's identical table (rows verified
+//   via Word COM) shows a merged either/or block for 222009/222115 plus a
+//   separate required 221909 row, so 221909 is modelled as required and the
+//   group below is choose-one-of-two. Totals (600 marks / 24 credits) match.
 export default {
   department: "bangla",
   title: "Bangla",
@@ -104,6 +105,12 @@ export default {
         { code: "221005", title: "Bengali Poetry-2", credits: 4, type: "core" },
         { code: "221007", title: "Bengali Drama-1", credits: 4, type: "core" },
         {
+          code: "221909",
+          title: "Political Organization and the Political System of UK and USA",
+          credits: 4,
+          type: "core",
+        },
+        {
           code: "221109",
           title: "English (Compulsory)",
           credits: 0,
@@ -114,8 +121,8 @@ export default {
       optionGroups: [
         {
           id: "allied",
-          label: "Allied papers (choose any two)",
-          choose: 2,
+          label: "Sociology of Bangladesh or Bangladesh Society and Culture (choose one)",
+          choose: 1,
           packages: [
             {
               id: "sociology-of-bangladesh",
@@ -136,18 +143,6 @@ export default {
                 {
                   code: "222115",
                   title: "Bangladesh Society and Culture",
-                  credits: 4,
-                  type: "optional",
-                },
-              ],
-            },
-            {
-              id: "political-organisation",
-              label: "Political Organization and the Political System of UK and USA",
-              courses: [
-                {
-                  code: "221909",
-                  title: "Political Organization and the Political System of UK and USA",
                   credits: 4,
                   type: "optional",
                 },
