@@ -146,7 +146,7 @@ export default function RegisterPage() {
     toast.dismiss(REGISTER_TOAST_ID);
 
     try {
-      const { error } = await authClient.signIn.social({
+      const { data, error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: redirect,
         errorCallbackURL: createAuthLink("/register", redirect),
@@ -154,6 +154,9 @@ export default function RegisterPage() {
 
       if (error) {
         showError(getAuthErrorMessage(error, "Unable to connect with Google."));
+      } else if (data?.url) {
+        // Fallback in case the client's automatic redirect does not run.
+        window.location.href = data.url;
       }
     } catch {
       showError(

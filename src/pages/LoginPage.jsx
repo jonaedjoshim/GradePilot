@@ -128,7 +128,7 @@ export default function LoginPage() {
     toast.dismiss(LOGIN_TOAST_ID);
 
     try {
-      const { error } = await authClient.signIn.social({
+      const { data, error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: redirect,
         errorCallbackURL: createAuthLink("/login", redirect),
@@ -136,6 +136,9 @@ export default function LoginPage() {
 
       if (error) {
         showError(getAuthErrorMessage(error, "Unable to connect with Google."));
+      } else if (data?.url) {
+        // Fallback in case the client's automatic redirect does not run.
+        window.location.href = data.url;
       }
     } catch {
       showError("Google sign-in could not be started. Please try again.");
