@@ -23,27 +23,55 @@ export async function getAuth() {
 async function createAuth() {
   const database = await getDatabase();
 
-  const googleClientId = process.env.GOOGLE_CLIENT_ID;
-  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
-
-  const baseURL = process.env.BETTER_AUTH_URL;
+  const {
+    GOOGLE_CLIENT_ID: googleClientId,
+    GOOGLE_CLIENT_SECRET: googleClientSecret,
+    BETTER_AUTH_URL: baseURL,
+    BETTER_AUTH_SECRET: authSecret,
+    BETTER_AUTH_TRUSTED_ORIGINS: trustedOriginsInput,
+  } = process.env;
 
   if (!baseURL) {
     throw new Error("BETTER_AUTH_URL is not configured");
   }
 
-  if (!process.env.BETTER_AUTH_SECRET) {
+  if (!authSecret) {
     throw new Error("BETTER_AUTH_SECRET is not configured");
   }
+
+  const extraTrustedOrigins = (trustedOriginsInput ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
   const auth = betterAuth({
     appName: "GradePilot",
 
     baseURL,
 
-    secret: process.env.BETTER_AUTH_SECRET,
+    secret: authSecret,
 
     database: mongodbAdapter(database),
+
+    // Base URL is trusted by default; localhost entries cover `vercel dev`
+    // and Vite-only previews during development.
+    trustedOrigins: [
+      baseURL,
+      "http://localhost:3000",
+      "http://localhost:5173",
+      ...extraTrustedOrigins,
+    ],
+
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google"],
+        // No email-verification sending is configured, so password
+        // registrations stay locally unverified; Google's verified email
+        // claim is used as the ownership proof for implicit linking.
+        requireLocalEmailVerified: false,
+      },
+    },
 
     emailAndPassword: {
       enabled: true,
