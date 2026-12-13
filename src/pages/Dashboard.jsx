@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import {
   ArrowRight,
@@ -12,9 +13,14 @@ import {
   TrendingUp,
   AlertCircle,
   CheckCircle2,
+  X,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import { useAcademic } from "../hooks/useAcademic";
 import { GRADE_POINTS } from "../data/gradeData";
+import { UNIVERSITY_TYPES } from "../data/universityData";
+import SyllabusLoaderModal from "../components/syllabus/SyllabusLoaderModal";
+import { mergePreset } from "../lib/syllabus";
 import {
   GradeDistributionChart,
   YearSemesterChart,
@@ -24,6 +30,8 @@ function formatNumber(value, digits = 2) {
   const number = Number(value);
   return Number.isFinite(number) ? number.toFixed(digits) : (0).toFixed(digits);
 }
+
+const SYLLABUS_CARD_DISMISSED_KEY = "gradepilot_syllabus_card_dismissed";
 
 function SectionHeader({ title, description, action }) {
   return (
@@ -270,9 +278,54 @@ function AcademicStatus({ failedSubjects, subjectCount }) {
 }
 
 export default function Dashboard() {
-  const { state, computed } = useAcademic();
+  const { state, dispatch, computed } = useAcademic();
   const { subjects, previousCGPA, previousCredits } = state;
   const { cgpa, totalCredits } = computed;
+
+  const [syllabusLoaderOpen, setSyllabusLoaderOpen] = useState(false);
+  const [syllabusCardDismissed, setSyllabusCardDismissed] = useState(() => {
+    try {
+      return window.localStorage.getItem(SYLLABUS_CARD_DISMISSED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const hasPresetSubjects = subjects.some((subject) => subject?.courseCode);
+  const showSyllabusCard =
+    state.university === UNIVERSITY_TYPES.NATIONAL &&
+    !hasPresetSubjects &&
+    !syllabusCardDismissed;
+
+  const dismissSyllabusCard = () => {
+    setSyllabusCardDismissed(true);
+    try {
+      window.localStorage.setItem(SYLLABUS_CARD_DISMISSED_KEY, "1");
+    } catch {
+      // Dismissal only affects this session when storage is unavailable.
+    }
+  };
+
+  const handleSyllabusLoad = (rows) => {
+    if (!rows.length) return;
+
+    const incomingYears = new Set(rows.map((row) => row.yearSemester));
+    const scopedExisting = subjects.filter(
+      (subject) => !subject.courseCode || incomingYears.has(subject.yearSemester),
+    );
+    const untouchedPreset = subjects.filter(
+      (subject) => subject.courseCode && !incomingYears.has(subject.yearSemester),
+    );
+
+    dispatch({
+      type: "SET_SUBJECTS",
+      payload: [...mergePreset(scopedExisting, rows), ...untouchedPreset],
+    });
+
+    toast.success(`${rows.length} courses loaded — open the calculator to select grades`, {
+      id: "gradepilot-syllabus-load",
+    });
+  };
 
   const validSubjects = Array.isArray(subjects)
     ? subjects.filter(
@@ -393,6 +446,63 @@ export default function Dashboard() {
           <ArrowRight size={16} />
         </Link>
       </section>
+
+      {showSyllabusCard && (
+        <section
+          className="relative rounded-2xl border p-5 sm:p-6"
+          style={{
+            background: "var(--gp-primary-bg)",
+            borderColor: "var(--gp-border)",
+          }}
+        >
+          <button
+            type="button"
+            onClick={dismissSyllabusCard}
+            aria-label="Dismiss syllabus setup card"
+            className="absolute right-4 top-4 flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-(--gp-surface)"
+            style={{ color: "var(--gp-text-muted)" }}
+          >
+            <X size={16} />
+          </button>
+
+          <div className="flex max-w-xl items-start gap-4">
+            <div
+              className="flex size-11 shrink-0 items-center justify-center rounded-2xl"
+              style={{ background: "var(--gp-surface)", color: "var(--gp-primary)" }}
+            >
+              <BookOpen size={22} />
+            </div>
+
+            <div className="min-w-0">
+              <h3
+                className="text-base font-bold sm:text-lg"
+                style={{ color: "var(--gp-text)" }}
+              >
+                Load your NU syllabus courses
+              </h3>
+
+              <p
+                className="mt-1.5 text-sm leading-6"
+                style={{ color: "var(--gp-text-secondary)" }}
+              >
+                Pick your department and session — your courses will appear with
+                codes and credits already filled in. You only need to select
+                grades.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setSyllabusLoaderOpen(true)}
+                className="gp-btn gp-btn-primary mt-4"
+              >
+                <BookOpen size={16} />
+                Load my syllabus
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {!hasAcademicData && (
         <section
@@ -606,6 +716,12 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      <SyllabusLoaderModal
+        open={syllabusLoaderOpen}
+        onClose={() => setSyllabusLoaderOpen(false)}
+        onLoad={handleSyllabusLoad}
+      />
     </div>
   );
 }
