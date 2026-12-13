@@ -1,0 +1,514 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { BookOpen, Loader2, X } from "lucide-react";
+import { expandPreset, listDepartments, loadSyllabus } from "../../lib/syllabus";
+
+const YEAR_ORDER = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
+
+const SESSION_OPTIONS = [
+  {
+    value: "2024-2025",
+    title: "New syllabus (2024-2025)",
+    description: "For students admitted in 2024-25 or later. 1st Year available; later years are added as NU publishes them.",
+  },
+  {
+    value: "2013-2014",
+    title: "Old syllabus (2013-2014)",
+    description: "For students admitted before 2024-25. All four years available.",
+  },
+];
+
+function availableYearsFor(datasetsBySession) {
+  const years = new Set();
+  for (const dataset of Object.values(datasetsBySession)) {
+    if (!dataset) continue;
+    for (const year of Object.keys(dataset.years)) {
+      years.add(year);
+    }
+  }
+  return YEAR_ORDER.filter((year) => years.has(year));
+}
+
+function sessionsForYear(datasetsBySession, year) {
+  return Object.entries(datasetsBySession)
+    .filter(([, dataset]) => dataset?.years?.[year])
+    .map(([session]) => session);
+}
+
+function packageKey(year, groupId) {
+  return `${year}:${groupId}`;
+}
+
+export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
+  const departments = useMemo(() => listDepartments(), []);
+  const closeButtonRef = useRef(null);
+
+  const [departmentSlug, setDepartmentSlug] = useState("");
+  const [baseSession, setBaseSession] = useState("2024-2025");
+  const [loadedData, setLoadedData] = useState({ slug: "", bySession: {}, error: "" });
+  const [selectedYears, setSelectedYears] = useState([]);
+  const [sessionByYear, setSessionByYear] = useState({});
+  const [selectedPackages, setSelectedPackages] = useState({});
+
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open || !departmentSlug) {
+      return;
+    }
+
+    const department = departments.find((item) => item.slug === departmentSlug);
+    if (!department) {
+      return;
+    }
+
+    let cancelled = false;
+
+    Promise.all(
+      department.sessions.map(async (session) => {
+        try {
+          return [session, await loadSyllabus(department.slug, session)];
+        } catch {
+          return [session, null];
+        }
+      }),
+    )
+      .then((entries) => {
+        if (cancelled) return;
+        setLoadedData({
+          slug: departmentSlug,
+          bySession: Object.fromEntries(entries),
+          error: "",
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadedData({
+            slug: departmentSlug,
+            bySession: {},
+            error: "Could not load syllabus data. Please try again.",
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, departmentSlug, departments]);
+
+  const datasetsBySession = useMemo(
+    () => (loadedData.slug === departmentSlug ? loadedData.bySession : {}),
+    [loadedData, departmentSlug],
+  );
+  const loading = Boolean(departmentSlug) && loadedData.slug !== departmentSlug;
+  const loadError = loadedData.slug === departmentSlug ? loadedData.error : "";
+
+  const availableYears = useMemo(
+    () => availableYearsFor(datasetsBySession),
+    [datasetsBySession],
+  );
+
+  const resolveSessionForYear = (year) => {
+    const available = sessionsForYear(datasetsBySession, year);
+    if (available.length === 0) return null;
+    const preferred = sessionByYear[year] ?? baseSession;
+    return available.includes(preferred) ? preferred : available[0];
+  };
+
+  const selectedYearData = useMemo(
+    () =>
+      selectedYears
+        .map((year) => {
+          const session = resolveSessionForYear(year);
+          const dataset = session ? datasetsBySession[session] : null;
+          return { year, session, dataset, yearData: dataset?.years?.[year] ?? null };
+        })
+        .filter((item) => item.yearData),
+    // resolveSessionForYear is derived from these three sources
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedYears, sessionByYear, baseSession, datasetsBySession],
+  );
+
+  const groupsReady = selectedYearData.every((item) =>
+    (item.yearData.optionGroups ?? []).every((group) => {
+      const selected = selectedPackages[packageKey(item.year, group.id)] ?? [];
+      return selected.length === group.choose;
+    }),
+  );
+
+  const preview = useMemo(() => {
+    let count = 0;
+    let credits = 0;
+
+    for (const { year, yearData } of selectedYearData) {
+      count += yearData.courses.length;
+      credits += yearData.courses.reduce((sum, course) => sum + course.credits, 0);
+
+      for (const group of yearData.optionGroups ?? []) {
+        const selected = new Set(selectedPackages[packageKey(year, group.id)] ?? []);
+        for (const pkg of group.packages) {
+          if (!selected.has(pkg.id)) continue;
+          count += pkg.courses.length;
+          credits += pkg.courses.reduce((sum, course) => sum + course.credits, 0);
+        }
+      }
+    }
+
+    return { count, credits };
+  }, [selectedYearData, selectedPackages]);
+
+  const canLoad =
+    Boolean(departmentSlug) &&
+    !loading &&
+    selectedYearData.length > 0 &&
+    selectedYearData.length === selectedYears.length &&
+    groupsReady;
+
+  const handleDepartmentChange = (event) => {
+    setDepartmentSlug(event.target.value);
+    setSelectedYears([]);
+    setSessionByYear({});
+    setSelectedPackages({});
+  };
+
+  const handleBaseSessionChange = (session) => {
+    setBaseSession(session);
+    setSessionByYear({});
+    setSelectedPackages({});
+  };
+
+  const toggleYear = (year) => {
+    setSelectedYears((previous) =>
+      previous.includes(year)
+        ? previous.filter((item) => item !== year)
+        : [...previous, year],
+    );
+  };
+
+  const handleYearSessionChange = (year, session) => {
+    setSessionByYear((previous) => ({ ...previous, [year]: session }));
+    setSelectedPackages((previous) => {
+      const next = { ...previous };
+      for (const key of Object.keys(next)) {
+        if (key.startsWith(`${year}:`)) {
+          delete next[key];
+        }
+      }
+      return next;
+    });
+  };
+
+  const togglePackage = (year, group, packageId) => {
+    const key = packageKey(year, group.id);
+    setSelectedPackages((previous) => {
+      const current = previous[key] ?? [];
+      const next = current.includes(packageId)
+        ? current.filter((item) => item !== packageId)
+        : current.length < group.choose
+          ? [...current, packageId]
+          : current;
+      return { ...previous, [key]: next };
+    });
+  };
+
+  const handleLoad = () => {
+    if (!canLoad) return;
+
+    const rows = [];
+    const sessions = {};
+
+    for (const { year, session, dataset } of selectedYearData) {
+      sessions[year] = session;
+      const yearData = dataset.years[year];
+      const packagesForYear = {};
+      for (const group of yearData.optionGroups ?? []) {
+        packagesForYear[group.id] =
+          selectedPackages[packageKey(year, group.id)] ?? [];
+      }
+      rows.push(
+        ...expandPreset(dataset, {
+          years: [year],
+          selectedPackages: packagesForYear,
+        }),
+      );
+    }
+
+    onLoad(rows, { department: departmentSlug, sessionsByYear: sessions });
+    onClose();
+  };
+
+  if (!open) return null;
+
+  const department = departments.find((item) => item.slug === departmentSlug);
+
+  return (
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close syllabus loader"
+        className="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"
+      />
+
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="syllabus-loader-title"
+        className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border shadow-2xl"
+        style={{
+          background: "var(--gp-surface)",
+          borderColor: "var(--gp-border)",
+        }}
+      >
+        <div className="flex items-start justify-between gap-4 border-b p-5 sm:p-6" style={{ borderColor: "var(--gp-border)" }}>
+          <div className="flex items-start gap-3">
+            <div
+              className="flex size-11 shrink-0 items-center justify-center rounded-2xl"
+              style={{ background: "var(--gp-primary-bg)", color: "var(--gp-primary)" }}
+            >
+              <BookOpen size={22} />
+            </div>
+            <div>
+              <h2 id="syllabus-loader-title" className="text-lg font-bold tracking-tight" style={{ color: "var(--gp-text)" }}>
+                Load my syllabus
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>
+                Pick your department and years — courses will be added ungraded, you only select grades.
+              </p>
+            </div>
+          </div>
+
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2)"
+            style={{ color: "var(--gp-text-muted)" }}
+          >
+            <X size={19} />
+          </button>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
+          <div>
+            <h3 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
+              1. Your department
+            </h3>
+            <select
+              value={departmentSlug}
+              onChange={handleDepartmentChange}
+              className="gp-input mt-2 cursor-pointer"
+              aria-label="Department"
+            >
+              <option value="">Select department</option>
+              {departments.map((item) => (
+                <option key={item.slug} value={item.slug}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+            {departmentSlug && (
+              <p className="mt-2 text-[11px]" style={{ color: "var(--gp-text-muted)" }}>
+                Showing National University Honours syllabus for{" "}
+                {departments.find((item) => item.slug === departmentSlug)?.title}.
+              </p>
+            )}
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
+              2. Admission session / syllabus
+            </h3>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {SESSION_OPTIONS.map((option) => {
+                const availableForDepartment =
+                  !department || department.sessions.includes(option.value);
+                const active = baseSession === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    disabled={!availableForDepartment}
+                    aria-pressed={active}
+                    onClick={() => handleBaseSessionChange(option.value)}
+                    className="rounded-xl border p-3 text-left transition-colors disabled:opacity-40"
+                    style={{
+                      borderColor: active ? "var(--gp-primary)" : "var(--gp-border)",
+                      background: active ? "var(--gp-primary-bg)" : "var(--gp-surface)",
+                    }}
+                  >
+                    <span className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
+                      {option.title}
+                    </span>
+                    <span className="mt-1 block text-[11px] leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>
+                      {option.description}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[11px] leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>
+              Not sure? Check your registration card for your session, or ask your college office. You can use a different session for an individual year below.
+            </p>
+          </div>
+
+          {loading && (
+            <p className="flex items-center gap-2 text-sm" style={{ color: "var(--gp-text-muted)" }}>
+              <Loader2 size={16} className="animate-spin" />
+              Loading syllabus data…
+            </p>
+          )}
+
+          {loadError && (
+            <p className="text-sm" style={{ color: "var(--gp-danger)" }}>
+              {loadError}
+            </p>
+          )}
+
+          {departmentSlug && !loading && availableYears.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
+                3. Years to load
+              </h3>
+              <div className="mt-2 space-y-2">
+                {availableYears.map((year) => {
+                  const sessions = sessionsForYear(datasetsBySession, year);
+                  const resolved = resolveSessionForYear(year);
+                  const checked = selectedYears.includes(year);
+                  return (
+                    <div
+                      key={year}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3"
+                      style={{ borderColor: "var(--gp-border)", background: "var(--gp-surface)" }}
+                    >
+                      <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium" style={{ color: "var(--gp-text)" }}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleYear(year)}
+                          className="size-4 accent-(--gp-primary)"
+                        />
+                        {year}
+                      </label>
+
+                      <select
+                        value={resolved ?? ""}
+                        onChange={(event) => handleYearSessionChange(year, event.target.value)}
+                        disabled={!checked || sessions.length < 2}
+                        aria-label={`Syllabus session for ${year}`}
+                        className="gp-input w-auto cursor-pointer text-xs disabled:opacity-50"
+                      >
+                        {sessions.map((session) => (
+                          <option key={session} value={session}>
+                            {session === "2024-2025" ? "New (2024-2025)" : "Old (2013-2014)"}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {selectedYearData
+            .filter((item) => (item.yearData.optionGroups ?? []).length > 0)
+            .map((item) => (
+              <div key={item.year}>
+                <h3 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
+                  4. Optional papers — {item.year}
+                </h3>
+                <div className="mt-2 space-y-3">
+                  {(item.yearData.optionGroups ?? []).map((group) => {
+                    const key = packageKey(item.year, group.id);
+                    const selected = selectedPackages[key] ?? [];
+                    return (
+                      <div key={group.id} className="rounded-xl border p-3" style={{ borderColor: "var(--gp-border)" }}>
+                        <p className="text-xs font-semibold" style={{ color: "var(--gp-text-secondary)" }}>
+                          {group.label}
+                          <span style={{ color: "var(--gp-text-muted)" }}>
+                            {" "}
+                            — choose {group.choose} ({selected.length}/{group.choose} selected)
+                          </span>
+                        </p>
+                        <div className="mt-2 space-y-1.5">
+                          {group.packages.map((pkg) => {
+                            const checked = selected.includes(pkg.id);
+                            const details = pkg.courses
+                              .map((course) => `${course.code} · ${course.title} (${course.credits} cr)`)
+                              .join("; ");
+                            return (
+                              <label key={pkg.id} className="flex cursor-pointer items-start gap-2.5 text-sm" style={{ color: "var(--gp-text)" }}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => togglePackage(item.year, group, pkg.id)}
+                                  className="mt-0.5 size-4 shrink-0 accent-(--gp-primary)"
+                                />
+                                <span>
+                                  <span className="font-medium">{pkg.label ?? pkg.id}</span>
+                                  <span className="block text-[11px] leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>
+                                    {details}
+                                  </span>
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+        </div>
+
+        <div className="border-t p-5 sm:p-6" style={{ borderColor: "var(--gp-border)" }}>
+          <p className="mb-3 text-xs" style={{ color: "var(--gp-text-muted)" }} aria-live="polite">
+            {selectedYearData.length > 0 ? (
+              <>
+                {preview.count} courses · {preview.credits} credits will be loaded ungraded.{" "}
+                {!groupsReady && "Select the required optional papers above to continue."}
+              </>
+            ) : (
+              "Select a department and at least one year."
+            )}
+          </p>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={handleLoad}
+              disabled={!canLoad}
+              className="gp-btn gp-btn-primary flex-1 justify-center"
+            >
+              Load syllabus
+            </button>
+            <button type="button" onClick={onClose} className="gp-btn gp-btn-secondary justify-center">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

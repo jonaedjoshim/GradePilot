@@ -26,6 +26,8 @@ import { createAuthLink } from "../lib/auth-redirect";
 import LoginPromptModal from "../components/auth/LoginPromptModal";
 import SubjectRow from "../components/ui/SubjectRow";
 import UniversitySelector from "../components/ui/UniversitySelector";
+import SyllabusLoaderModal from "../components/syllabus/SyllabusLoaderModal";
+import { mergePreset } from "../lib/syllabus";
 import { GRADE_POINTS, DEFAULT_SUBJECT } from "../data/gradeData";
 import {
   getAcademicPeriods,
@@ -320,6 +322,7 @@ export default function CalculatorPage() {
   const [viewMode, setViewMode] = useState("list");
   const [collapsedPeriods, setCollapsedPeriods] = useState({});
   const [exportPrompt, setExportPrompt] = useState(null);
+  const [syllabusLoaderOpen, setSyllabusLoaderOpen] = useState(false);
 
   const isAuthenticated = Boolean(session?.user);
 
@@ -374,6 +377,30 @@ export default function CalculatorPage() {
 
     toast.success("Subject added", {
       id: "gradepilot-subject",
+    });
+  };
+
+  const handleSyllabusLoad = (rows) => {
+    if (!rows.length) return;
+
+    const incomingYears = new Set(rows.map((row) => row.yearSemester));
+    // Only merge within the years being (re)loaded; preset subjects in other
+    // years stay untouched instead of being demoted to custom rows.
+    const scopedExisting = subjects.filter(
+      (subject) => !subject.courseCode || incomingYears.has(subject.yearSemester),
+    );
+    const untouchedPreset = subjects.filter(
+      (subject) => subject.courseCode && !incomingYears.has(subject.yearSemester),
+    );
+
+    dispatch({
+      type: "SET_SUBJECTS",
+      payload: [...mergePreset(scopedExisting, rows), ...untouchedPreset],
+    });
+
+    setViewMode("period");
+    toast.success(`${rows.length} courses loaded — now select your grades`, {
+      id: "gradepilot-syllabus-load",
     });
   };
 
@@ -603,9 +630,22 @@ export default function CalculatorPage() {
                   description={`Manage your ${universityConfig.shortLabel} academic results.`}
                 />
 
-                <span className="gp-badge gp-badge-primary">
-                  {subjects.length} Subjects
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="gp-badge gp-badge-primary">
+                    {subjects.length} Subjects
+                  </span>
+
+                  {university === UNIVERSITY_TYPES.NATIONAL && (
+                    <button
+                      type="button"
+                      onClick={() => setSyllabusLoaderOpen(true)}
+                      className="gp-btn gp-btn-secondary"
+                    >
+                      <BookOpen size={16} />
+                      Load my syllabus
+                    </button>
+                  )}
+                </div>
               </div>
 
               {viewMode === "list" ? (
@@ -915,6 +955,12 @@ export default function CalculatorPage() {
           </aside>
         </div>
       </div>
+
+      <SyllabusLoaderModal
+        open={syllabusLoaderOpen}
+        onClose={() => setSyllabusLoaderOpen(false)}
+        onLoad={handleSyllabusLoad}
+      />
 
       <LoginPromptModal
         open={Boolean(exportPrompt) && !isAuthenticated}
