@@ -66,7 +66,7 @@ function UserAvatar({ user, size = "sm" }) {
 }
 
 export default function Topbar() {
-  const { state, dispatch } = useAcademic();
+  const { state, dispatch, flushSave } = useAcademic();
   const { data: session, isPending } = useSession();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -139,6 +139,12 @@ export default function Topbar() {
     setAccountOpen(false);
 
     try {
+      try {
+        await flushSave();
+      } catch {
+        // Local changes are already saved on this device.
+      }
+
       const { error } = await signOut();
 
       if (error) {

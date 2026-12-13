@@ -167,10 +167,10 @@ export default function AcademicSyncModal({
               style={{ color: "var(--gp-text-muted)" }}
             >
               {hasConflict
-                ? "We found academic records on this device and in your cloud account. Choose which version you want to continue with."
+                ? "Your device and your cloud account contain different academic records. Your device data is already saved locally - choose which version to keep from now on."
                 : cloudAvailable
                   ? "Your cloud account contains saved academic records. You can load them into this workspace."
-                  : "Your cloud workspace is ready. Choose your local academic records to get started."}
+                  : "Your cloud workspace is ready. Your current device records will be saved to your account."}
             </p>
           </div>
         </div>
@@ -318,7 +318,7 @@ export default function AcademicSyncModal({
             disabled={busy}
             className="gp-btn gp-btn-secondary w-full justify-center"
           >
-            {busy ? "Processing..." : "Decide Later"}
+            {busy ? "Processing..." : "Keep local for now"}
           </button>
 
           <div className="mt-4 flex items-start justify-center gap-2">
@@ -332,8 +332,8 @@ export default function AcademicSyncModal({
               className="text-center text-[11px] leading-relaxed"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              You can continue using your workspace without completing cloud
-              sync right now.
+              Your changes stay saved on this device. Cloud sync pauses until you
+              choose an option.
             </p>
           </div>
         </div>

@@ -17,6 +17,7 @@ import {
 import { calculateCGPA } from "../lib/calculations";
 import { academicApi } from "../lib/academic-api";
 import { backupAcademicData } from "../lib/academic-backup";
+import { resolveSyncDecision } from "../lib/academic-sync";
 import { useSession } from "../lib/auth-client";
 import { AcademicContext } from "./academicContextInstance";
 import {
@@ -229,7 +230,6 @@ function AcademicWorkspaceProvider({ children, userId }) {
 
   const [syncStatus, setSyncStatus] = useState(userId ? "checking" : "pending");
 
-  const [syncReady, setSyncReady] = useState(false);
   const [syncPrompt, setSyncPrompt] = useState(false);
   const [cloudRecord, setCloudRecord] = useState(null);
   const [syncBusy, setSyncBusy] = useState(false);
@@ -238,11 +238,14 @@ function AcademicWorkspaceProvider({ children, userId }) {
   const revisionRef = useRef(null);
   const lastSavedRef = useRef(null);
 
-  const syncReadyRef = useRef(false);
+  const syncStatusRef = useRef(syncStatus);
+  const cloudReadyRef = useRef(false);
   const savingRef = useRef(false);
   const mountedRef = useRef(false);
-  const initializedRef = useRef(false);
+  const pausedRef = useRef(false);
   const conflictRef = useRef(false);
+  const initInFlightRef = useRef(false);
+  const initializationRef = useRef(false);
 
   const generationRef = useRef(0);
   const retryTimerRef = useRef(null);
@@ -250,8 +253,10 @@ function AcademicWorkspaceProvider({ children, userId }) {
   const saveRequestedRef = useRef(false);
   const offlineRef = useRef(false);
   const manualSyncRef = useRef(false);
-  const syncPromptRef = useRef(false);
-  const initializationRef = useRef(false);
+
+  const performSaveRef = useRef(null);
+  const initializeSyncRef = useRef(null);
+  const flushSaveRef = useRef(null);
 
   const hadUserLocalRef = useRef(
     userId ? hasSavedAcademicState(userId) : false,
@@ -259,15 +264,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
 
   const initialSignatureRef = useRef(getDataSignature(state));
 
-  stateRef.current = state;
-
-  const updateSyncReady = useCallback((ready) => {
-    syncReadyRef.current = ready;
-    setSyncReady(ready);
-  }, []);
-
   const updateSyncPrompt = useCallback((open) => {
-    syncPromptRef.current = open;
     setSyncPrompt(open);
   }, []);
 
@@ -285,34 +282,30 @@ function AcademicWorkspaceProvider({ children, userId }) {
     }
   }, []);
 
-  useEffect(() => {
-    mountedRef.current = true;
-
-    return () => {
-      mountedRef.current = false;
-      generationRef.current += 1;
-
-      clearSaveTimer();
-      clearRetryTimer();
-    };
-  }, [clearSaveTimer, clearRetryTimer]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", state.theme);
-  }, [state.theme]);
-
-  useEffect(() => {
-    if (!userId) {
-      saveAcademicState(state);
+  const scheduleRetry = useCallback(() => {
+    if (!mountedRef.current || retryTimerRef.current !== null) {
       return;
     }
 
-    if (!initializedRef.current) {
-      return;
-    }
+    retryTimerRef.current = window.setTimeout(() => {
+      retryTimerRef.current = null;
 
-    saveAcademicState(state, userId);
-  }, [state, userId]);
+      if (!mountedRef.current) {
+        return;
+      }
+
+      if (!cloudReadyRef.current) {
+        initializeSyncRef.current?.();
+        return;
+      }
+
+      if (pausedRef.current) {
+        return;
+      }
+
+      performSaveRef.current?.();
+    }, RETRY_DELAY);
+  }, []);
 
   const preserveCurrentLocal = useCallback(
     (reason) => {
@@ -356,13 +349,14 @@ function AcademicWorkspaceProvider({ children, userId }) {
 
       revisionRef.current = record.revision;
       lastSavedRef.current = getDataSignature(normalized);
+      cloudReadyRef.current = true;
 
       stateRef.current = normalized;
 
-      initializedRef.current = true;
       saveRequestedRef.current = false;
       offlineRef.current = false;
       conflictRef.current = false;
+      pausedRef.current = false;
 
       dispatch({
         type: "LOAD_STATE",
@@ -375,8 +369,6 @@ function AcademicWorkspaceProvider({ children, userId }) {
       updateSyncPrompt(false);
       setSyncStatus("saved");
 
-      updateSyncReady(true);
-
       return true;
     },
     [
@@ -384,7 +376,6 @@ function AcademicWorkspaceProvider({ children, userId }) {
       preserveCurrentLocal,
       clearSaveTimer,
       clearRetryTimer,
-      updateSyncReady,
       updateSyncPrompt,
     ],
   );
@@ -398,69 +389,284 @@ function AcademicWorkspaceProvider({ children, userId }) {
       return record;
     }
 
+    cloudReadyRef.current = true;
     setCloudRecord(record);
     revisionRef.current = record?.revision ?? null;
 
     return record;
   }, []);
 
-  useEffect(() => {
-    if (!userId || initializationRef.current) {
+  const handleConflict = useCallback(async () => {
+    if (conflictRef.current) {
       return;
     }
 
-    initializationRef.current = true;
+    conflictRef.current = true;
+    pausedRef.current = true;
 
-    let cancelled = false;
+    clearSaveTimer();
+    clearRetryTimer();
 
-    async function initializeSync() {
-      setSyncStatus("checking");
+    setSyncStatus("pending");
 
-      try {
-        const result = await academicApi.get();
+    try {
+      const latest = await refreshCloudRecord();
 
-        if (cancelled || !mountedRef.current) {
-          return;
-        }
-
-        const record = result.record;
-
-        setCloudRecord(record);
-        revisionRef.current = record?.revision ?? null;
-
-        const hasUserLocal = hadUserLocalRef.current;
-        const hasGuestLocal = hasSavedAcademicState();
-
-        if (record) {
-          if (hasUserLocal || hasGuestLocal) {
-            updateSyncPrompt(true);
-            setSyncStatus("pending");
-            return;
-          }
-
-          loadCloudState(record);
-          return;
-        }
-
-        updateSyncPrompt(true);
-        setSyncStatus("pending");
-      } catch {
-        if (cancelled || !mountedRef.current) {
-          return;
-        }
-
-        setSyncStatus("offline");
-        updateSyncReady(false);
+      if (!mountedRef.current) {
+        return;
       }
+
+      if (!latest) {
+        setSyncStatus("offline");
+        scheduleRetry();
+        return;
+      }
+
+      const latestSignature = getDataSignature(
+        validateAcademicState(latest.data, createInitialState()),
+      );
+
+      const localSignature = getDataSignature(
+        validateAcademicState(stateRef.current, createInitialState()),
+      );
+
+      if (latestSignature === localSignature) {
+        revisionRef.current = latest.revision;
+        lastSavedRef.current = localSignature;
+        offlineRef.current = false;
+        pausedRef.current = false;
+        setSyncStatus("saved");
+        return;
+      }
+
+      updateSyncPrompt(true);
+
+      toast.error(
+        "Cloud data changed on another device. Choose which version to keep.",
+        { id: "gradepilot-sync" },
+      );
+    } catch {
+      if (!mountedRef.current) {
+        return;
+      }
+
+      setSyncStatus("offline");
+      scheduleRetry();
+
+      toast.error(
+        "Unable to check the latest cloud records. Local changes are preserved.",
+        { id: "gradepilot-sync" },
+      );
+    } finally {
+      conflictRef.current = false;
+    }
+  }, [
+    clearSaveTimer,
+    clearRetryTimer,
+    refreshCloudRecord,
+    scheduleRetry,
+    updateSyncPrompt,
+  ]);
+
+  const performSave = useCallback(async () => {
+    if (
+      !userId ||
+      !mountedRef.current ||
+      !cloudReadyRef.current ||
+      savingRef.current ||
+      conflictRef.current ||
+      manualSyncRef.current ||
+      pausedRef.current
+    ) {
+      return;
     }
 
-    initializeSync();
+    const snapshot = stateRef.current;
+    const signature = getDataSignature(snapshot);
 
-    return () => {
-      cancelled = true;
-      initializationRef.current = false;
-    };
-  }, [userId, loadCloudState, updateSyncReady, updateSyncPrompt]);
+    if (signature === lastSavedRef.current) {
+      saveRequestedRef.current = false;
+      offlineRef.current = false;
+      setSyncStatus("saved");
+      return;
+    }
+
+    savingRef.current = true;
+    saveRequestedRef.current = false;
+
+    clearRetryTimer();
+    setSyncStatus("saving");
+
+    const generation = generationRef.current;
+    const revision = revisionRef.current;
+
+    try {
+      const result = Number.isSafeInteger(revision)
+        ? await academicApi.update(getSyncData(snapshot), revision)
+        : await academicApi.create(getSyncData(snapshot));
+
+      if (!mountedRef.current || generation !== generationRef.current) {
+        return;
+      }
+
+      revisionRef.current = result.record?.revision ?? null;
+      lastSavedRef.current = signature;
+      cloudReadyRef.current = true;
+      offlineRef.current = false;
+
+      setCloudRecord(result.record ?? null);
+
+      if (getDataSignature(stateRef.current) === signature) {
+        setSyncStatus("saved");
+      } else {
+        saveRequestedRef.current = true;
+        setSyncStatus("saving");
+      }
+    } catch (error) {
+      if (!mountedRef.current || generation !== generationRef.current) {
+        return;
+      }
+
+      if (error.status === 409) {
+        await handleConflict();
+        return;
+      }
+
+      if (error.status === 401 || error.status === 403) {
+        pausedRef.current = true;
+        setSyncStatus("error");
+
+        toast.error("Your session expired. Please sign in again.", {
+          id: "gradepilot-sync",
+        });
+
+        return;
+      }
+
+      if (error.status >= 400 && error.status < 500) {
+        pausedRef.current = true;
+        setSyncStatus("error");
+
+        toast.error(
+          error.message || "Academic data could not be saved to the cloud.",
+          { id: "gradepilot-sync" },
+        );
+
+        return;
+      }
+
+      offlineRef.current = true;
+      saveRequestedRef.current = true;
+
+      setSyncStatus("offline");
+
+      scheduleRetry();
+    } finally {
+      savingRef.current = false;
+
+      if (
+        mountedRef.current &&
+        generation === generationRef.current &&
+        !pausedRef.current &&
+        saveRequestedRef.current &&
+        !offlineRef.current &&
+        retryTimerRef.current === null
+      ) {
+        clearSaveTimer();
+
+        saveTimerRef.current = window.setTimeout(() => {
+          saveTimerRef.current = null;
+          performSaveRef.current?.();
+        }, SYNC_DELAY);
+      }
+    }
+  }, [
+    userId,
+    handleConflict,
+    scheduleRetry,
+    clearRetryTimer,
+    clearSaveTimer,
+  ]);
+
+  const initializeSync = useCallback(async () => {
+    if (!userId || !mountedRef.current || initInFlightRef.current) {
+      return;
+    }
+
+    initInFlightRef.current = true;
+
+    if (!cloudReadyRef.current) {
+      setSyncStatus("checking");
+    }
+
+    try {
+      const result = await academicApi.get();
+
+      if (!mountedRef.current) {
+        return;
+      }
+
+      const record = result.record;
+
+      cloudReadyRef.current = true;
+      setCloudRecord(record);
+      revisionRef.current = record?.revision ?? null;
+
+      const cloudState = record
+        ? validateAcademicState(record.data, createInitialState())
+        : null;
+
+      const guestState = hasSavedAcademicState()
+        ? loadAcademicState(createInitialState())
+        : null;
+
+      const normalizedLocal = validateAcademicState(
+        stateRef.current,
+        createInitialState(),
+      );
+
+      let decision = resolveSyncDecision({
+        cloudState,
+        localState: normalizedLocal,
+        guestState,
+      });
+
+      if (
+        decision === "adopt-cloud" &&
+        getDataSignature(stateRef.current) !== initialSignatureRef.current
+      ) {
+        decision = "prompt-conflict";
+      }
+
+      if (decision === "adopt-cloud") {
+        loadCloudState(record);
+        return;
+      }
+
+      if (decision === "prompt-conflict" || decision === "prompt-guest") {
+        pausedRef.current = true;
+        setSyncStatus("pending");
+        updateSyncPrompt(true);
+        return;
+      }
+
+      pausedRef.current = false;
+      conflictRef.current = false;
+      offlineRef.current = false;
+
+      performSaveRef.current?.();
+    } catch {
+      if (!mountedRef.current) {
+        return;
+      }
+
+      cloudReadyRef.current = false;
+      setSyncStatus("offline");
+      scheduleRetry();
+    } finally {
+      initInFlightRef.current = false;
+    }
+  }, [userId, loadCloudState, scheduleRetry, updateSyncPrompt]);
 
   const activateCloudData = useCallback(async () => {
     if (manualSyncRef.current || !cloudRecord) {
@@ -483,15 +689,17 @@ function AcademicWorkspaceProvider({ children, userId }) {
         return;
       }
 
-      const localSignature = getDataSignature(stateRef.current);
+      const rawLocalSignature = getDataSignature(stateRef.current);
+      const localSignature = getDataSignature(
+        validateAcademicState(stateRef.current, createInitialState()),
+      );
       const cloudSignature = getDataSignature(
         validateAcademicState(latest.data, createInitialState()),
       );
 
       const shouldBackup =
         hadUserLocalRef.current ||
-        initializedRef.current ||
-        localSignature !== initialSignatureRef.current;
+        rawLocalSignature !== initialSignatureRef.current;
 
       const loaded = loadCloudState(
         latest,
@@ -588,7 +796,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
       });
     } catch (error) {
       if (error.status === 409) {
-        updateSyncReady(false);
+        pausedRef.current = true;
         updateSyncPrompt(true);
         setSyncStatus("pending");
 
@@ -607,188 +815,127 @@ function AcademicWorkspaceProvider({ children, userId }) {
       manualSyncRef.current = false;
       setSyncBusy(false);
     }
-  }, [
-    userId,
-    refreshCloudRecord,
-    loadCloudState,
-    updateSyncReady,
-    updateSyncPrompt,
-  ]);
+  }, [userId, refreshCloudRecord, loadCloudState, updateSyncPrompt]);
 
-  const handleConflict = useCallback(async () => {
-    if (conflictRef.current) {
+  const openSync = useCallback(async () => {
+    if (!userId || manualSyncRef.current) {
       return;
     }
 
-    conflictRef.current = true;
+    const status = syncStatusRef.current;
 
-    clearSaveTimer();
-    clearRetryTimer();
+    if (!cloudReadyRef.current) {
+      await initializeSyncRef.current?.();
+      return;
+    }
 
-    updateSyncReady(false);
-    setSyncStatus("pending");
+    if (status === "error") {
+      pausedRef.current = false;
+      offlineRef.current = false;
+      performSaveRef.current?.();
+      return;
+    }
 
-    try {
-      await refreshCloudRecord();
+    if (pausedRef.current) {
+      await initializeSyncRef.current?.();
+      return;
+    }
 
-      if (!mountedRef.current) {
-        return;
-      }
+    if (status === "offline") {
+      offlineRef.current = false;
+      performSaveRef.current?.();
+      return;
+    }
 
-      updateSyncPrompt(true);
+    updateSyncPrompt(true);
+  }, [userId, updateSyncPrompt]);
 
-      toast.error(
-        "Cloud data changed on another device. Choose which version to keep.",
-        { id: "gradepilot-sync" },
-      );
-    } catch {
-      if (!mountedRef.current) {
-        return;
-      }
+  const dismissSyncPrompt = useCallback(() => {
+    updateSyncPrompt(false);
 
-      setSyncStatus("offline");
+    if (!cloudReadyRef.current || pausedRef.current === false) {
+      return;
+    }
 
-      toast.error(
-        "Unable to check the latest cloud records. Local changes are preserved.",
-        { id: "gradepilot-sync" },
-      );
-    } finally {
+    if (revisionRef.current === null) {
+      pausedRef.current = false;
       conflictRef.current = false;
+      performSaveRef.current?.();
     }
-  }, [
-    clearSaveTimer,
-    clearRetryTimer,
-    refreshCloudRecord,
-    updateSyncReady,
-    updateSyncPrompt,
-  ]);
+  }, [updateSyncPrompt]);
 
-  const performSaveRef = useRef(null);
+  const flushSave = useCallback(async () => {
+    clearSaveTimer();
 
-  const performSave = useCallback(async () => {
-    if (
-      !userId ||
-      !mountedRef.current ||
-      !syncReadyRef.current ||
-      savingRef.current ||
-      conflictRef.current ||
-      manualSyncRef.current
-    ) {
+    if (!userId || pausedRef.current || manualSyncRef.current) {
       return;
     }
 
-    const snapshot = stateRef.current;
-    const signature = getDataSignature(snapshot);
+    const signature = getDataSignature(stateRef.current);
 
     if (signature === lastSavedRef.current) {
-      saveRequestedRef.current = false;
-      offlineRef.current = false;
-      setSyncStatus("saved");
       return;
     }
 
-    if (!Number.isSafeInteger(revisionRef.current)) {
-      await handleConflict();
-      return;
-    }
-
-    savingRef.current = true;
-    saveRequestedRef.current = false;
-
-    clearRetryTimer();
-    setSyncStatus("saving");
-
-    const generation = generationRef.current;
-
-    try {
-      const result = await academicApi.update(
-        getSyncData(snapshot),
-        revisionRef.current,
-      );
-
-      if (!mountedRef.current || generation !== generationRef.current) {
-        return;
-      }
-
-      revisionRef.current = result.record.revision;
-      lastSavedRef.current = signature;
-
-      offlineRef.current = false;
-
-      setCloudRecord(result.record);
-
-      if (getDataSignature(stateRef.current) === signature) {
-        setSyncStatus("saved");
-      } else {
-        saveRequestedRef.current = true;
-        setSyncStatus("saving");
-      }
-    } catch (error) {
-      if (!mountedRef.current || generation !== generationRef.current) {
-        return;
-      }
-
-      if (error.status === 409) {
-        await handleConflict();
-        return;
-      }
-
-      if (error.status === 401 || error.status === 403) {
-        updateSyncReady(false);
-        setSyncStatus("pending");
-
-        toast.error("Your session expired. Please sign in again.", {
-          id: "gradepilot-sync",
-        });
-
-        return;
-      }
-
-      offlineRef.current = true;
-      saveRequestedRef.current = true;
-
-      setSyncStatus("offline");
-
-      clearRetryTimer();
-
-      retryTimerRef.current = window.setTimeout(() => {
-        retryTimerRef.current = null;
-
-        if (mountedRef.current && syncReadyRef.current) {
-          performSaveRef.current?.();
-        }
-      }, RETRY_DELAY);
-    } finally {
-      savingRef.current = false;
-
-      if (
-        mountedRef.current &&
-        generation === generationRef.current &&
-        syncReadyRef.current &&
-        saveRequestedRef.current &&
-        !offlineRef.current &&
-        retryTimerRef.current === null
-      ) {
-        clearSaveTimer();
-
-        saveTimerRef.current = window.setTimeout(() => {
-          saveTimerRef.current = null;
-          performSaveRef.current?.();
-        }, SYNC_DELAY);
-      }
-    }
-  }, [
-    userId,
-    handleConflict,
-    clearRetryTimer,
-    clearSaveTimer,
-    updateSyncReady,
-  ]);
-
-  performSaveRef.current = performSave;
+    await performSaveRef.current?.();
+  }, [userId, clearSaveTimer]);
 
   useEffect(() => {
-    if (!userId || !syncReady) {
+    mountedRef.current = true;
+
+    return () => {
+      mountedRef.current = false;
+      generationRef.current += 1;
+
+      clearSaveTimer();
+      clearRetryTimer();
+    };
+  }, [clearSaveTimer, clearRetryTimer]);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => {
+    syncStatusRef.current = syncStatus;
+  }, [syncStatus]);
+
+  useEffect(() => {
+    performSaveRef.current = performSave;
+  }, [performSave]);
+
+  useEffect(() => {
+    initializeSyncRef.current = initializeSync;
+  }, [initializeSync]);
+
+  useEffect(() => {
+    flushSaveRef.current = flushSave;
+  }, [flushSave]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", state.theme);
+  }, [state.theme]);
+
+  useEffect(() => {
+    saveAcademicState(state, userId ?? null);
+  }, [state, userId]);
+
+  useEffect(() => {
+    if (!userId || initializationRef.current) {
+      return;
+    }
+
+    initializationRef.current = true;
+
+    initializeSync();
+
+    return () => {
+      initializationRef.current = false;
+    };
+  }, [userId, initializeSync]);
+
+  useEffect(() => {
+    if (!userId) {
       return;
     }
 
@@ -800,7 +947,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
 
     saveRequestedRef.current = true;
 
-    if (savingRef.current || manualSyncRef.current) {
+    if (pausedRef.current || savingRef.current || manualSyncRef.current) {
       return;
     }
 
@@ -820,7 +967,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
     return () => {
       clearSaveTimer();
     };
-  }, [state, userId, syncReady, clearSaveTimer]);
+  }, [state, userId, clearSaveTimer]);
 
   useEffect(() => {
     if (!userId) {
@@ -828,14 +975,19 @@ function AcademicWorkspaceProvider({ children, userId }) {
     }
 
     const handleOnline = () => {
-      if (!syncReadyRef.current) {
-        return;
-      }
-
       clearRetryTimer();
       clearSaveTimer();
 
       offlineRef.current = false;
+
+      if (!cloudReadyRef.current) {
+        initializeSyncRef.current?.();
+        return;
+      }
+
+      if (pausedRef.current) {
+        return;
+      }
 
       saveTimerRef.current = window.setTimeout(() => {
         saveTimerRef.current = null;
@@ -850,6 +1002,22 @@ function AcademicWorkspaceProvider({ children, userId }) {
     };
   }, [userId, clearSaveTimer, clearRetryTimer]);
 
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+
+    const handlePageHide = () => {
+      flushSaveRef.current?.();
+    };
+
+    window.addEventListener("pagehide", handlePageHide);
+
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+    };
+  }, [userId]);
+
   const computed = useMemo(
     () =>
       calculateCGPA(state.subjects, state.previousCGPA, state.previousCredits),
@@ -862,8 +1030,9 @@ function AcademicWorkspaceProvider({ children, userId }) {
       dispatch,
       computed,
       syncStatus,
+      flushSave,
     }),
-    [state, computed, syncStatus],
+    [state, computed, syncStatus, flushSave],
   );
 
   return (
@@ -872,7 +1041,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
 
       {userId && (
         <div className="fixed bottom-5 right-5 z-40">
-          <AcademicSyncStatus status={syncStatus} />
+          <AcademicSyncStatus status={syncStatus} onAction={openSync} />
         </div>
       )}
 
@@ -883,7 +1052,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
         busy={syncBusy}
         onUseCloud={activateCloudData}
         onKeepLocal={activateLocalData}
-        onClose={() => updateSyncPrompt(false)}
+        onClose={dismissSyncPrompt}
       />
     </AcademicContext.Provider>
   );
