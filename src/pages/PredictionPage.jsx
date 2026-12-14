@@ -18,6 +18,9 @@ import {
   predictCGPA,
 } from "../lib/predictions";
 import { calculateCGPA } from "../lib/calculations";
+import { GRADE_POINTS } from "../data/gradeData";
+
+const F_IMPROVEMENT_OPTIONS = ["F", "D", "C", "C+", "B-", "B"];
 
 function formatGPA(value) {
   return Number.isFinite(value) ? value.toFixed(2) : "0.00";
@@ -87,6 +90,9 @@ export default function PredictionPage() {
 
   const [expectedGPA, setExpectedGPA] = useState(3.5);
   const [futureCredits, setFutureCredits] = useState(18);
+  // Assumed grade for failed subjects in predictions. Capped at B (the NU
+  // maximum from F); F means "no improvement" — use the actual CGPA.
+  const [fImprovementGrade, setFImprovementGrade] = useState("B");
 
   const targetCGPA = state.targetCGPA;
   const remainingCredits = state.remainingCredits;
@@ -116,7 +122,8 @@ export default function PredictionPage() {
         : "";
 
   // NU improvement from an F is capped at B, so prediction assumes failed
-  // subjects improve to at most B instead of staying at 0.
+  // subjects improve to the selected grade (default B, the maximum) instead
+  // of staying at 0. Selecting F keeps the actual CGPA as the base.
   const failedSubjects = subjects.filter(
     (subject) =>
       subject.grade === "F" &&
@@ -125,10 +132,12 @@ export default function PredictionPage() {
       Number(subject.credit) > 0,
   );
   const baseCGPA =
-    failedSubjects.length > 0
+    failedSubjects.length > 0 && fImprovementGrade !== "F"
       ? calculateCGPA(
           subjects.map((subject) =>
-            subject.grade === "F" ? { ...subject, grade: "B" } : subject,
+            subject.grade === "F"
+              ? { ...subject, grade: fImprovementGrade }
+              : subject,
           ),
         ).cgpa
       : cgpa;
@@ -232,7 +241,9 @@ export default function PredictionPage() {
           value={formatGPA(cgpa)}
           description={
             failedSubjects.length > 0
-              ? `Prediction assumes F subjects improve to B (max): ${formatGPA(baseCGPA)}`
+              ? fImprovementGrade === "F"
+                ? "Based on your actual grades (F subjects unchanged)"
+                : `Prediction assumes F subjects improve to ${fImprovementGrade} (max): ${formatGPA(baseCGPA)}`
               : "Your existing academic average"
           }
           icon={GraduationCap}
@@ -334,6 +345,40 @@ export default function PredictionPage() {
               </div>
             </div>
 
+            {failedSubjects.length > 0 && (
+              <div>
+                <label
+                  htmlFor="f-improvement-grade"
+                  className="text-xs font-medium"
+                  style={{ color: "var(--gp-text-secondary)" }}
+                >
+                  If F subjects improve to
+                </label>
+
+                <select
+                  id="f-improvement-grade"
+                  value={fImprovementGrade}
+                  onChange={(event) => setFImprovementGrade(event.target.value)}
+                  className="gp-input mt-2 w-48 cursor-pointer"
+                >
+                  {F_IMPROVEMENT_OPTIONS.map((grade) => (
+                    <option key={grade} value={grade}>
+                      {grade === "F"
+                        ? "F — no improvement"
+                        : `${grade} · ${GRADE_POINTS[grade].toFixed(2)}`}
+                    </option>
+                  ))}
+                </select>
+
+                <p
+                  className="mt-1.5 text-[11px]"
+                  style={{ color: "var(--gp-text-muted)" }}
+                >
+                  NU caps improvement from F at B.
+                </p>
+              </div>
+            )}
+
             <div
               className="rounded-2xl border p-5 text-center"
               style={{
@@ -377,15 +422,16 @@ export default function PredictionPage() {
                 Based on {prediction?.totalCredits ?? 0} total credits
               </p>
 
-              {failedSubjects.length > 0 && (
-                <p
-                  className="mt-1 text-[11px]"
-                  style={{ color: "var(--gp-text-muted)" }}
-                >
-                  Assumes {failedSubjects.length} F subject(s) improve to B
-                  (the NU maximum from F).
-                </p>
-              )}
+              {failedSubjects.length > 0 &&
+                fImprovementGrade !== "F" && (
+                  <p
+                    className="mt-1 text-[11px]"
+                    style={{ color: "var(--gp-text-muted)" }}
+                  >
+                    Assumes {failedSubjects.length} F subject(s) improve to{" "}
+                    {fImprovementGrade} (the NU maximum from F is B).
+                  </p>
+                )}
             </div>
           </div>
         </div>
