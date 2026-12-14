@@ -16,7 +16,12 @@ export function useGeminiAI() {
 
   async function analyzeAcademics() {
     const { subjects, targetCGPA, remainingCredits } = state;
-    const validSubjects = subjects.filter((s) => s.name && s.grade);
+    const validSubjects = subjects.filter(
+      (s) =>
+        s.name?.trim() &&
+        Object.hasOwn(GRADE_POINTS, s.grade) &&
+        Number(s.credit) > 0,
+    );
 
     if (validSubjects.length === 0) {
       toast.error("Add at least one subject before analyzing");
