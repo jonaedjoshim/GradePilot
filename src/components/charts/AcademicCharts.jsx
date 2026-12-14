@@ -354,6 +354,10 @@ export function CreditAnalysisChart({ subjects }) {
             }}
             axisLine={false}
             tickLine={false}
+            angle={-30}
+            textAnchor="end"
+            height={64}
+            interval={0}
           />
 
           <YAxis
