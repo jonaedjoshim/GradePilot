@@ -97,9 +97,16 @@ function PresetSubjectRow({
             Non-credit
           </span>
         )}
+
+        <span
+          className="shrink-0 text-[11px] sm:hidden"
+          style={{ color: "var(--gp-text-muted)" }}
+        >
+          {Number(subject.credit) || 0} cr
+        </span>
       </div>
 
-      <div className="flex items-center gap-2 sm:shrink-0">
+      <div className="flex items-center gap-1.5 sm:shrink-0 sm:gap-2">
         <span
           className="hidden w-14 text-right text-[11px] sm:block sm:w-16"
           title={subject.nonCredit ? "Not counted in GPA" : undefined}
@@ -121,7 +128,7 @@ function PresetSubjectRow({
           placeholder="Marks"
           aria-label={`Marks for ${subject.name} (optional)`}
           title="Optional: enter marks (out of 100) to pick the grade automatically"
-          className="gp-input w-16 py-1.5 text-xs sm:w-20"
+          className="gp-input w-14 shrink-0 py-1.5 text-xs sm:w-20"
         />
 
         <select
