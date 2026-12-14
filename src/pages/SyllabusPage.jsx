@@ -124,11 +124,6 @@ function SyllabusIndex() {
       </Helmet>
 
       <header>
-        <span className="gp-badge gp-badge-primary mb-3">
-          <BookOpen size={14} />
-          NU Syllabus
-        </span>
-
         <h1
           className="text-2xl font-bold sm:text-[28px]"
           style={{ color: "var(--gp-text)" }}
