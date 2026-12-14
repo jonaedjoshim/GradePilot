@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 import { HelmetProvider } from "react-helmet-async";
 import { Toaster } from "react-hot-toast";
+import { Analytics } from "@vercel/analytics/react";
 import { AcademicProvider } from "./context/AcademicContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import Layout from "./components/layout/Layout";
@@ -111,6 +112,8 @@ export default function App() {
           <Suspense fallback={<PageLoader />}>
             <AppRoutes />
           </Suspense>
+
+          <Analytics />
         </BrowserRouter>
       </AcademicProvider>
     </HelmetProvider>

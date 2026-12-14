@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { track } from "@vercel/analytics";
 import {
   ArrowRight,
   BookOpen,
@@ -449,7 +450,7 @@ export default function CalculatorPage() {
     });
   };
 
-  const handleSyllabusLoad = async (rows) => {
+  const handleSyllabusLoad = async (rows, meta) => {
     if (!rows.length) return;
 
     const nextSubjects = await resolveSyllabusLoad(subjects, rows);
@@ -457,6 +458,11 @@ export default function CalculatorPage() {
     dispatch({
       type: "SET_SUBJECTS",
       payload: nextSubjects,
+    });
+
+    track("syllabus_loaded", {
+      courses: rows.length,
+      department: meta?.department ?? "unknown",
     });
 
     toast.success(`${rows.length} courses loaded — now select your grades`, {
@@ -528,14 +534,16 @@ export default function CalculatorPage() {
     }
 
     return toast.promise(
-      Promise.resolve().then(() =>
-        exportToPDF({
-          cgpa,
-          totalCredits,
-          subjects,
-          aiInsights: state.aiInsights,
-        }),
-      ),
+      Promise.resolve()
+        .then(() =>
+          exportToPDF({
+            cgpa,
+            totalCredits,
+            subjects,
+            aiInsights: state.aiInsights,
+          }),
+        )
+        .then(() => track("export_pdf")),
       {
         loading: "Generating PDF...",
         success: "PDF exported successfully",
@@ -551,13 +559,15 @@ export default function CalculatorPage() {
     if (isPending) return;
 
     return toast.promise(
-      Promise.resolve().then(() =>
-        exportToImage({
-          cgpa,
-          totalCredits,
-          subjects,
-        }),
-      ),
+      Promise.resolve()
+        .then(() =>
+          exportToImage({
+            cgpa,
+            totalCredits,
+            subjects,
+          }),
+        )
+        .then(() => track("export_png")),
       {
         loading: "Generating image...",
         success: "Image exported successfully",
