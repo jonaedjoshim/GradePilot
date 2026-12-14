@@ -5,6 +5,13 @@
 
 export const NU_SESSIONS = ["2024-2025", "2013-2014"];
 
+export const NU_PROGRAMME_LABELS = {
+  "bsc-honours": "BSc Honours",
+  "bba-honours": "BBA Honours",
+  "bss-honours": "BSS Honours",
+  "ba-honours": "BA Honours",
+};
+
 export const NU_DEPARTMENTS = [
   {
     slug: "physics",

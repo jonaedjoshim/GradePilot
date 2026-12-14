@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Loader2, X } from "lucide-react";
 import { expandPreset, listDepartments, loadSyllabus } from "../../lib/syllabus";
+import { NU_PROGRAMME_LABELS } from "../../data/nu";
 
 const YEAR_ORDER = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
 
@@ -48,6 +49,20 @@ function readLastSelection() {
   } catch {
     return null;
   }
+}
+
+function formatSourceDate(value) {
+  if (!value) return null;
+
+  const date = new Date(`${value}T00:00:00`);
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
@@ -381,13 +396,20 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
               {departments.map((item) => (
                 <option key={item.slug} value={item.slug}>
                   {item.title}
+                  {NU_PROGRAMME_LABELS[item.programme]
+                    ? ` · ${NU_PROGRAMME_LABELS[item.programme]}`
+                    : ""}
                 </option>
               ))}
             </select>
-            {departmentSlug && (
+            {department && (
               <p className="mt-2 text-[11px]" style={{ color: "var(--gp-text-muted)" }}>
-                Showing National University Honours syllabus for{" "}
-                {departments.find((item) => item.slug === departmentSlug)?.title}.
+                Showing the National University Honours syllabus for{" "}
+                {department.title}
+                {NU_PROGRAMME_LABELS[department.programme]
+                  ? ` (${NU_PROGRAMME_LABELS[department.programme]})`
+                  : ""}
+                .
               </p>
             )}
           </div>
@@ -452,6 +474,10 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
                   const sessions = sessionsForYear(datasetsBySession, year);
                   const resolved = resolveSessionForYear(year);
                   const checked = selectedYears.includes(year);
+                  const yearData = resolved
+                    ? datasetsBySession[resolved]?.years?.[year]
+                    : null;
+                  const publishedAt = formatSourceDate(yearData?.publishedAt);
                   return (
                     <div
                       key={year}
@@ -465,7 +491,17 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
                           onChange={() => toggleYear(year)}
                           className="size-4 accent-(--gp-primary)"
                         />
-                        {year}
+                        <span>
+                          {year}
+                          {publishedAt && (
+                            <span
+                              className="block text-[10px] font-normal"
+                              style={{ color: "var(--gp-text-muted)" }}
+                            >
+                              nu.ac.bd · updated {publishedAt}
+                            </span>
+                          )}
+                        </span>
                       </label>
 
                       <select
@@ -550,6 +586,14 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
             ) : (
               "Select a department and at least one year."
             )}
+          </p>
+
+          <p
+            className="mb-3 text-[11px]"
+            style={{ color: "var(--gp-text-muted)" }}
+          >
+            Course data is taken from official nu.ac.bd syllabus files. GradePilot is
+            unofficial and not affiliated with National University.
           </p>
 
           <div className="flex flex-wrap gap-3">
