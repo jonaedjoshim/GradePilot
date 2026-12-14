@@ -41,6 +41,15 @@ function packageKey(year, groupId) {
 export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
   const departments = useMemo(() => listDepartments(), []);
   const closeButtonRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  // Callers pass inline handlers, so depending on onClose in the effect below
+  // made it re-run on every parent render (re-focusing the close button and
+  // re-registering the key listener while the dialog was open). Keep only the
+  // latest handler in a ref and key the effect on `open`.
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const [departmentSlug, setDepartmentSlug] = useState("");
   const [baseSession, setBaseSession] = useState("2024-2025");
@@ -58,7 +67,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        onClose();
+        onCloseRef.current();
       }
     };
 
@@ -68,7 +77,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, onClose]);
+  }, [open]);
 
   useEffect(() => {
     if (!open || !departmentSlug) {
