@@ -26,13 +26,6 @@ export const GRADE_MARKS = {
 
 export const GRADE_LIST = Object.keys(GRADE_POINTS);
 
-export const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
-export const SEMESTERS = ['1st Semester', '2nd Semester'];
-
-export const YEAR_SEMESTER_OPTIONS = YEARS.flatMap(year =>
-  SEMESTERS.map(sem => `${year} - ${sem}`)
-);
-
 export const GPA_TO_DIFFICULTY = (required) => {
   if (required <= 3.0) return 'Easy';
   if (required <= 3.5) return 'Moderate';
@@ -58,7 +51,9 @@ export const DEFAULT_SUBJECT = () => ({
   name: '',
   credit: 3,
   grade: '',
-  yearSemester: '1st Year - 1st Semester',
+  // Callers override this with the active university's first period
+  // (AcademicContext.createSubject / CalculatorPage.handleAddToPeriod).
+  yearSemester: '1st Year',
   courseCode: null,
   type: 'custom',
 });
