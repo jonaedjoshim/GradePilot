@@ -14,7 +14,7 @@ export default function StatCard({
       transition={{ delay, duration: 0.4 }}
       className="gp-card p-5 flex items-center gap-4"
     >
-      <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style={{ background: bg, color }}>
+      <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: bg, color }}>
         {icon}
       </div>
       <div>

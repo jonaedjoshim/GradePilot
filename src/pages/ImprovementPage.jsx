@@ -518,7 +518,7 @@ export default function ImprovementPage() {
       </header>
 
       <section
-        className="flex items-start gap-3 rounded-2xl border p-4 sm:p-5"
+        className="flex items-start gap-3 rounded-xl border p-4 sm:p-5"
         style={{
           background: "var(--gp-warning-bg)",
           borderColor: "var(--gp-border)",
@@ -584,7 +584,7 @@ export default function ImprovementPage() {
 
       {!hasAcademicData && (
         <section
-          className="flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between"
           style={{
             background: "var(--gp-primary-bg)",
             borderColor: "var(--gp-border)",
@@ -735,7 +735,7 @@ export default function ImprovementPage() {
           </section>
 
           <section
-            className="rounded-2xl border p-5"
+            className="rounded-xl border p-5"
             style={{
               background: "var(--gp-primary-bg)",
               borderColor: "var(--gp-border)",

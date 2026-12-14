@@ -268,7 +268,7 @@ export default function Topbar() {
                   <div
                     role="menu"
                     aria-label="Account options"
-                    className="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border p-2 shadow-xl"
+                    className="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border p-2 shadow-xl"
                     style={{
                       background: "var(--gp-surface)",
                       borderColor: "var(--gp-border)",

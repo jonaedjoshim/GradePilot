@@ -168,7 +168,7 @@ export default function AboutPage() {
 
         <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
           <div
-            className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-bold shrink-0"
+            className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center text-xl sm:text-2xl font-bold shrink-0"
             style={{
               background: "var(--gp-primary)",
               color: "#ffffff",

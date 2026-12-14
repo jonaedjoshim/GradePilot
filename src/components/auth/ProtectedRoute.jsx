@@ -113,7 +113,7 @@ export default function ProtectedRoute({ children }) {
         aria-modal="true"
         aria-labelledby="protected-feature-title"
         aria-describedby="protected-feature-description"
-        className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border shadow-2xl"
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border shadow-2xl"
         style={{
           background: "var(--gp-surface)",
           borderColor: "var(--gp-border)",
@@ -131,7 +131,7 @@ export default function ProtectedRoute({ children }) {
 
         <div className="px-6 pb-7 pt-9 sm:px-8">
           <div
-            className="flex size-14 items-center justify-center rounded-2xl"
+            className="flex size-14 items-center justify-center rounded-xl"
             style={{
               background: "var(--gp-primary-bg)",
               color: "var(--gp-primary)",
@@ -164,7 +164,7 @@ export default function ProtectedRoute({ children }) {
           </div>
 
           <div
-            className="mt-6 rounded-2xl border p-4"
+            className="mt-6 rounded-xl border p-4"
             style={{
               background: "var(--gp-surface-2)",
               borderColor: "var(--gp-border)",

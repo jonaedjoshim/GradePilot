@@ -28,7 +28,7 @@ function DataOption({
       type="button"
       onClick={onClick}
       disabled={disabled || busy}
-      className="group flex w-full min-w-0 items-start gap-4 rounded-2xl border p-4 text-left transition-colors hover:bg-(--gp-surface-2) disabled:cursor-not-allowed disabled:opacity-50 sm:p-5"
+      className="group flex w-full min-w-0 items-start gap-4 rounded-xl border p-4 text-left transition-colors hover:bg-(--gp-surface-2) disabled:cursor-not-allowed disabled:opacity-50 sm:p-5"
       style={{
         background: primary ? "var(--gp-primary-bg)" : "var(--gp-surface)",
         borderColor: primary ? "var(--gp-primary)" : "var(--gp-border)",
@@ -157,7 +157,7 @@ export default function AcademicSyncModal({
         aria-modal="true"
         aria-labelledby="academic-sync-title"
         aria-describedby="academic-sync-description"
-        className="relative my-auto w-full max-w-lg overflow-hidden rounded-3xl border shadow-2xl"
+        className="relative my-auto w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl"
         style={{
           background: "var(--gp-surface)",
           borderColor: "var(--gp-border)",
@@ -169,7 +169,7 @@ export default function AcademicSyncModal({
         >
           <div className="flex items-start justify-between gap-4">
             <div
-              className="flex size-13 items-center justify-center rounded-2xl"
+              className="flex size-13 items-center justify-center rounded-xl"
               style={{
                 background: "var(--gp-primary-bg)",
                 color: "var(--gp-primary)",
@@ -319,7 +319,7 @@ export default function AcademicSyncModal({
           )}
 
           <div
-            className="mt-6 rounded-2xl border p-4"
+            className="mt-6 rounded-xl border p-4"
             style={{
               borderColor: "var(--gp-border)",
               background: "var(--gp-surface-2)",

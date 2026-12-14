@@ -155,7 +155,7 @@ export default function LoginPage() {
     >
       <div className="w-full max-w-md">
         <Link to="/" className="mb-8 flex items-center justify-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/20">
+          <span className="flex size-11 items-center justify-center rounded-xl bg-indigo-600 text-white">
             <GraduationCap size={25} />
           </span>
 

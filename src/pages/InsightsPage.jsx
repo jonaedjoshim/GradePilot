@@ -550,7 +550,7 @@ export default function InsightsPage() {
       </section>
 
       <section
-        className="flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
         style={{
           background: "var(--gp-primary-bg)",
           borderColor: "var(--gp-border)",

@@ -182,7 +182,7 @@ function EmptyChart({ title }) {
       }}
     >
       <div
-        className="flex size-12 items-center justify-center rounded-2xl"
+        className="flex size-12 items-center justify-center rounded-xl"
         style={{
           background: "var(--gp-primary-bg)",
           color: "var(--gp-primary)",
@@ -424,7 +424,7 @@ export default function Dashboard() {
 
       {showSyllabusCard && (
         <section
-          className="relative rounded-2xl border p-5 sm:p-6"
+          className="relative rounded-xl border p-5 sm:p-6"
           style={{
             background: "var(--gp-primary-bg)",
             borderColor: "var(--gp-border)",
@@ -442,7 +442,7 @@ export default function Dashboard() {
 
           <div className="flex max-w-xl items-start gap-4">
             <div
-              className="flex size-11 shrink-0 items-center justify-center rounded-2xl"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl"
               style={{ background: "var(--gp-surface)", color: "var(--gp-primary)" }}
             >
               <BookOpen size={22} />
@@ -508,16 +508,15 @@ export default function Dashboard() {
 
       {!hasAcademicData && (
         <section
-          className="relative overflow-hidden rounded-2xl border p-6 sm:p-8"
+          className="relative overflow-hidden rounded-xl border p-6 sm:p-8"
           style={{
-            background:
-              "linear-gradient(135deg, var(--gp-primary-bg), var(--gp-surface))",
+            background: "var(--gp-surface)",
             borderColor: "var(--gp-border)",
           }}
         >
           <div className="relative z-10 max-w-xl">
             <div
-              className="mb-4 flex size-12 items-center justify-center rounded-2xl"
+              className="mb-4 flex size-12 items-center justify-center rounded-xl"
               style={{
                 background: "var(--gp-surface)",
                 color: "var(--gp-primary)",

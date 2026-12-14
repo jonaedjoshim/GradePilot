@@ -253,7 +253,7 @@ function SummaryCard({ subjects, totalCredits }) {
 function GuestSuggestionCard({ cgpa }) {
   return (
     <section
-      className="relative overflow-hidden rounded-2xl border p-5 sm:p-6"
+      className="relative overflow-hidden rounded-xl border p-5 sm:p-6"
       style={{
         background: "var(--gp-primary-bg)",
         borderColor: "var(--gp-border)",
@@ -674,11 +674,11 @@ export default function CalculatorPage() {
 
               {!hasContent && !manualMode ? (
                 <div
-                  className="rounded-2xl border border-dashed px-5 py-8 text-center sm:px-10 sm:py-12"
+                  className="rounded-xl border border-dashed px-5 py-8 text-center sm:px-10 sm:py-12"
                   style={{ borderColor: "var(--gp-border)" }}
                 >
                   <div
-                    className="mx-auto flex size-14 items-center justify-center rounded-2xl"
+                    className="mx-auto flex size-14 items-center justify-center rounded-xl"
                     style={{
                       background: "var(--gp-primary-bg)",
                       color: "var(--gp-primary)",
@@ -1047,7 +1047,7 @@ export default function CalculatorPage() {
             </section>
 
             <div
-              className="rounded-2xl border p-5"
+              className="rounded-xl border p-5"
               style={{
                 background: "var(--gp-primary-bg)",
                 borderColor: "var(--gp-border)",

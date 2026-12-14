@@ -12,7 +12,7 @@ export default function AIInsightCard({ insights, loading }) {
     return (
       <div className="gp-card p-8">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: '#eef2ff' }}>
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: '#eef2ff' }}>
             <Brain size={24} color="#4f46e5" className="animate-pulse" />
           </div>
           <div className="space-y-2 w-full max-w-md">
@@ -29,7 +29,7 @@ export default function AIInsightCard({ insights, loading }) {
   if (!insights) {
     return (
       <div className="gp-card p-8 text-center">
-        <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: '#eef2ff' }}>
+        <div className="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ background: '#eef2ff' }}>
           <Brain size={28} color="#4f46e5" />
         </div>
         <p className="font-semibold text-sm mb-1" style={{ color: 'var(--gp-text)' }}>No Analysis Yet</p>
@@ -53,7 +53,7 @@ export default function AIInsightCard({ insights, loading }) {
       >
         {/* Header */}
         <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between"
-          style={{ background: 'linear-gradient(135deg, #4f46e5, #6366f1)' }}>
+          style={{ background: 'var(--gp-primary)' }}>
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'rgba(255,255,255,0.2)' }}>
               <Brain size={20} color="white" />

@@ -350,7 +350,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="syllabus-loader-title"
-        className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border shadow-2xl"
+        className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
         style={{
           background: "var(--gp-surface)",
           borderColor: "var(--gp-border)",
@@ -359,7 +359,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
         <div className="flex items-start justify-between gap-4 border-b p-5 sm:p-6" style={{ borderColor: "var(--gp-border)" }}>
           <div className="flex items-start gap-3">
             <div
-              className="flex size-11 shrink-0 items-center justify-center rounded-2xl"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl"
               style={{ background: "var(--gp-primary-bg)", color: "var(--gp-primary)" }}
             >
               <BookOpen size={22} />

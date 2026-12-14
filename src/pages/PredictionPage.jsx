@@ -197,7 +197,7 @@ export default function PredictionPage() {
 
       {!hasAcademicData && (
         <div
-          className="flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between"
           style={{
             background: "var(--gp-primary-bg)",
             borderColor: "var(--gp-border)",
@@ -380,7 +380,7 @@ export default function PredictionPage() {
             )}
 
             <div
-              className="rounded-2xl border p-5 text-center"
+              className="rounded-xl border p-5 text-center"
               style={{
                 background: "var(--gp-primary-bg)",
                 borderColor: "var(--gp-border)",
@@ -507,7 +507,7 @@ export default function PredictionPage() {
           {targetAnalysis ? (
             <div className="mt-6 space-y-4">
               <div
-                className="rounded-2xl border p-5"
+                className="rounded-xl border p-5"
                 style={{
                   background: "var(--gp-surface-2)",
                   borderColor: "var(--gp-border)",

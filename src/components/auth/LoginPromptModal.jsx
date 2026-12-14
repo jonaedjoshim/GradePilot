@@ -67,7 +67,7 @@ export default function LoginPromptModal({
         aria-modal="true"
         aria-labelledby="login-prompt-title"
         aria-describedby="login-prompt-description"
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border p-6 shadow-2xl sm:p-8"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border p-6 shadow-2xl sm:p-8"
         style={{
           background: "var(--gp-surface)",
           borderColor: "var(--gp-border)",
@@ -85,7 +85,7 @@ export default function LoginPromptModal({
         </button>
 
         <div
-          className="flex size-14 items-center justify-center rounded-2xl"
+          className="flex size-14 items-center justify-center rounded-xl"
           style={{
             background: "var(--gp-primary-bg)",
             color: "var(--gp-primary)",
@@ -117,7 +117,7 @@ export default function LoginPromptModal({
 
         {benefits.length > 0 && (
           <div
-            className="mt-6 space-y-3 rounded-2xl border p-4"
+            className="mt-6 space-y-3 rounded-xl border p-4"
             style={{
               background: "var(--gp-surface-2)",
               borderColor: "var(--gp-border)",
