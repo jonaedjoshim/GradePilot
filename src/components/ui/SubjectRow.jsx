@@ -1,20 +1,19 @@
 import { memo } from "react";
-import { Lock, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { GRADE_LIST, GRADE_POINTS } from "../../data/gradeData";
 import { getAcademicPeriods } from "../../data/universityData";
 
-function LockedField({ label, value, title }) {
+function ReadOnlyField({ label, value, title }) {
   return (
     <div className="min-w-0">
       <span className="gp-label block">{label}</span>
       <div
-        className="gp-input flex items-center justify-between gap-2 bg-(--gp-surface-2)"
+        className="gp-input flex cursor-not-allowed items-center bg-(--gp-surface-2)"
         title={title ?? value}
       >
         <span className="truncate text-sm" style={{ color: "var(--gp-text)" }}>
           {value}
         </span>
-        <Lock size={14} className="shrink-0" style={{ color: "var(--gp-text-muted)" }} />
       </div>
     </div>
   );
@@ -107,7 +106,7 @@ function SubjectRow({
 
       <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_90px_140px_minmax(0,1fr)]">
         {isPreset ? (
-          <LockedField label="Course" value={subject.name ?? ""} />
+          <ReadOnlyField label="Course" value={subject.name ?? ""} />
         ) : (
           <div className="min-w-0">
             <label htmlFor={`${inputId}-name`} className="gp-label">
@@ -128,11 +127,9 @@ function SubjectRow({
         )}
 
         {isPreset ? (
-          <LockedField
+          <ReadOnlyField
             label="Credits"
-            value={
-              Number(subject.credit) === 0 ? "Non-credit" : `${subject.credit} credits`
-            }
+            value={`${Number(subject.credit) || 0} credits`}
           />
         ) : (
           <div className="min-w-0">
@@ -174,7 +171,7 @@ function SubjectRow({
         </div>
 
         {isPreset ? (
-          <LockedField
+          <ReadOnlyField
             label={university === "national" ? "Academic Year" : "Semester"}
             value={subject.yearSemester}
           />
@@ -199,6 +196,21 @@ function SubjectRow({
           </div>
         )}
       </div>
+
+      {subject.nonCredit && (
+        <p
+          className="mt-2 text-[11px]"
+          style={{ color: "var(--gp-text-muted)" }}
+        >
+          Non-credit course — not counted in your GPA.
+        </p>
+      )}
+
+      {!isPreset && Number(subject.credit) === 0 && (
+        <p className="mt-2 text-[11px]" style={{ color: "var(--gp-warning)" }}>
+          0 credits — this subject is not counted in your GPA.
+        </p>
+      )}
     </div>
   );
 }
