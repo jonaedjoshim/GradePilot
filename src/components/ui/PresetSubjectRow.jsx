@@ -1,29 +1,6 @@
-import { memo, useState } from "react";
+import { memo } from "react";
 import { Trash2 } from "lucide-react";
 import { GRADE_LIST, GRADE_POINTS } from "../../data/gradeData";
-
-const MARK_STEPS = [
-  ["A+", 80],
-  ["A", 75],
-  ["A-", 70],
-  ["B+", 65],
-  ["B", 60],
-  ["B-", 55],
-  ["C+", 50],
-  ["C", 45],
-  ["D", 40],
-  ["F", 0],
-];
-
-function gradeFromMarks(raw) {
-  if (raw === "") return "";
-
-  const marks = Number(raw);
-
-  if (!Number.isFinite(marks) || marks < 0 || marks > 100) return "";
-
-  return MARK_STEPS.find(([, minimum]) => marks >= minimum)?.[0] ?? "";
-}
 
 function PresetSubjectRow({
   subject,
@@ -33,30 +10,6 @@ function PresetSubjectRow({
   canRemove = true,
 }) {
   const isUngraded = !subject.grade;
-  const [marks, setMarks] = useState("");
-
-  const handleMarksChange = (event) => {
-    setMarks(event.target.value);
-  };
-
-  const commitMarks = () => {
-    const grade = gradeFromMarks(marks);
-
-    if (grade) {
-      onGradeChange(subject.id, grade);
-    }
-  };
-
-  const handleMarksKeyDown = (event) => {
-    if (event.key === "Enter") {
-      event.currentTarget.blur();
-    }
-  };
-
-  const handleGradeChange = (event) => {
-    setMarks("");
-    onGradeChange(subject.id, event.target.value);
-  };
 
   return (
     <div
@@ -115,25 +68,9 @@ function PresetSubjectRow({
           {Number(subject.credit) || 0} cr
         </span>
 
-        <input
-          type="number"
-          inputMode="numeric"
-          min="0"
-          max="100"
-          step="1"
-          value={marks}
-          onChange={handleMarksChange}
-          onBlur={commitMarks}
-          onKeyDown={handleMarksKeyDown}
-          placeholder="Marks"
-          aria-label={`Marks for ${subject.name} (optional)`}
-          title="Optional: enter marks (out of 100) to pick the grade automatically"
-          className="gp-input w-14 shrink-0 py-1.5 text-xs sm:w-20"
-        />
-
         <select
           value={subject.grade ?? ""}
-          onChange={handleGradeChange}
+          onChange={(event) => onGradeChange(subject.id, event.target.value)}
           data-grade-input
           data-subject-id={subject.id}
           aria-label={`Grade for ${subject.name}`}
