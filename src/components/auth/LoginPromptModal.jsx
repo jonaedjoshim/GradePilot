@@ -67,7 +67,7 @@ export default function LoginPromptModal({
         aria-modal="true"
         aria-labelledby="login-prompt-title"
         aria-describedby="login-prompt-description"
-        className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border p-6 shadow-2xl sm:p-8"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border p-6 shadow-2xl sm:p-8"
         style={{
           background: "var(--gp-surface)",
           borderColor: "var(--gp-border)",
