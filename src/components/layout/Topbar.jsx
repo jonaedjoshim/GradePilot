@@ -215,17 +215,6 @@ export default function Topbar() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <span
-              className="hidden rounded-full border px-3 py-1 text-[11px] font-medium xl:inline-flex"
-              style={{
-                borderColor: "var(--gp-border)",
-                color: "var(--gp-text-muted)",
-                background: "var(--gp-surface-2)",
-              }}
-            >
-              Academic Workspace
-            </span>
-
             <button
               type="button"
               onClick={() => dispatch({ type: "TOGGLE_THEME" })}

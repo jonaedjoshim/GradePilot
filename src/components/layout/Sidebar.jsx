@@ -118,43 +118,6 @@ export default function Sidebar() {
         className="shrink-0 border-t p-3"
         style={{ borderColor: "var(--gp-border)" }}
       >
-        {!collapsed && (
-          <div
-            className="mb-3 rounded-xl border p-3"
-            style={{
-              background: "var(--gp-surface-2)",
-              borderColor: "var(--gp-border)",
-            }}
-          >
-            <div className="flex items-center gap-2">
-              <div
-                className="flex size-8 items-center justify-center rounded-lg"
-                style={{
-                  background: "var(--gp-primary-bg)",
-                  color: "var(--gp-primary)",
-                }}
-              >
-                <GraduationCap size={17} />
-              </div>
-
-              <div className="min-w-0">
-                <p
-                  className="text-xs font-semibold"
-                  style={{ color: "var(--gp-text)" }}
-                >
-                  Your academic journey
-                </p>
-                <p
-                  className="mt-0.5 text-[11px]"
-                  style={{ color: "var(--gp-text-muted)" }}
-                >
-                  Plan. Track. Improve.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
         <button
           type="button"
           onClick={toggleSidebar}
