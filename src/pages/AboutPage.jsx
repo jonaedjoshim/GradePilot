@@ -1,37 +1,46 @@
 import { motion } from "framer-motion";
-import { GraduationCap, Code, BrainCircuit } from "lucide-react";
+import {
+  ArrowUpRight,
+  Calculator,
+  CloudUpload,
+  Code,
+  FileDown,
+  GraduationCap,
+  Lightbulb,
+  TrendingUp,
+} from "lucide-react";
 import { FaGithub, FaLinkedin, FaWhatsapp } from "react-icons/fa";
 
 const FEATURES = [
   {
-    icon: "📊",
+    icon: Calculator,
     title: "Real-time CGPA",
-    desc: "Instant calculation as you enter grades and credits.",
+    desc: "Load your syllabus and see your GPA update instantly as you pick grades.",
   },
   {
-    icon: "🔮",
+    icon: TrendingUp,
     title: "Prediction Engine",
-    desc: "Simulate what-if scenarios and forecast your future CGPA.",
+    desc: "Enter a target CGPA and see the average GPA you need in remaining credits.",
   },
   {
-    icon: "🤖",
+    icon: Lightbulb,
     title: "Academic Insights",
-    desc: "Understand your academic performance with practical, rule-based suggestions.",
+    desc: "Spot your strong subjects and the ones quietly dragging your CGPA down.",
   },
   {
-    icon: "📈",
+    icon: ArrowUpRight,
     title: "Grade Improvement",
-    desc: "Simulate grade improvements and explore their potential CGPA impact.",
+    desc: "Simulate retakes and see how much each improved grade moves your CGPA.",
   },
   {
-    icon: "📤",
-    title: "PDF Export",
-    desc: "Generate academic reports for sharing and reference.",
+    icon: FileDown,
+    title: "PDF & PNG Export",
+    desc: "Download a clean summary of your result to share or keep.",
   },
   {
-    icon: "💾",
+    icon: CloudUpload,
     title: "Auto Save",
-    desc: "Your academic data is automatically saved in local storage.",
+    desc: "Your data stays on this device, and syncs to the cloud when you sign in.",
   },
 ];
 
@@ -53,7 +62,8 @@ export default function AboutPage() {
         </h1>
 
         <p className="text-sm mt-1" style={{ color: "var(--gp-text-muted)" }}>
-          A premium academic analytics dashboard for students.
+          Load your NU syllabus, enter grades, and know exactly where your
+          CGPA stands.
         </p>
       </motion.div>
 
@@ -67,8 +77,8 @@ export default function AboutPage() {
           <div
             className="w-10 h-10 rounded-xl flex items-center justify-center"
             style={{
-              background: "linear-gradient(135deg, #4f46e5, #818cf8)",
-              color: "white",
+              background: "var(--gp-primary-bg)",
+              color: "var(--gp-primary)",
             }}
           >
             <GraduationCap size={20} />
@@ -107,7 +117,7 @@ export default function AboutPage() {
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {FEATURES.map(({ icon, title, desc }, i) => (
+          {FEATURES.map(({ icon: Icon, title, desc }, i) => (
             <motion.div
               key={title}
               initial={{ opacity: 0, y: 16 }}
@@ -115,7 +125,15 @@ export default function AboutPage() {
               transition={{ delay: i * 0.07 }}
               className="gp-card p-4"
             >
-              <span className="text-2xl mb-3 block">{icon}</span>
+              <div
+                className="mb-3 flex size-10 items-center justify-center rounded-xl"
+                style={{
+                  background: "var(--gp-primary-bg)",
+                  color: "var(--gp-primary)",
+                }}
+              >
+                <Icon size={19} />
+              </div>
 
               <h3
                 className="font-semibold text-sm mb-1"
@@ -150,12 +168,14 @@ export default function AboutPage() {
 
         <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
           <div
-            className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-xl sm:text-2xl shrink-0"
+            className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-bold shrink-0"
             style={{
-              background: "linear-gradient(135deg, #4f46e5, #818cf8)",
+              background: "var(--gp-primary)",
+              color: "#ffffff",
             }}
+            aria-hidden="true"
           >
-            👨‍💻
+            JJ
           </div>
 
           <div className="flex-1 min-w-0">
@@ -166,7 +186,7 @@ export default function AboutPage() {
                 color: "var(--gp-text)",
               }}
             >
-              Jonaed Joshim
+              Hi, I'm Jonaed Joshim
             </h3>
 
             <div className="flex flex-wrap gap-2 mt-2 mb-3">
@@ -189,7 +209,7 @@ export default function AboutPage() {
                   border: "1px solid var(--gp-border)",
                 }}
               >
-                <BrainCircuit size={12} />
+                <Lightbulb size={12} />
                 Problem Solving Enthusiast
               </div>
             </div>
@@ -198,10 +218,11 @@ export default function AboutPage() {
               className="text-sm leading-relaxed mb-4"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Passionate about competitive programming, problem solving, and web
-              development. Currently focused on strengthening programming skills
-              and building practical projects like GradePilot to make everyday
-              tasks easier and more accessible.
+              I built GradePilot after one too many evenings doing CGPA math
+              by hand and wondering what a single F would do to my result.
+              It's the tool I wished existed as a student — load your
+              syllabus, tap your grades, and see exactly where you stand. No
+              spreadsheets, no guesswork.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
@@ -226,9 +247,9 @@ export default function AboutPage() {
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition hover:scale-[1.02]"
                 style={{
-                  background: "#eff6ff",
-                  color: "#1d4ed8",
-                  border: "1px solid #bfdbfe",
+                  background: "var(--gp-surface-2)",
+                  color: "var(--gp-text)",
+                  border: "1px solid var(--gp-border)",
                 }}
               >
                 <FaLinkedin size={16} />
@@ -241,9 +262,9 @@ export default function AboutPage() {
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition hover:scale-[1.02]"
                 style={{
-                  background: "#f0fdf4",
-                  color: "#15803d",
-                  border: "1px solid #bbf7d0",
+                  background: "var(--gp-surface-2)",
+                  color: "var(--gp-text)",
+                  border: "1px solid var(--gp-border)",
                 }}
               >
                 <FaWhatsapp size={16} />
@@ -251,47 +272,6 @@ export default function AboutPage() {
               </a>
             </div>
           </div>
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4 }}
-        className="gp-card p-6"
-      >
-        <h2
-          className="font-bold text-base mb-4"
-          style={{ color: "var(--gp-text)" }}
-        >
-          Built With
-        </h2>
-
-        <div className="flex flex-wrap gap-2">
-          {[
-            "React 19",
-            "Vite",
-            "Tailwind CSS",
-            "DaisyUI",
-            "Framer Motion",
-            "Recharts",
-            "React Router",
-            "jsPDF",
-            "React Hot Toast",
-            "SweetAlert2",
-          ].map((tech) => (
-            <span
-              key={tech}
-              className="px-3 py-1 rounded-xl text-xs font-medium"
-              style={{
-                background: "var(--gp-surface-2)",
-                color: "var(--gp-text)",
-                border: "1px solid var(--gp-border)",
-              }}
-            >
-              {tech}
-            </span>
-          ))}
         </div>
       </motion.div>
     </div>
