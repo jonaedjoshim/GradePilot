@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import { GRADE_POINTS } from "../data/gradeData";
+import { NU_PROGRAMME_LABELS, getNuDepartment } from "../data/nu";
 
 const COLORS = {
   primary: [79, 70, 229],
@@ -532,6 +533,17 @@ function calculateImageHeight(groups) {
   return Math.max(900, height + IMAGE.footerHeight);
 }
 
+// Shared PNGs are usually read at a glance: color the grade by outcome
+// (green strong, indigo pass, amber weak, red failed) instead of one color.
+function getGradeColor(grade) {
+  const point = GRADE_POINTS[grade];
+
+  if (grade === "F") return "#dc2626";
+  if (point >= 3.5) return "#059669";
+  if (point >= 2.75) return "#4f46e5";
+  return "#b45309";
+}
+
 function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
   const validSubjects = getValidSubjects(subjects);
 
@@ -578,12 +590,32 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
       day: "numeric",
     }),
     74,
-    163,
+    158,
     {
       size: 18,
       color: "#e0e7ff",
     },
   );
+
+  const departmentSlug = validSubjects.find(
+    (subject) => subject.departmentSlug,
+  )?.departmentSlug;
+  const department = departmentSlug ? getNuDepartment(departmentSlug) : null;
+
+  if (department) {
+    const programme = NU_PROGRAMME_LABELS[department.programme];
+
+    drawCanvasText(
+      ctx,
+      `National University · ${department.title}${programme ? ` (${programme})` : ""}`,
+      74,
+      188,
+      {
+        size: 15,
+        color: "#c7d2ff",
+      },
+    );
+  }
 
   drawRoundedRect(
     ctx,
@@ -706,11 +738,17 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
           size: 20,
         });
 
-        drawCanvasText(ctx, subject.grade, 950, y + height / 2, {
-          size: 20,
-          weight: 600,
-          color: "#4f46e5",
-        });
+        drawCanvasText(
+          ctx,
+          `${subject.grade} · ${(GRADE_POINTS[subject.grade] ?? 0).toFixed(2)}`,
+          950,
+          y + height / 2,
+          {
+            size: 20,
+            weight: 600,
+            color: getGradeColor(subject.grade),
+          },
+        );
 
         y += height;
       });
