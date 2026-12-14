@@ -1,5 +1,5 @@
 {
-  "$comment": "Official National University (nu.ac.bd) honours syllabus sources for Release 1 departments. Paths relative to baseUrl, already URL-encoded. member matched by basename case-insensitive inside archive. NOTE verified 2026-12-14: nu.ac.bd lists 2024-2025 2nd-year PDFs on syllabus-honours.php but every file in honours-second-year-2024-2025/ returns HTTP 404, so 2024-2025 currently has 1st Year only. Add 2nd-year entries back when NU actually uploads them.",
+  "$comment": "Official National University (nu.ac.bd) honours syllabus sources for Release 1 departments. Paths relative to baseUrl, already URL-encoded. member matched by basename case-insensitive inside archive. NOTE verified 2026-12-14: NU published 2024-2025 2nd-year PDFs (Oct 2026) for physics, chemistry, english, accounting, management, finance-and-banking and marketing under honours-second-year-2024-2025/ (en-dash in path, URL-encoded). Bangla 2nd year was not listed yet. 3rd/4th year for 2024-2025 are not published yet.",
   "baseUrl": "https://www.nu.ac.bd/",
   "departments": {
     "physics": {
@@ -11,6 +11,11 @@
             "format": "pdf",
             "publishedAt": "2025-11-12",
             "url": "Syllabus/Syllabus_Honours/BSc_Honours/Physics_First_Year_Pub_Date_12112025.pdf"
+          },
+          "2nd Year": {
+            "format": "pdf",
+            "publishedAt": null,
+            "url": "Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_Physics_Session-2024%E2%80%932025.pdf"
           }
         },
         "2013-2014": {
@@ -50,6 +55,11 @@
             "format": "pdf",
             "publishedAt": "2025-11-12",
             "url": "Syllabus/Syllabus_Honours/BSc_Honours/Chemistry_First_Year_Pub_Date_12112025.pdf"
+          },
+          "2nd Year": {
+            "format": "pdf",
+            "publishedAt": null,
+            "url": "Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_Chemistry_Session-2024%E2%80%932025.pdf"
           }
         },
         "2013-2014": {
@@ -128,6 +138,11 @@
             "format": "pdf",
             "publishedAt": "2025-11-12",
             "url": "Syllabus/Syllabus_Honours/BA_Honours/English_First_Year_Pub_Date_12112025.pdf"
+          },
+          "2nd Year": {
+            "format": "pdf",
+            "publishedAt": "2026-10-18",
+            "url": "Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_English_Session-2024%E2%80%932025.pdf"
           }
         },
         "2013-2014": {
@@ -167,6 +182,11 @@
             "format": "pdf",
             "publishedAt": "2025-11-12",
             "url": "Syllabus/Syllabus_Honours/BBA_Honours/Accounting_First_Year_Pub_Date_12112025.pdf"
+          },
+          "2nd Year": {
+            "format": "pdf",
+            "publishedAt": null,
+            "url": "Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_Accounting_Session-2024%E2%80%932025.pdf"
           }
         },
         "2013-2014": {
@@ -206,6 +226,11 @@
             "format": "pdf",
             "publishedAt": "2025-11-12",
             "url": "Syllabus/Syllabus_Honours/BBA_Honours/Management_First_Year_Pub_Date_12112025.pdf"
+          },
+          "2nd Year": {
+            "format": "pdf",
+            "publishedAt": "2026-10-18",
+            "url": "Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_Management_Session-2024%E2%80%932025.pdf"
           }
         },
         "2013-2014": {
@@ -246,6 +271,11 @@
             "format": "pdf",
             "publishedAt": "2025-11-12",
             "url": "Syllabus/Syllabus_Honours/BBA_Honours/Finance_and_Banking_First_Year_Pub_Date_12112025.pdf"
+          },
+          "2nd Year": {
+            "format": "pdf",
+            "publishedAt": "2026-10-18",
+            "url": "Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_Finance-and-Banking_Session-2024%E2%80%932025.pdf"
           }
         },
         "2013-2014": {
@@ -285,6 +315,11 @@
             "format": "pdf",
             "publishedAt": "2025-11-12",
             "url": "Syllabus/Syllabus_Honours/BBA_Honours/Marketing_First_Year_Pub_Date_12112025.pdf"
+          },
+          "2nd Year": {
+            "format": "pdf",
+            "publishedAt": "2026-10-18",
+            "url": "Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_Marketing_Session-2024%E2%80%932025.pdf"
           }
         },
         "2013-2014": {

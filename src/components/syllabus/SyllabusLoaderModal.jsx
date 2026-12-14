@@ -10,7 +10,7 @@ const SESSION_OPTIONS = [
   {
     value: "2024-2025",
     title: "New syllabus (2024-2025)",
-    description: "For students admitted in 2024-25 or later. 1st Year available; later years are added as NU publishes them.",
+    description: "For students admitted in 2024-25 or later. 1st and 2nd Year available for most departments; later years are added as NU publishes them.",
   },
   {
     value: "2013-2014",

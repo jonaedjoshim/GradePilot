@@ -2,7 +2,8 @@
 // Source (official): https://www.nu.ac.bd/Syllabus/Syllabus_Honours/BBA_Honours/Management_First_Year_Pub_Date_12112025.pdf
 // Extracted 2026-12-14 with scripts/extract-nu-syllabus.py and manually QA'd:
 // totals match the PDF (800 marks / 32 credits), no option groups in 1st Year.
-// NU has not published working 2nd-year files for this session yet.
+// 2nd Year added 2026-12-14 from the official Second-Year-Syllabus_Management
+// PDF (850 marks / 34 credits), table rows cross-checked.
 export default {
   department: "management",
   title: "Management",
@@ -53,6 +54,51 @@ export default {
           code: "219904",
           title: "Lab: Information and Communication Technology",
           credits: 1,
+          type: "practical",
+        },
+      ],
+      optionGroups: [],
+    },
+    "2nd Year": {
+      publishedAt: "2026-10-18",
+      sourceUrl:
+        "https://www.nu.ac.bd/Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_Management_Session-2024%E2%80%932025.pdf",
+      totalMarks: 850,
+      totalCredits: 34,
+      courses: [
+        { code: "8222651", title: "Principles of Accounting", credits: 4, type: "core" },
+        { code: "8222653", title: "Principles of Marketing", credits: 4, type: "core" },
+        { code: "8222655", title: "Principles of Finance", credits: 4, type: "core" },
+        { code: "8222657", title: "Organizational Behaviour", credits: 4, type: "core" },
+        {
+          code: "8222659",
+          title: "Legal Environment of Business",
+          credits: 4,
+          type: "core",
+        },
+        { code: "8222661", title: "Macroeconomics", credits: 4, type: "core" },
+        {
+          code: "8221171",
+          title: "Functional English",
+          credits: 4,
+          type: "compulsory",
+        },
+        {
+          code: "8226601",
+          title: "Applied Information and Communication Technology (Theory)",
+          credits: 3,
+          type: "compulsory",
+        },
+        {
+          code: "8226602",
+          title: "Practical: Applied ICT",
+          credits: 1,
+          type: "practical",
+        },
+        {
+          code: "8222664",
+          title: "Viva-Voce (Management)",
+          credits: 2,
           type: "practical",
         },
       ],

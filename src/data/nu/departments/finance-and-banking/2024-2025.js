@@ -2,7 +2,8 @@
 // Source (official): https://www.nu.ac.bd/Syllabus/Syllabus_Honours/BBA_Honours/Finance_and_Banking_First_Year_Pub_Date_12112025.pdf
 // Extracted 2026-12-14 with scripts/extract-nu-syllabus.py and manually QA'd:
 // totals match the PDF (800 marks / 32 credits), no option groups in 1st Year.
-// NU has not published working 2nd-year files for this session yet.
+// 2nd Year added 2026-12-14 from the official Second-Year-Syllabus_Finance-and
+// -Banking PDF (850 marks / 34 credits), table rows cross-checked.
 export default {
   department: "finance-and-banking",
   title: "Finance & Banking",
@@ -58,6 +59,46 @@ export default {
           code: "219904",
           title: "Lab: Information and Communication Technology",
           credits: 1,
+          type: "practical",
+        },
+      ],
+      optionGroups: [],
+    },
+    "2nd Year": {
+      publishedAt: "2026-10-18",
+      sourceUrl:
+        "https://www.nu.ac.bd/Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_Finance-and-Banking_Session-2024%E2%80%932025.pdf",
+      totalMarks: 850,
+      totalCredits: 34,
+      courses: [
+        { code: "8222451", title: "Fundamentals of Banking", credits: 4, type: "core" },
+        { code: "8222453", title: "Financial Management", credits: 4, type: "core" },
+        { code: "8222455", title: "Macroeconomics", credits: 4, type: "core" },
+        { code: "8222457", title: "Business Law", credits: 4, type: "core" },
+        { code: "8222459", title: "Principles of Management", credits: 4, type: "core" },
+        { code: "8222461", title: "Principles of Marketing", credits: 4, type: "core" },
+        {
+          code: "8226601",
+          title: "Applied Information and Communication Technology",
+          credits: 3,
+          type: "compulsory",
+        },
+        {
+          code: "8226602",
+          title: "Practical: Applied ICT",
+          credits: 1,
+          type: "practical",
+        },
+        {
+          code: "8221171",
+          title: "Functional English",
+          credits: 4,
+          type: "compulsory",
+        },
+        {
+          code: "8222462",
+          title: "Viva-Voce (Finance and Banking)",
+          credits: 2,
           type: "practical",
         },
       ],

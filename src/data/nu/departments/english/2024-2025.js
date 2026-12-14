@@ -3,7 +3,9 @@
 // Extracted 2026-12-14 with scripts/extract-nu-syllabus.py, then manually QA'd.
 // The allied block lists codes 211009/212009/211909 with three titles joined
 // by "or" -> choose one (positional mapping). Totals match (700 marks /
-// 28 credits). NU has not published working 2nd-year files for this session.
+// 28 credits). 2nd Year added 2026-12-14 from the official
+// Second-Year-Syllabus_English PDF (850 marks / 34 credits); the two allied
+// courses are both compulsory in the stated total, so they are plain courses.
 export default {
   department: "english",
   title: "English",
@@ -86,6 +88,61 @@ export default {
           ],
         },
       ],
+    },
+    "2nd Year": {
+      publishedAt: "2026-10-18",
+      sourceUrl:
+        "https://www.nu.ac.bd/Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_English_Session-2024%E2%80%932025.pdf",
+      totalMarks: 850,
+      totalCredits: 34,
+      courses: [
+        { code: "8221151", title: "Introduction to Drama", credits: 4, type: "core" },
+        { code: "8221153", title: "Romantic Poetry", credits: 4, type: "core" },
+        {
+          code: "8221155",
+          title: "History of English Literature",
+          credits: 4,
+          type: "core",
+        },
+        { code: "8221157", title: "Postcolonial Literature", credits: 4, type: "core" },
+        {
+          code: "8222159",
+          title: "Social Work Practice",
+          credits: 4,
+          type: "optional",
+        },
+        {
+          code: "8222259",
+          title: "Economy of Bangladesh",
+          credits: 4,
+          type: "optional",
+        },
+        {
+          code: "8221171",
+          title: "Functional English",
+          credits: 4,
+          type: "compulsory",
+        },
+        {
+          code: "8226601",
+          title: "Applied Information and Communication Technology (Applied ICT)",
+          credits: 3,
+          type: "compulsory",
+        },
+        {
+          code: "8226602",
+          title: "Practical: Applied ICT",
+          credits: 1,
+          type: "practical",
+        },
+        {
+          code: "8221162",
+          title: "Viva-voce (English)",
+          credits: 2,
+          type: "practical",
+        },
+      ],
+      optionGroups: [],
     },
   },
 };

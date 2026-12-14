@@ -8,7 +8,7 @@ import {
   loadNuSyllabus,
 } from "../data/nu/index.js";
 
-const COURSE_CODE_RE = /^\d{6}$/;
+const COURSE_CODE_RE = /^\d{6,7}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ALLOWED_TYPES = new Set(["core", "practical", "compulsory", "optional"]);
 const ALLOWED_YEARS = new Set(["1st Year", "2nd Year", "3rd Year", "4th Year"]);
