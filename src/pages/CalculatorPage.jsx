@@ -349,7 +349,23 @@ export default function CalculatorPage() {
     });
   };
 
-  const handleRemove = (id) => {
+  const handleRemove = async (id) => {
+    const subject = subjects.find((item) => item.id === id);
+
+    if (subject?.courseCode && subject.grade) {
+      const result = await Swal.fire({
+        title: "Remove this graded course?",
+        text: `"${subject.name}" has grade ${subject.grade}. Removing it loses that grade; reloading the syllabus adds it back ungraded.`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#dc2626",
+        cancelButtonColor: "#64748b",
+        confirmButtonText: "Remove",
+      });
+
+      if (!result.isConfirmed) return;
+    }
+
     dispatch({
       type: "REMOVE_SUBJECT",
       payload: id,
