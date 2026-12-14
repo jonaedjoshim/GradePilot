@@ -16,6 +16,7 @@ const STORAGE_VERSION = 3;
 
 const SUBJECT_TYPES = new Set(["core", "practical", "compulsory", "optional", "custom"]);
 const COURSE_CODE_RE = /^\d{6}$/;
+const DEPARTMENT_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,49}$/;
 
 const PROFILE_FIELDS = [
   "subjects",
@@ -130,6 +131,13 @@ function normalizeSubject(subject, university) {
     type: SUBJECT_TYPES.has(subject.type) ? subject.type : "custom",
 
     ...(subject.nonCredit === true ? { nonCredit: true } : {}),
+
+    // Which NU department a preset subject came from. Lets a later load for
+    // a different department recognize stale preset rows in other years.
+    ...(typeof subject.departmentSlug === "string" &&
+    DEPARTMENT_SLUG_RE.test(subject.departmentSlug)
+      ? { departmentSlug: subject.departmentSlug }
+      : {}),
   };
 }
 

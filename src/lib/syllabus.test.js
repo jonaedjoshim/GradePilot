@@ -82,6 +82,7 @@ test("expandPreset loads fixed courses plus selected packages, ungraded", async 
     yearSemester: "1st Year",
     courseCode: "212701",
     type: "core",
+    departmentSlug: "physics",
   });
   assert.equal(rows.find((row) => row.courseCode === "212706").type, "practical");
   assert.equal(rows.find((row) => row.courseCode === "219904").type, "practical");
@@ -364,6 +365,57 @@ test("mergePresetForYears keeps period order when untouched years exist", async 
       .slice(0, -1)
       .every((subject) => subject.yearSemester === "1st Year"),
   );
+});
+
+test("mergePresetForYears treats other-department preset rows as stale", async () => {
+  const dataset = await loadSyllabus("physics", "2024-2025");
+  const incoming = expandPreset(
+    dataset,
+    { years: ["1st Year"] },
+    createIdFactory("incoming"),
+  );
+
+  const otherDepartment = {
+    id: "acct-y2",
+    name: "Advanced Accounting",
+    credit: 4,
+    grade: "B+",
+    yearSemester: "2nd Year",
+    courseCode: "222501",
+    type: "core",
+    departmentSlug: "accounting",
+  };
+  const legacyNoSlug = {
+    id: "legacy-y2",
+    name: "Legacy Course",
+    credit: 4,
+    grade: "",
+    yearSemester: "2nd Year",
+    courseCode: "299998",
+    type: "core",
+  };
+  const existing = [otherDepartment, legacyNoSlug];
+
+  const stale = getStalePresetSubjects(existing, incoming);
+  assert.deepEqual(
+    stale.map((subject) => subject.id),
+    ["acct-y2"],
+  );
+
+  const replaced = mergePresetForYears(existing, incoming, {
+    replaceStale: true,
+  });
+  assert.ok(!replaced.some((subject) => subject.id === "acct-y2"));
+  assert.ok(replaced.some((subject) => subject.id === "legacy-y2"));
+
+  const kept = mergePresetForYears(existing, incoming, {
+    replaceStale: false,
+  });
+  const demoted = kept.find((subject) => subject.id === "acct-y2");
+  assert.equal(demoted.courseCode, null);
+  assert.equal(demoted.type, "custom");
+  assert.equal(demoted.grade, "B+");
+  assert.equal(demoted.departmentSlug, undefined);
 });
 
 test("getSyllabusProgress counts only graded preset subjects in the period", () => {

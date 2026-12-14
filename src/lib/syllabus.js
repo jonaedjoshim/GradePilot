@@ -55,7 +55,7 @@ export function suggestSession(admission) {
   return year >= 2024 ? "2024-2025" : "2013-2014";
 }
 
-function toSubjectRow(course, yearName, createId) {
+function toSubjectRow(course, yearName, createId, departmentSlug) {
   return {
     id: createId(),
     name: course.title,
@@ -65,6 +65,9 @@ function toSubjectRow(course, yearName, createId) {
     courseCode: course.code,
     type: course.type,
     ...(course.nonCredit ? { nonCredit: true } : {}),
+    ...(typeof departmentSlug === "string" && departmentSlug
+      ? { departmentSlug }
+      : {}),
   };
 }
 
@@ -106,7 +109,7 @@ export function expandPreset(dataset, selections = {}, createId) {
     const year = dataset.years[yearName];
 
     for (const course of year.courses ?? []) {
-      rows.push(toSubjectRow(course, yearName, makeId));
+      rows.push(toSubjectRow(course, yearName, makeId, dataset.department));
     }
 
     for (const group of year.optionGroups ?? []) {
@@ -130,7 +133,7 @@ export function expandPreset(dataset, selections = {}, createId) {
           continue;
         }
         for (const course of pkg.courses) {
-          rows.push(toSubjectRow(course, yearName, makeId));
+          rows.push(toSubjectRow(course, yearName, makeId, dataset.department));
         }
       }
     }
@@ -190,7 +193,9 @@ export function mergePreset(existingSubjects = [], incomingRows = []) {
       continue;
     }
     if (subject?.courseCode) {
-      merged.push({ ...subject, courseCode: null, type: "custom" });
+      const demoted = { ...subject, courseCode: null, type: "custom" };
+      delete demoted.departmentSlug;
+      merged.push(demoted);
     } else if (!isEmptyPlaceholderSubject(subject)) {
       merged.push(subject);
     }
@@ -200,21 +205,29 @@ export function mergePreset(existingSubjects = [], incomingRows = []) {
 }
 
 /**
- * Preset subjects in the years being (re)loaded whose courseCode is not part
- * of the incoming selection. These are the rows that would otherwise be
- * demoted to custom rows when switching session or optional package.
+ * Preset subjects that are no longer part of the incoming selection: either
+ * they sit in a year being (re)loaded but their courseCode is not selected,
+ * or they belong to a different department than the incoming rows. These
+ * are the rows that would otherwise be demoted to custom rows when
+ * switching session, optional package or department.
  */
 export function getStalePresetSubjects(existingSubjects = [], incomingRows = []) {
   const incomingYears = new Set(incomingRows.map((row) => row.yearSemester));
   const incomingCodes = new Set(
     incomingRows.map((row) => row.courseCode).filter(Boolean),
   );
+  const incomingDepartment = incomingRows.find(
+    (row) => row.departmentSlug,
+  )?.departmentSlug;
 
   return existingSubjects.filter(
     (subject) =>
       subject?.courseCode &&
-      incomingYears.has(subject.yearSemester) &&
-      !incomingCodes.has(subject.courseCode),
+      !incomingCodes.has(subject.courseCode) &&
+      (incomingYears.has(subject.yearSemester) ||
+        (incomingDepartment &&
+          subject.departmentSlug &&
+          subject.departmentSlug !== incomingDepartment)),
   );
 }
 
@@ -233,15 +246,32 @@ export function mergePresetForYears(
   const incomingCodes = new Set(
     incomingRows.map((row) => row.courseCode).filter(Boolean),
   );
+  const incomingDepartment = incomingRows.find(
+    (row) => row.departmentSlug,
+  )?.departmentSlug;
+
+  // Preset rows from a different department are stale even in years that are
+  // not being reloaded; legacy rows without a departmentSlug cannot be
+  // attributed and are treated as belonging to the incoming department.
+  const isOtherDepartment = (subject) =>
+    Boolean(
+      incomingDepartment &&
+        subject?.departmentSlug &&
+        subject.departmentSlug !== incomingDepartment,
+    );
 
   const scopedExisting = existingSubjects.filter((subject) => {
     if (!subject?.courseCode) return true;
+    if (isOtherDepartment(subject)) return !replaceStale;
     if (!incomingYears.has(subject.yearSemester)) return false;
     return !replaceStale || incomingCodes.has(subject.courseCode);
   });
 
   const untouchedPreset = existingSubjects.filter(
-    (subject) => subject?.courseCode && !incomingYears.has(subject.yearSemester),
+    (subject) =>
+      subject?.courseCode &&
+      !incomingYears.has(subject.yearSemester) &&
+      !isOtherDepartment(subject),
   );
 
   return sortSubjectsByPeriod([
