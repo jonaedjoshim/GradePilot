@@ -85,7 +85,7 @@ function PresetSubjectRow({
         </span>
 
         <span
-          className="truncate text-xs font-medium sm:text-sm"
+          className="line-clamp-2 min-w-0 text-xs font-medium sm:truncate sm:text-sm"
           title={subject.name}
           style={{ color: "var(--gp-text)" }}
         >
