@@ -77,6 +77,22 @@ export default function Footer() {
             Calculator
           </Link>
 
+          <Link
+            to="/syllabus"
+            className="text-xs transition-colors hover:text-indigo-500"
+            style={{ color: "var(--gp-text-muted)" }}
+          >
+            Syllabus
+          </Link>
+
+          <Link
+            to="/faq"
+            className="text-xs transition-colors hover:text-indigo-500"
+            style={{ color: "var(--gp-text-muted)" }}
+          >
+            FAQ
+          </Link>
+
           <span
             className="text-[11px]"
             style={{ color: "var(--gp-text-muted)" }}

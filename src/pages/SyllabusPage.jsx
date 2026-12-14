@@ -1,0 +1,367 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  ExternalLink,
+  Loader2,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  NU_DEPARTMENTS,
+  NU_PROGRAMME_LABELS,
+  getNuDepartment,
+  loadNuSyllabus,
+} from "../data/nu";
+
+/**
+ * Same key the syllabus loader modal uses to remember the last selection
+ * (`src/components/syllabus/SyllabusLoaderModal.jsx`).
+ */
+const LAST_SELECTION_KEY = "gradepilot_syllabus_last";
+
+function rememberSelection(selection) {
+  try {
+    const stored = window.localStorage.getItem(LAST_SELECTION_KEY);
+    const previous = stored ? JSON.parse(stored) : null;
+
+    window.localStorage.setItem(
+      LAST_SELECTION_KEY,
+      JSON.stringify({
+        ...(previous && typeof previous === "object" ? previous : {}),
+        ...selection,
+      }),
+    );
+  } catch {
+    // Remembering is optional convenience; the loader still opens.
+  }
+}
+
+function formatDate(value) {
+  if (!value) return null;
+
+  const date = new Date(`${value}T00:00:00`);
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function countOptionCourses(yearData) {
+  return (yearData.optionGroups ?? []).reduce(
+    (sum, group) =>
+      sum +
+      group.packages.reduce(
+        (packageSum, pkg) => packageSum + pkg.courses.length,
+        0,
+      ),
+    0,
+  );
+}
+
+function DepartmentCard({ department }) {
+  return (
+    <Link
+      to={`/syllabus/${department.slug}`}
+      className="gp-card group block p-5 transition-shadow hover:shadow-md"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+          style={{
+            background: "var(--gp-primary-bg)",
+            color: "var(--gp-primary)",
+          }}
+        >
+          <BookOpen size={19} />
+        </div>
+
+        <ArrowRight
+          size={16}
+          className="mt-1 shrink-0 transition-transform group-hover:translate-x-0.5"
+          style={{ color: "var(--gp-text-muted)" }}
+        />
+      </div>
+
+      <h2
+        className="mt-3 text-base font-semibold"
+        style={{ color: "var(--gp-text)" }}
+      >
+        {department.title}
+      </h2>
+
+      <p className="mt-1 text-xs" style={{ color: "var(--gp-text-muted)" }}>
+        {NU_PROGRAMME_LABELS[department.programme] ?? "Honours"}
+      </p>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {department.sessions.map((session) => (
+          <span key={session} className="gp-badge gp-badge-primary">
+            {session}
+          </span>
+        ))}
+      </div>
+    </Link>
+  );
+}
+
+function SyllabusIndex() {
+  return (
+    <div className="min-w-0 space-y-6">
+      <header>
+        <span className="gp-badge gp-badge-primary mb-3">
+          <BookOpen size={14} />
+          NU Syllabus
+        </span>
+
+        <h1
+          className="text-2xl font-bold sm:text-[28px]"
+          style={{ color: "var(--gp-text)" }}
+        >
+          National University Honours syllabi
+        </h1>
+
+        <p
+          className="mt-2 max-w-2xl text-sm"
+          style={{ color: "var(--gp-text-muted)" }}
+        >
+          Official course lists with codes and credits, taken from nu.ac.bd.
+          Pick your department to see the years available, then load it into
+          the calculator and just select your grades.
+        </p>
+
+        <p
+          className="mt-2 flex items-center gap-1.5 text-[11px]"
+          style={{ color: "var(--gp-text-muted)" }}
+        >
+          <ShieldCheck size={12} />
+          Unofficial tool — not affiliated with National University.
+        </p>
+      </header>
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {NU_DEPARTMENTS.map((department) => (
+          <DepartmentCard key={department.slug} department={department} />
+        ))}
+      </section>
+    </div>
+  );
+}
+
+function SyllabusDetail({ department }) {
+  const navigate = useNavigate();
+  const [datasets, setDatasets] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.all(
+      department.sessions.map(async (session) => {
+        try {
+          const dataset = await loadNuSyllabus(department.slug, session);
+          return [session, dataset];
+        } catch {
+          return [session, null];
+        }
+      }),
+    ).then((entries) => {
+      if (!cancelled) {
+        setDatasets(Object.fromEntries(entries));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [department]);
+
+  const loadYearInCalculator = (session, year) => {
+    rememberSelection({
+      departmentSlug: department.slug,
+      baseSession: session,
+      selectedYears: [year],
+      sessionByYear: { [year]: session },
+      selectedPackages: {},
+    });
+
+    navigate(`/calculator?syllabus=${department.slug}`);
+  };
+
+  return (
+    <div className="min-w-0 space-y-6">
+      <header>
+        <Link
+          to="/syllabus"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold"
+          style={{ color: "var(--gp-primary)" }}
+        >
+          <ArrowLeft size={14} />
+          All departments
+        </Link>
+
+        <h1
+          className="mt-3 text-2xl font-bold sm:text-[28px]"
+          style={{ color: "var(--gp-text)" }}
+        >
+          {department.title} — NU Honours syllabus
+        </h1>
+
+        <p className="mt-2 text-sm" style={{ color: "var(--gp-text-muted)" }}>
+          {NU_PROGRAMME_LABELS[department.programme] ?? "Honours"} · Course
+          data from official nu.ac.bd syllabus files.
+        </p>
+      </header>
+
+      {!datasets && (
+        <p
+          className="flex items-center gap-2 text-sm"
+          style={{ color: "var(--gp-text-muted)" }}
+          role="status"
+        >
+          <Loader2 size={16} className="animate-spin" />
+          Loading syllabus data…
+        </p>
+      )}
+
+      {datasets &&
+        department.sessions.map((session) => {
+          const dataset = datasets[session];
+
+          if (!dataset) return null;
+
+          return (
+            <section key={session} className="space-y-3">
+              <h2
+                className="text-base font-semibold"
+                style={{ color: "var(--gp-text)" }}
+              >
+                Syllabus {session}
+                {session === "2024-2025" ? " (new)" : " (old)"}
+              </h2>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {Object.entries(dataset.years).map(([year, yearData]) => {
+                  const publishedAt = formatDate(yearData.publishedAt);
+                  const optionCount = countOptionCourses(yearData);
+
+                  return (
+                    <article key={year} className="gp-card p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3
+                          className="text-sm font-semibold"
+                          style={{ color: "var(--gp-text)" }}
+                        >
+                          {year}
+                        </h3>
+
+                        <span className="gp-badge gp-badge-primary">
+                          {yearData.totalCredits} credits
+                        </span>
+                      </div>
+
+                      <p
+                        className="mt-2 text-xs"
+                        style={{ color: "var(--gp-text-muted)" }}
+                      >
+                        {(yearData.courses ?? []).length} core courses
+                        {optionCount > 0
+                          ? ` · ${optionCount} optional courses to choose from`
+                          : ""}
+                        {` · ${yearData.totalMarks} marks`}
+                      </p>
+
+                      {publishedAt && (
+                        <p
+                          className="mt-1 flex items-center gap-1.5 text-[11px]"
+                          style={{ color: "var(--gp-text-muted)" }}
+                        >
+                          <CalendarDays size={12} />
+                          nu.ac.bd · updated {publishedAt}
+                        </p>
+                      )}
+
+                      <div className="mt-4 flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => loadYearInCalculator(session, year)}
+                          className="gp-btn gp-btn-primary px-3 py-2 text-xs"
+                        >
+                          <BookOpen size={14} />
+                          Load in calculator
+                        </button>
+
+                        {yearData.sourceUrl && (
+                          <a
+                            href={yearData.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-semibold"
+                            style={{ color: "var(--gp-primary)" }}
+                          >
+                            Official source
+                            <ExternalLink size={13} />
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+
+      <p
+        className="flex items-center gap-1.5 text-[11px]"
+        style={{ color: "var(--gp-text-muted)" }}
+      >
+        <ShieldCheck size={12} />
+        Unofficial calculation tool — always confirm your result through your
+        college / NU official notice.
+      </p>
+    </div>
+  );
+}
+
+export default function SyllabusPage() {
+  const { department: slug } = useParams();
+
+  if (!slug) {
+    return <SyllabusIndex />;
+  }
+
+  const department = getNuDepartment(slug);
+
+  if (!department) {
+    return (
+      <div className="min-w-0 space-y-4">
+        <h1
+          className="text-2xl font-bold"
+          style={{ color: "var(--gp-text)" }}
+        >
+          Department not found
+        </h1>
+
+        <p className="text-sm" style={{ color: "var(--gp-text-muted)" }}>
+          “{slug}” is not one of the supported NU departments yet.
+        </p>
+
+        <Link
+          to="/syllabus"
+          className="gp-btn gp-btn-primary inline-flex"
+        >
+          <ArrowLeft size={15} />
+          Browse departments
+        </Link>
+      </div>
+    );
+  }
+
+  return <SyllabusDetail department={department} />;
+}

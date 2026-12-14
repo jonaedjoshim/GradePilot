@@ -13,6 +13,8 @@ const PredictionPage = lazy(() => import("./pages/PredictionPage"));
 const ImprovementPage = lazy(() => import("./pages/ImprovementPage"));
 const InsightsPage = lazy(() => import("./pages/InsightsPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
+const SyllabusPage = lazy(() => import("./pages/SyllabusPage"));
+const FaqPage = lazy(() => import("./pages/FaqPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
 
@@ -84,6 +86,9 @@ function AppRoutes() {
           }
         />
 
+        <Route path="/syllabus" element={<SyllabusPage />} />
+        <Route path="/syllabus/:department" element={<SyllabusPage />} />
+        <Route path="/faq" element={<FaqPage />} />
         <Route path="/about" element={<AboutPage />} />
       </Route>
     </Routes>

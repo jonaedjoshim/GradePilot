@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { track } from "@vercel/analytics";
 import {
   ArrowRight,
@@ -350,7 +350,13 @@ export default function CalculatorPage() {
   const [manualMode, setManualMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [exportPrompt, setExportPrompt] = useState(null);
-  const [syllabusLoaderOpen, setSyllabusLoaderOpen] = useState(false);
+  const [searchParams] = useSearchParams();
+
+  // The syllabus browse page links here with ?syllabus=<slug> after storing
+  // the chosen department/year in localStorage, so start with the loader open.
+  const [syllabusLoaderOpen, setSyllabusLoaderOpen] = useState(() =>
+    Boolean(searchParams.get("syllabus")),
+  );
 
   const isAuthenticated = Boolean(session?.user);
 

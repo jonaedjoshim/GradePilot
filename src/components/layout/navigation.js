@@ -1,9 +1,11 @@
 import {
   LayoutDashboard,
   Calculator,
+  BookOpen,
   TrendingUp,
   Lightbulb,
   ChartNoAxesCombined,
+  HelpCircle,
   Info,
 } from "lucide-react";
 
@@ -19,6 +21,12 @@ export const NAV_ITEMS = [
     label: "Calculator",
     description: "GPA & CGPA",
     icon: Calculator,
+  },
+  {
+    to: "/syllabus",
+    label: "Syllabus",
+    description: "NU course lists",
+    icon: BookOpen,
   },
   {
     to: "/prediction",
@@ -37,6 +45,12 @@ export const NAV_ITEMS = [
     label: "Insights",
     description: "Academic analytics",
     icon: ChartNoAxesCombined,
+  },
+  {
+    to: "/faq",
+    label: "FAQ",
+    description: "Help & grading",
+    icon: HelpCircle,
   },
   {
     to: "/about",
