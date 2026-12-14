@@ -306,6 +306,15 @@ export default function Dashboard() {
     }
   };
 
+  const restoreSyllabusCard = () => {
+    setSyllabusCardDismissed(false);
+    try {
+      window.localStorage.removeItem(SYLLABUS_CARD_DISMISSED_KEY);
+    } catch {
+      // Restoring only affects this session when storage is unavailable.
+    }
+  };
+
   const handleSyllabusLoad = async (rows) => {
     if (!rows.length) return;
 
@@ -498,6 +507,33 @@ export default function Dashboard() {
         </section>
       )}
 
+      {state.university === UNIVERSITY_TYPES.NATIONAL &&
+        !hasPresetSubjects &&
+        syllabusCardDismissed && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span style={{ color: "var(--gp-text-muted)" }}>
+              Syllabus setup tip hidden.
+            </span>
+            <button
+              type="button"
+              onClick={restoreSyllabusCard}
+              className="font-semibold underline-offset-2 hover:underline"
+              style={{ color: "var(--gp-primary)" }}
+            >
+              Show it again
+            </button>
+            <span style={{ color: "var(--gp-text-muted)" }}>·</span>
+            <button
+              type="button"
+              onClick={() => setSyllabusLoaderOpen(true)}
+              className="font-semibold underline-offset-2 hover:underline"
+              style={{ color: "var(--gp-primary)" }}
+            >
+              Load my syllabus now
+            </button>
+          </div>
+        )}
+
       {!hasAcademicData && (
         <section
           className="relative overflow-hidden rounded-2xl border p-6 sm:p-8"
@@ -533,10 +569,23 @@ export default function Dashboard() {
               CGPA. Your academic overview will update automatically.
             </p>
 
-            <Link to="/calculator" className="gp-btn gp-btn-primary mt-5">
-              Calculate My GPA
-              <ArrowRight size={16} />
-            </Link>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link to="/calculator" className="gp-btn gp-btn-primary">
+                Calculate My GPA
+                <ArrowRight size={16} />
+              </Link>
+
+              {state.university === UNIVERSITY_TYPES.NATIONAL && (
+                <button
+                  type="button"
+                  onClick={() => setSyllabusLoaderOpen(true)}
+                  className="gp-btn gp-btn-secondary"
+                >
+                  <BookOpen size={16} />
+                  Load my syllabus
+                </button>
+              )}
+            </div>
           </div>
 
           <GraduationCap
