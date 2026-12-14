@@ -6,7 +6,6 @@ import {
   Award,
   BookOpen,
   Calculator,
-  ChartNoAxesCombined,
   CheckCircle2,
   GraduationCap,
   Info,
@@ -168,7 +167,7 @@ function SubjectAnalysisCard({
           {emptyMessage}
         </div>
       ) : (
-        <div className="mt-5 space-y-2">
+        <div className="mt-5 max-h-[420px] space-y-2 overflow-y-auto pr-1">
           {subjects.map((subject) => (
             <div
               key={subject.id}
@@ -391,11 +390,6 @@ export default function InsightsPage() {
     <div className="min-w-0 space-y-7 sm:space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <span className="gp-badge gp-badge-primary mb-3">
-            <ChartNoAxesCombined size={14} />
-            Academic Analytics
-          </span>
-
           <h1
             className="text-2xl font-bold tracking-tight sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
@@ -438,7 +432,7 @@ export default function InsightsPage() {
           icon={AlertTriangle}
           label="Needs Attention"
           value={weakSubjects.length}
-          description="Below B- grade point"
+          description="Grade point under 2.75"
           color="var(--gp-warning)"
         />
 
@@ -457,7 +451,7 @@ export default function InsightsPage() {
           description="Identify your strongest subjects and areas that need attention."
         />
 
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           <SubjectAnalysisCard
             icon={Award}
             title="Strong Subjects"
