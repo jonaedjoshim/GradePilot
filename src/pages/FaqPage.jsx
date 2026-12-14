@@ -20,11 +20,6 @@ const FAQS = [
       "Check your NU registration card. Admission year 2024 or later means the 2024-2025 syllabus; before that usually means 2013-2014. The credit values differ between sessions, so choosing the wrong one changes your GPA.",
   },
   {
-    question: "Can I enter marks instead of grades?",
-    answer:
-      "Yes. On a pre-loaded course there is an optional Marks box. Type your marks (out of 100), press Tab or Enter, and the matching grade is selected automatically using the table below. You can always change the grade manually afterwards.",
-  },
-  {
     question: "Is GradePilot an official NU result?",
     answer:
       "No. GradePilot is an unofficial calculation tool made for students. Course codes and credits come from official nu.ac.bd syllabus PDFs, but the final result must be confirmed through your college or the official NU result notice.",
