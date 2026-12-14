@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight, ExternalLink, HelpCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChevronDown, ExternalLink, ShieldCheck } from "lucide-react";
 import { GRADE_LIST, GRADE_MARKS, GRADE_POINTS } from "../data/gradeData";
 
 const FAQS = [
@@ -41,14 +41,19 @@ const FAQS = [
   },
 ];
 
-function FaqItem({ question, answer }) {
+function FaqItem({ question, answer, open = false }) {
   return (
-    <details className="gp-card group p-5">
+    <details className="gp-card group p-5" open={open}>
       <summary
-        className="cursor-pointer list-none text-sm font-semibold sm:text-base"
+        className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold sm:text-base"
         style={{ color: "var(--gp-text)" }}
       >
-        {question}
+        <span>{question}</span>
+        <ChevronDown
+          size={17}
+          className="shrink-0 transition-transform group-open:rotate-180"
+          style={{ color: "var(--gp-text-muted)" }}
+        />
       </summary>
 
       <p
@@ -73,11 +78,6 @@ export default function FaqPage() {
       </Helmet>
 
       <header>
-        <span className="gp-badge gp-badge-primary mb-3">
-          <HelpCircle size={14} />
-          Help & FAQ
-        </span>
-
         <h1
           className="text-2xl font-bold sm:text-[28px]"
           style={{ color: "var(--gp-text)" }}
@@ -89,16 +89,11 @@ export default function FaqPage() {
           How grading works, how to load your syllabus, and where your data
           goes.
         </p>
-
-        <p className="mt-1 text-xs" style={{ color: "var(--gp-text-muted)" }}>
-          GPA ক্যালকুলেট করতে ডিপার্টমেন্ট ও সেশন বেছে কোর্স লোড করুন, তারপর
-          শুধু গ্রেড দিন।
-        </p>
       </header>
 
       <section className="space-y-3">
-        {FAQS.map((faq) => (
-          <FaqItem key={faq.question} {...faq} />
+        {FAQS.map((faq, index) => (
+          <FaqItem key={faq.question} {...faq} open={index === 0} />
         ))}
       </section>
 
