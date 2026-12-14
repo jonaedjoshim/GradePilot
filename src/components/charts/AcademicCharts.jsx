@@ -4,6 +4,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   Legend,
   Line,
   LineChart,
@@ -182,6 +183,10 @@ export function GradeDistributionChart({ subjects }) {
             verticalAlign="bottom"
             iconSize={10}
             wrapperStyle={{ fontSize: 11, lineHeight: "18px" }}
+            formatter={(value) => {
+              const entry = data.find((item) => item.grade === value);
+              return entry ? `${value} (${entry.count})` : value;
+            }}
           />
         </PieChart>
       )}
@@ -400,13 +405,8 @@ export function YearSemesterChart({ subjects }) {
   }, {});
 
   const data = Object.entries(groups).map(([name, values]) => ({
-    name: name
-      .replace("1st Year", "Y1")
-      .replace("2nd Year", "Y2")
-      .replace("3rd Year", "Y3")
-      .replace("4th Year", "Y4")
-      .replace("1st Semester", "S1")
-      .replace("2nd Semester", "S2"),
+    // Years keep their full name ("1st Year"); only semesters shorten.
+    name: name.startsWith("Semester ") ? name.replace("Semester", "Sem") : name,
     fullName: name,
     gpa: Number((values.weightedPoints / values.credits).toFixed(2)),
     credits: values.credits,
@@ -478,7 +478,14 @@ export function YearSemesterChart({ subjects }) {
             fill="#4f46e5"
             radius={[5, 5, 0, 0]}
             maxBarSize={52}
-          />
+          >
+            <LabelList
+              dataKey="gpa"
+              position="top"
+              formatter={(value) => Number(value).toFixed(2)}
+              style={{ fontSize: 11, fill: "var(--gp-text-muted)" }}
+            />
+          </Bar>
         </BarChart>
       )}
     </ChartContainer>
