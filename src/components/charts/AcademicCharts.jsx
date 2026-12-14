@@ -348,6 +348,7 @@ export function CreditAnalysisChart({ subjects }) {
 
           <XAxis
             dataKey="name"
+            hide={width < 520}
             tick={{
               fontSize: 10,
               fill: "var(--gp-text-muted)",
