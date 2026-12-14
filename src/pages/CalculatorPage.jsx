@@ -4,13 +4,11 @@ import { track } from "@vercel/analytics";
 import {
   ArrowRight,
   BookOpen,
-  Calculator,
   ChevronDown,
   ChevronRight,
   Download,
   GraduationCap,
   Image,
-  Info,
   Layers,
   LockKeyhole,
   Plus,
@@ -28,7 +26,6 @@ import { createAuthLink } from "../lib/auth-redirect";
 import LoginPromptModal from "../components/auth/LoginPromptModal";
 import SubjectRow from "../components/ui/SubjectRow";
 import PresetSubjectRow from "../components/ui/PresetSubjectRow";
-import UniversitySelector from "../components/ui/UniversitySelector";
 import SyllabusLoaderModal from "../components/syllabus/SyllabusLoaderModal";
 import { getSyllabusProgress } from "../lib/syllabus";
 import { resolveSyllabusLoad } from "../lib/preset-merge-flow";
@@ -342,7 +339,7 @@ export default function CalculatorPage() {
   const { state, dispatch, computed } = useAcademic();
   const { data: session, isPending } = useSession();
 
-  const { university, subjects, previousCGPA, previousCredits } = state;
+  const { university, subjects } = state;
 
   const { cgpa, totalCredits } = computed;
 
@@ -373,8 +370,7 @@ export default function CalculatorPage() {
       Number(subject.credit) > 0,
   );
 
-  const hasAcademicData =
-    validSubjects.length > 0 || Number(previousCredits) > 0;
+  const hasAcademicData = validSubjects.length > 0;
 
   const hasContent = subjects.some(
     (subject) => subject.name?.trim() || subject.courseCode,
@@ -600,11 +596,6 @@ export default function CalculatorPage() {
       >
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="gp-badge gp-badge-primary mb-3">
-              <Calculator size={14} />
-              Academic Calculator
-            </span>
-
             <h1
               className="text-2xl font-bold sm:text-[28px]"
               style={{ color: "var(--gp-text)" }}
@@ -621,80 +612,8 @@ export default function CalculatorPage() {
           </div>
         </header>
 
-        <UniversitySelector />
-
         <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-5">
-            <section className="gp-card p-5 sm:p-6">
-              <SectionHeading
-                icon={BookOpen}
-                title="Previous Academic Results"
-                description="Include your previously completed academic credits."
-              />
-
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="previous-cgpa" className="gp-label">
-                    Previous CGPA
-                  </label>
-
-                  <input
-                    id="previous-cgpa"
-                    type="number"
-                    min="0"
-                    max="4"
-                    step="0.01"
-                    placeholder="e.g. 3.25"
-                    value={previousCGPA}
-                    onChange={(event) =>
-                      dispatch({
-                        type: "SET_PREVIOUS_CGPA",
-                        payload: event.target.value,
-                      })
-                    }
-                    className="gp-input"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="previous-credits" className="gp-label">
-                    Previously Completed Credits
-                  </label>
-
-                  <input
-                    id="previous-credits"
-                    type="number"
-                    min="0"
-                    step="1"
-                    placeholder="e.g. 60"
-                    value={previousCredits}
-                    onChange={(event) =>
-                      dispatch({
-                        type: "SET_PREVIOUS_CREDITS",
-                        payload: event.target.value,
-                      })
-                    }
-                    className="gp-input"
-                  />
-                </div>
-              </div>
-
-              <div
-                className="mt-4 flex items-start gap-2 rounded-xl p-3 text-xs"
-                style={{
-                  background: "var(--gp-primary-bg)",
-                  color: "var(--gp-primary)",
-                }}
-              >
-                <Info size={16} className="shrink-0" />
-
-                <p>
-                  Previous results are optional. Use them when calculating your
-                  overall CGPA.
-                </p>
-              </div>
-            </section>
-
             <section className="gp-card min-w-0 p-4 sm:p-6">
               <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                 <SectionHeading

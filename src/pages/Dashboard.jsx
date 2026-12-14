@@ -279,7 +279,7 @@ function AcademicStatus({ failedSubjects, subjectCount }) {
 
 export default function Dashboard() {
   const { state, dispatch, computed } = useAcademic();
-  const { subjects, previousCGPA, previousCredits } = state;
+  const { subjects } = state;
   const { cgpa, totalCredits } = computed;
 
   const [syllabusLoaderOpen, setSyllabusLoaderOpen] = useState(false);
@@ -347,35 +347,13 @@ export default function Dashboard() {
     0,
   );
 
-  const totalGradePoints = validSubjects.reduce(
-    (sum, subject) =>
-      sum + GRADE_POINTS[subject.grade] * Number(subject.credit),
-    0,
-  );
-
-  const semesterGpa =
-    completedCredits > 0 ? totalGradePoints / completedCredits : 0;
-
   const failedSubjects = validSubjects.filter(
     (subject) => subject.grade === "F",
   ).length;
 
-  const previousCreditCount = Number(previousCredits);
-  const previousGpaValue = Number(previousCGPA);
+  const hasAcademicData = subjectCount > 0;
 
-  const hasPreviousRecords =
-    previousCGPA !== "" &&
-    previousCredits !== "" &&
-    Number.isFinite(previousCreditCount) &&
-    Number.isFinite(previousGpaValue) &&
-    previousCreditCount > 0 &&
-    previousGpaValue >= 0 &&
-    previousGpaValue <= 4;
-
-  const hasAcademicData = subjectCount > 0 || hasPreviousRecords;
-
-  // Without previous records the credit-weighted "listed GPA" is identical
-  // to the CGPA above, so show the simple average grade point instead.
+  // Simple (unweighted) average, distinct from the credit-weighted CGPA.
   const averageGradePoint = subjectCount
     ? validSubjects.reduce(
         (sum, subject) => sum + GRADE_POINTS[subject.grade],
@@ -396,9 +374,7 @@ export default function Dashboard() {
       icon: BookOpen,
       label: "Total Credits",
       value: hasAcademicData ? formatNumber(totalCredits, 0) : "0",
-      detail: hasPreviousRecords
-        ? `${formatNumber(previousCreditCount, 0)} previous + ${formatNumber(completedCredits, 0)} listed`
-        : `${formatNumber(completedCredits, 0)} credits from listed subjects`,
+      detail: `${formatNumber(completedCredits, 0)} credits from listed subjects`,
     },
     {
       icon: Target,
@@ -410,14 +386,9 @@ export default function Dashboard() {
     },
     {
       icon: TrendingUp,
-      label: hasPreviousRecords ? "Listed Subjects GPA" : "Average Grade Point",
-      value:
-        subjectCount > 0
-          ? formatNumber(hasPreviousRecords ? semesterGpa : averageGradePoint)
-          : "—",
-      detail: hasPreviousRecords
-        ? "Credit-weighted GPA of listed subjects"
-        : "Simple average of subject grade points",
+      label: "Average Grade Point",
+      value: subjectCount > 0 ? formatNumber(averageGradePoint) : "—",
+      detail: "Simple average of subject grade points",
     },
   ];
 
