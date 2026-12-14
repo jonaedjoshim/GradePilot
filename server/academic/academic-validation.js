@@ -63,7 +63,9 @@ function normalizeNumber(value) {
 
 const SUBJECT_TYPES = new Set(["core", "practical", "compulsory", "optional", "custom"]);
 
-const COURSE_CODE_RE = /^\d{6}$/;
+// 2024-2025 second-year syllabi use 7-digit codes (e.g. 8222551) alongside
+// the older 6-digit ones.
+const COURSE_CODE_RE = /^\d{6,7}$/;
 
 // NU department slugs ("accounting", "finance-and-banking", ...) identify
 // which syllabus a preset subject came from, so a later load for a different
