@@ -75,15 +75,11 @@ function getPeriodStats(subjects) {
 function SectionHeading({ icon: Icon, title, description }) {
   return (
     <div className="flex items-start gap-3">
-      <div
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl"
-        style={{
-          background: "var(--gp-primary-bg)",
-          color: "var(--gp-primary)",
-        }}
-      >
-        <Icon size={19} />
-      </div>
+      <Icon
+        size={20}
+        className="mt-0.5 shrink-0"
+        style={{ color: "var(--gp-primary)" }}
+      />
 
       <div className="min-w-0">
         <h2
