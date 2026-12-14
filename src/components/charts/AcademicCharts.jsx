@@ -70,7 +70,7 @@ function EmptyChart({
   );
 }
 
-function ChartContainer({ children }) {
+function ChartContainer({ children, label }) {
   const containerRef = useRef(null);
   const [size, setSize] = useState({
     width: 0,
@@ -112,7 +112,13 @@ function ChartContainer({ children }) {
   }, []);
 
   return (
-    <div ref={containerRef} className="h-65 w-full min-w-0 overflow-hidden">
+    <div
+      ref={containerRef}
+      className="h-65 w-full min-w-0 overflow-hidden"
+      role="img"
+      aria-label={label}
+    >
+      {label && <p className="sr-only">{label}</p>}
       {size.width > 0 && size.height > 0
         ? children(size.width, size.height)
         : null}
@@ -144,7 +150,11 @@ export function GradeDistributionChart({ subjects }) {
   }
 
   return (
-    <ChartContainer>
+    <ChartContainer
+      label={`Grade distribution chart. ${data
+        .map((entry) => `${entry.grade}: ${entry.count} subject(s)`)
+        .join(", ")}.`}
+    >
       {(width, height) => (
         <PieChart width={width} height={height}>
           <Pie
@@ -168,7 +178,11 @@ export function GradeDistributionChart({ subjects }) {
             formatter={(value) => [`${value} subjects`, "Count"]}
           />
 
-          <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: 11 }} />
+          <Legend
+            verticalAlign="bottom"
+            iconSize={10}
+            wrapperStyle={{ fontSize: 11, lineHeight: "18px" }}
+          />
         </PieChart>
       )}
     </ChartContainer>
@@ -212,7 +226,11 @@ export function GPATrendChart({ subjects }) {
   }
 
   return (
-    <ChartContainer>
+    <ChartContainer
+      label={`GPA trend chart for ${data.length} subject(s). Latest running GPA is ${
+        data[data.length - 1]?.runningGpa ?? 0
+      }.`}
+    >
       {(width, height) => (
         <LineChart
           width={width}
@@ -299,7 +317,12 @@ export function CreditAnalysisChart({ subjects }) {
   }
 
   return (
-    <ChartContainer>
+    <ChartContainer
+      label={`Credits per subject chart. ${data.length} subject(s), ${data.reduce(
+        (sum, entry) => sum + entry.credits,
+        0,
+      )} total credits.`}
+    >
       {(width, height) => (
         <BarChart
           width={width}
@@ -394,7 +417,11 @@ export function YearSemesterChart({ subjects }) {
   }
 
   return (
-    <ChartContainer>
+    <ChartContainer
+      label={`GPA by academic period chart. ${data
+        .map((entry) => `${entry.fullName}: ${entry.gpa.toFixed(2)} GPA`)
+        .join(", ")}.`}
+    >
       {(width, height) => (
         <BarChart
           width={width}
