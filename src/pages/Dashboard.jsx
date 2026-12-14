@@ -20,7 +20,7 @@ import { useAcademic } from "../hooks/useAcademic";
 import { GRADE_POINTS } from "../data/gradeData";
 import { UNIVERSITY_TYPES } from "../data/universityData";
 import SyllabusLoaderModal from "../components/syllabus/SyllabusLoaderModal";
-import { mergePreset } from "../lib/syllabus";
+import { resolveSyllabusLoad } from "../lib/preset-merge-flow";
 import {
   GradeDistributionChart,
   YearSemesterChart,
@@ -306,20 +306,14 @@ export default function Dashboard() {
     }
   };
 
-  const handleSyllabusLoad = (rows) => {
+  const handleSyllabusLoad = async (rows) => {
     if (!rows.length) return;
 
-    const incomingYears = new Set(rows.map((row) => row.yearSemester));
-    const scopedExisting = subjects.filter(
-      (subject) => !subject.courseCode || incomingYears.has(subject.yearSemester),
-    );
-    const untouchedPreset = subjects.filter(
-      (subject) => subject.courseCode && !incomingYears.has(subject.yearSemester),
-    );
+    const nextSubjects = await resolveSyllabusLoad(subjects, rows);
 
     dispatch({
       type: "SET_SUBJECTS",
-      payload: [...mergePreset(scopedExisting, rows), ...untouchedPreset],
+      payload: nextSubjects,
     });
 
     toast.success(`${rows.length} courses loaded — open the calculator to select grades`, {

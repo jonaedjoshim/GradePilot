@@ -174,6 +174,54 @@ export function mergePreset(existingSubjects = [], incomingRows = []) {
   return merged;
 }
 
+/**
+ * Preset subjects in the years being (re)loaded whose courseCode is not part
+ * of the incoming selection. These are the rows that would otherwise be
+ * demoted to custom rows when switching session or optional package.
+ */
+export function getStalePresetSubjects(existingSubjects = [], incomingRows = []) {
+  const incomingYears = new Set(incomingRows.map((row) => row.yearSemester));
+  const incomingCodes = new Set(
+    incomingRows.map((row) => row.courseCode).filter(Boolean),
+  );
+
+  return existingSubjects.filter(
+    (subject) =>
+      subject?.courseCode &&
+      incomingYears.has(subject.yearSemester) &&
+      !incomingCodes.has(subject.courseCode),
+  );
+}
+
+/**
+ * Merge freshly expanded preset rows for the years they cover while leaving
+ * other years' preset rows untouched. With `replaceStale`, preset rows in the
+ * reloaded years that are no longer selected are dropped instead of being
+ * demoted to custom rows; grades for still-matching codes are kept.
+ */
+export function mergePresetForYears(
+  existingSubjects = [],
+  incomingRows = [],
+  { replaceStale = false } = {},
+) {
+  const incomingYears = new Set(incomingRows.map((row) => row.yearSemester));
+  const incomingCodes = new Set(
+    incomingRows.map((row) => row.courseCode).filter(Boolean),
+  );
+
+  const scopedExisting = existingSubjects.filter((subject) => {
+    if (!subject?.courseCode) return true;
+    if (!incomingYears.has(subject.yearSemester)) return false;
+    return !replaceStale || incomingCodes.has(subject.courseCode);
+  });
+
+  const untouchedPreset = existingSubjects.filter(
+    (subject) => subject?.courseCode && !incomingYears.has(subject.yearSemester),
+  );
+
+  return [...mergePreset(scopedExisting, incomingRows), ...untouchedPreset];
+}
+
 export function getSyllabusProgress(subjects = [], period) {
   // Zero-credit (non-credit) preset courses are excluded from GPA, so they
   // must not block a year from ever reaching "complete".

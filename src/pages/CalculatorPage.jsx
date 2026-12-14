@@ -27,7 +27,8 @@ import LoginPromptModal from "../components/auth/LoginPromptModal";
 import SubjectRow from "../components/ui/SubjectRow";
 import UniversitySelector from "../components/ui/UniversitySelector";
 import SyllabusLoaderModal from "../components/syllabus/SyllabusLoaderModal";
-import { mergePreset, getSyllabusProgress } from "../lib/syllabus";
+import { getSyllabusProgress } from "../lib/syllabus";
+import { resolveSyllabusLoad } from "../lib/preset-merge-flow";
 import { GRADE_POINTS, DEFAULT_SUBJECT } from "../data/gradeData";
 import {
   getAcademicPeriods,
@@ -396,22 +397,14 @@ export default function CalculatorPage() {
     });
   };
 
-  const handleSyllabusLoad = (rows) => {
+  const handleSyllabusLoad = async (rows) => {
     if (!rows.length) return;
 
-    const incomingYears = new Set(rows.map((row) => row.yearSemester));
-    // Only merge within the years being (re)loaded; preset subjects in other
-    // years stay untouched instead of being demoted to custom rows.
-    const scopedExisting = subjects.filter(
-      (subject) => !subject.courseCode || incomingYears.has(subject.yearSemester),
-    );
-    const untouchedPreset = subjects.filter(
-      (subject) => subject.courseCode && !incomingYears.has(subject.yearSemester),
-    );
+    const nextSubjects = await resolveSyllabusLoad(subjects, rows);
 
     dispatch({
       type: "SET_SUBJECTS",
-      payload: [...mergePreset(scopedExisting, rows), ...untouchedPreset],
+      payload: nextSubjects,
     });
 
     setViewMode("period");

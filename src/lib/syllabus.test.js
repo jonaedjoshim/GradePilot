@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 
 import {
   expandPreset,
+  getStalePresetSubjects,
   getSyllabusProgress,
   listDepartments,
   loadSyllabus,
   mergePreset,
+  mergePresetForYears,
   suggestSession,
 } from "./syllabus.js";
 
@@ -271,6 +273,53 @@ test("mergePreset keeps a switched package's grades by code", async () => {
   assert.equal(kept.courseCode, null);
   assert.equal(kept.type, "custom");
   assert.ok(merged.some((row) => row.courseCode === "213607"));
+});
+
+test("mergePresetForYears replaces stale preset rows but keeps other years", async () => {
+  const dataset = await loadSyllabus("physics", "2024-2025");
+  const firstLoad = expandPreset(
+    dataset,
+    { years: ["1st Year"], selectedPackages: { allied: ["A", "B"] } },
+    createIdFactory(),
+  );
+  const otherYear = {
+    id: "other-year",
+    name: "Kept",
+    credit: 4,
+    grade: "",
+    yearSemester: "2nd Year",
+    courseCode: "299999",
+    type: "core",
+  };
+  const existing = [...firstLoad, otherYear];
+
+  const secondLoad = expandPreset(
+    dataset,
+    { years: ["1st Year"], selectedPackages: { allied: ["A", "C"] } },
+    createIdFactory("second"),
+  );
+
+  const stale = getStalePresetSubjects(existing, secondLoad);
+  const staleIds = new Set(stale.map((subject) => subject.id));
+  assert.ok(stale.some((subject) => subject.courseCode === "212807"));
+  assert.ok(stale.every((subject) => subject.yearSemester === "1st Year"));
+
+  const replaced = mergePresetForYears(existing, secondLoad, {
+    replaceStale: true,
+  });
+  for (const id of staleIds) {
+    assert.ok(!replaced.some((subject) => subject.id === id));
+  }
+  assert.ok(replaced.some((subject) => subject.id === "other-year"));
+  assert.ok(replaced.some((subject) => subject.courseCode === "213607"));
+
+  const kept = mergePresetForYears(existing, secondLoad, { replaceStale: false });
+  for (const id of staleIds) {
+    const row = kept.find((subject) => subject.id === id);
+    assert.equal(row.courseCode, null);
+    assert.equal(row.type, "custom");
+  }
+  assert.ok(kept.some((subject) => subject.id === "other-year"));
 });
 
 test("getSyllabusProgress counts only graded preset subjects in the period", () => {
