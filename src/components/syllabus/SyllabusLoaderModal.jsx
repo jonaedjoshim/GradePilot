@@ -238,7 +238,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
     });
   };
 
-  const handleLoad = () => {
+  const handleLoad = async () => {
     if (!canLoad) return;
 
     const rows = [];
@@ -260,8 +260,23 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
       );
     }
 
-    onLoad(rows, { department: departmentSlug, sessionsByYear: sessions });
-    onClose();
+    try {
+      // onLoad can be async (it may ask to replace stale courses), so keep the
+      // dialog open until the caller has resolved the decision.
+      await onLoad(rows, {
+        department: departmentSlug,
+        sessionsByYear: sessions,
+      });
+
+      // Clear the year/package selection so reopening cannot silently merge
+      // the previous selection again; keep the department as context.
+      setSelectedYears([]);
+      setSessionByYear({});
+      setSelectedPackages({});
+      onClose();
+    } catch {
+      // Loading failed: keep the dialog open so the selection can be retried.
+    }
   };
 
   if (!open) return null;
