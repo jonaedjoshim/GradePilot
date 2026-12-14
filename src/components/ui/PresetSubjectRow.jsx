@@ -99,7 +99,7 @@ function PresetSubjectRow({
         )}
 
         <span
-          className="shrink-0 text-[11px] sm:hidden"
+          className="shrink-0 whitespace-nowrap text-[11px] sm:hidden"
           style={{ color: "var(--gp-text-muted)" }}
         >
           {Number(subject.credit) || 0} cr
@@ -108,7 +108,7 @@ function PresetSubjectRow({
 
       <div className="flex items-center gap-1.5 sm:shrink-0 sm:gap-2">
         <span
-          className="hidden w-14 text-right text-[11px] sm:block sm:w-16"
+          className="hidden w-14 whitespace-nowrap text-right text-[11px] sm:block sm:w-16"
           title={subject.nonCredit ? "Not counted in GPA" : undefined}
           style={{ color: "var(--gp-text-muted)" }}
         >

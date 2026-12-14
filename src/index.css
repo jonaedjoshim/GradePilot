@@ -338,6 +338,10 @@ p {
   font-weight: 500;
 }
 
+/* Layered under Tailwind's utilities so width classes like w-14 / w-36 /
+   w-auto win over the default width: 100% below. Unlayered CSS would
+   otherwise override utility classes and stretch every gp-input. */
+@layer components {
 .gp-input {
   display: block;
 
@@ -396,6 +400,7 @@ select.gp-input {
 
 :root[data-theme="dark"] select.gp-input {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
 }
 
 .gp-badge {
