@@ -9,6 +9,7 @@ import {
   loadSyllabus,
   mergePreset,
   mergePresetForYears,
+  sortSubjectsByPeriod,
   suggestSession,
 } from "./syllabus.js";
 
@@ -320,6 +321,49 @@ test("mergePresetForYears replaces stale preset rows but keeps other years", asy
     assert.equal(row.type, "custom");
   }
   assert.ok(kept.some((subject) => subject.id === "other-year"));
+});
+
+test("sortSubjectsByPeriod orders by academic period and stays stable within a period", () => {
+  const subjects = [
+    { id: "y2", yearSemester: "2nd Year" },
+    { id: "y1a", yearSemester: "1st Year" },
+    { id: "y4", yearSemester: "4th Year" },
+    { id: "y1b", yearSemester: "1st Year" },
+    { id: "unknown", yearSemester: "Summer" },
+    { id: "y3", yearSemester: "3rd Year" },
+  ];
+
+  assert.deepEqual(
+    sortSubjectsByPeriod(subjects).map((subject) => subject.id),
+    ["y1a", "y1b", "y2", "y3", "y4", "unknown"],
+  );
+});
+
+test("mergePresetForYears keeps period order when untouched years exist", async () => {
+  const dataset = await loadSyllabus("physics", "2024-2025");
+  const otherYear = {
+    id: "other-year",
+    name: "Kept",
+    credit: 4,
+    grade: "",
+    yearSemester: "2nd Year",
+    courseCode: "299999",
+    type: "core",
+  };
+  const incoming = expandPreset(
+    dataset,
+    { years: ["1st Year"] },
+    createIdFactory("incoming"),
+  );
+
+  const merged = mergePresetForYears([otherYear], incoming);
+
+  assert.equal(merged.at(-1).id, "other-year");
+  assert.ok(
+    merged
+      .slice(0, -1)
+      .every((subject) => subject.yearSemester === "1st Year"),
+  );
 });
 
 test("getSyllabusProgress counts only graded preset subjects in the period", () => {

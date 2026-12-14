@@ -1,4 +1,29 @@
 import { NU_DEPARTMENTS, loadNuSyllabus } from "../data/nu/index.js";
+import {
+  NATIONAL_UNIVERSITY_YEARS,
+  UNIVERSITY_SEMESTERS,
+} from "../data/universityData.js";
+
+const PERIOD_ORDER = [...NATIONAL_UNIVERSITY_YEARS, ...UNIVERSITY_SEMESTERS];
+
+/**
+ * Order subjects by academic period (1st Year … 4th Year, then Semester 1 …
+ * Semester 12) while preserving the existing order inside each period.
+ * Unknown periods keep their relative order after the known ones.
+ */
+export function sortSubjectsByPeriod(subjects = [], periods = PERIOD_ORDER) {
+  const order = new Map(periods.map((period, index) => [period, index]));
+
+  return subjects
+    .map((subject, index) => ({ subject, index }))
+    .sort((a, b) => {
+      const aOrder = order.get(a.subject?.yearSemester) ?? periods.length;
+      const bOrder = order.get(b.subject?.yearSemester) ?? periods.length;
+
+      return aOrder - bOrder || a.index - b.index;
+    })
+    .map(({ subject }) => subject);
+}
 
 export function listDepartments() {
   return NU_DEPARTMENTS.map((department) => ({
@@ -219,7 +244,10 @@ export function mergePresetForYears(
     (subject) => subject?.courseCode && !incomingYears.has(subject.yearSemester),
   );
 
-  return [...mergePreset(scopedExisting, incomingRows), ...untouchedPreset];
+  return sortSubjectsByPeriod([
+    ...mergePreset(scopedExisting, incomingRows),
+    ...untouchedPreset,
+  ]);
 }
 
 export function getSyllabusProgress(subjects = [], period) {
