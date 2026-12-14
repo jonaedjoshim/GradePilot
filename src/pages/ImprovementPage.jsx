@@ -23,6 +23,21 @@ import { getUniversityConfig } from "../data/universityData";
 
 const DEFAULT_SIMULATED_GRADE = "B";
 
+// NU improvement from an F is capped at B — a retaken failed subject cannot
+// be simulated above B however well the retake goes.
+const MAX_GRADE_FROM_F = "B";
+
+function capImprovedGrade(subject, grade) {
+  if (
+    subject.grade === "F" &&
+    GRADE_POINTS[grade] > GRADE_POINTS[MAX_GRADE_FROM_F]
+  ) {
+    return MAX_GRADE_FROM_F;
+  }
+
+  return grade;
+}
+
 function formatGPA(value) {
   const number = Number(value);
 
@@ -226,13 +241,25 @@ function SubjectCard({
                 className="gp-input cursor-pointer"
               >
                 {GRADE_LIST.filter(
-                  (grade) => GRADE_POINTS[grade] > currentPoints,
+                  (grade) =>
+                    GRADE_POINTS[grade] > currentPoints &&
+                    GRADE_POINTS[grade] <=
+                      GRADE_POINTS[capImprovedGrade(subject, grade)],
                 ).map((grade) => (
                   <option key={grade} value={grade}>
                     {grade} · {formatGPA(GRADE_POINTS[grade])}
                   </option>
                 ))}
               </select>
+
+              {subject.grade === "F" && (
+                <p
+                  className="mt-1.5 text-[11px]"
+                  style={{ color: "var(--gp-text-muted)" }}
+                >
+                  From F, improvement is capped at B.
+                </p>
+              )}
             </div>
           </div>
 
@@ -381,7 +408,7 @@ export default function ImprovementPage() {
     const currentPoints = GRADE_POINTS[subject.grade];
 
     if (saved && GRADE_POINTS[saved] > currentPoints) {
-      return saved;
+      return capImprovedGrade(subject, saved);
     }
 
     if (currentPoints < GRADE_POINTS[DEFAULT_SIMULATED_GRADE]) {
@@ -406,13 +433,15 @@ export default function ImprovementPage() {
       const currentPoints = GRADE_POINTS[subject.grade];
       const saved = simulatedGrades[subject.id];
 
-      const targetGrade =
+      const targetGrade = capImprovedGrade(
+        subject,
         saved && GRADE_POINTS[saved] > currentPoints
           ? saved
           : currentPoints < GRADE_POINTS[DEFAULT_SIMULATED_GRADE]
             ? DEFAULT_SIMULATED_GRADE
             : GRADE_LIST.find((grade) => GRADE_POINTS[grade] > currentPoints) ||
-              subject.grade;
+              subject.grade,
+      );
 
       return {
         ...subject,

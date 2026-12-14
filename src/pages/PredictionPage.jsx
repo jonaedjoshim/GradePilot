@@ -17,6 +17,7 @@ import {
   getPredictionDifficulty,
   predictCGPA,
 } from "../lib/predictions";
+import { calculateCGPA } from "../lib/calculations";
 
 function formatGPA(value) {
   return Number.isFinite(value) ? value.toFixed(2) : "0.00";
@@ -89,19 +90,61 @@ export default function PredictionPage() {
 
   const targetCGPA = state.targetCGPA;
   const remainingCredits = state.remainingCredits;
+  const subjects = state.subjects ?? [];
+
+  // Remaining credits auto-fill from the loaded syllabus: every listed
+  // course credit minus the credits already graded. Typing a value in the
+  // Remaining Credits field overrides the auto value.
+  const loadedTotalCredits = subjects.reduce((sum, subject) => {
+    const credit = Number(subject.credit);
+    return typeof subject.name === "string" &&
+      subject.name.trim() &&
+      Number.isFinite(credit) &&
+      credit > 0
+      ? sum + credit
+      : sum;
+  }, 0);
+  const autoRemainingCredits = Math.max(
+    0,
+    loadedTotalCredits - totalCredits,
+  );
+  const effectiveRemainingCredits =
+    remainingCredits !== ""
+      ? remainingCredits
+      : autoRemainingCredits > 0
+        ? String(autoRemainingCredits)
+        : "";
+
+  // NU improvement from an F is capped at B, so prediction assumes failed
+  // subjects improve to at most B instead of staying at 0.
+  const failedSubjects = subjects.filter(
+    (subject) =>
+      subject.grade === "F" &&
+      typeof subject.name === "string" &&
+      subject.name.trim() &&
+      Number(subject.credit) > 0,
+  );
+  const baseCGPA =
+    failedSubjects.length > 0
+      ? calculateCGPA(
+          subjects.map((subject) =>
+            subject.grade === "F" ? { ...subject, grade: "B" } : subject,
+          ),
+        ).cgpa
+      : cgpa;
 
   const prediction = predictCGPA({
-    currentCGPA: cgpa,
+    currentCGPA: baseCGPA,
     completedCredits: totalCredits,
     expectedGPA,
     futureCredits,
   });
 
   const targetAnalysis = calculateRequiredGPA({
-    currentCGPA: cgpa,
+    currentCGPA: baseCGPA,
     completedCredits: totalCredits,
     targetCGPA,
-    remainingCredits,
+    remainingCredits: effectiveRemainingCredits,
   });
 
   const difficulty = targetAnalysis
@@ -121,11 +164,6 @@ export default function PredictionPage() {
     <div className="min-w-0 space-y-7">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <span className="gp-badge gp-badge-primary mb-3">
-            <TrendingUp size={14} />
-            Academic Forecast
-          </span>
-
           <h1
             className="text-2xl font-bold tracking-tight sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
@@ -192,7 +230,11 @@ export default function PredictionPage() {
         <MetricCard
           label="Current CGPA"
           value={formatGPA(cgpa)}
-          description="Your existing academic average"
+          description={
+            failedSubjects.length > 0
+              ? `Prediction assumes F subjects improve to B (max): ${formatGPA(baseCGPA)}`
+              : "Your existing academic average"
+          }
           icon={GraduationCap}
         />
 
@@ -204,9 +246,9 @@ export default function PredictionPage() {
         />
 
         <MetricCard
-          label="Grading Scale"
-          value="4.00"
-          description="Maximum available grade point"
+          label="Remaining Credits"
+          value={autoRemainingCredits}
+          description={`${loadedTotalCredits} loaded − ${totalCredits} completed`}
           icon={Target}
         />
       </section>
@@ -334,6 +376,16 @@ export default function PredictionPage() {
               >
                 Based on {prediction?.totalCredits ?? 0} total credits
               </p>
+
+              {failedSubjects.length > 0 && (
+                <p
+                  className="mt-1 text-[11px]"
+                  style={{ color: "var(--gp-text-muted)" }}
+                >
+                  Assumes {failedSubjects.length} F subject(s) improve to B
+                  (the NU maximum from F).
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -379,7 +431,11 @@ export default function PredictionPage() {
                 type="number"
                 min="0"
                 step="1"
-                placeholder="e.g. 60"
+                placeholder={
+                  autoRemainingCredits > 0
+                    ? `Auto: ${autoRemainingCredits}`
+                    : "e.g. 60"
+                }
                 value={remainingCredits}
                 onChange={(event) =>
                   dispatch({
@@ -389,6 +445,16 @@ export default function PredictionPage() {
                 }
                 className="gp-input"
               />
+
+              {autoRemainingCredits > 0 && (
+                <p
+                  className="mt-1.5 text-[11px]"
+                  style={{ color: "var(--gp-text-muted)" }}
+                >
+                  Auto from loaded courses: {loadedTotalCredits} total −{" "}
+                  {totalCredits} completed. Type to override.
+                </p>
+              )}
             </div>
           </div>
 
@@ -552,8 +618,8 @@ export default function PredictionPage() {
                 className="mt-2 max-w-xs text-xs"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Enter a target CGPA and your remaining credits to calculate the
-                required GPA.
+                Enter a target CGPA — remaining credits auto-fill from your
+                loaded courses.
               </p>
             </div>
           )}
