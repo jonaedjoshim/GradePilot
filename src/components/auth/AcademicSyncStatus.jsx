@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Cloud,
   CloudOff,
@@ -44,6 +45,28 @@ const STATUS_CONFIG = {
 };
 
 export default function AcademicSyncStatus({ status, onAction }) {
+  // "Saved" is a success confirmation, not permanent chrome: show it briefly
+  // after each save, then hide. Saving/checking and the actionable
+  // offline/error/pending states stay until they resolve.
+  const [previousStatus, setPreviousStatus] = useState(status);
+  const [savedVisible, setSavedVisible] = useState(status === "saved");
+
+  if (previousStatus !== status) {
+    setPreviousStatus(status);
+    setSavedVisible(status === "saved");
+  }
+
+  useEffect(() => {
+    if (status !== "saved") return undefined;
+
+    const timer = window.setTimeout(() => setSavedVisible(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  if (status === "saved" && !savedVisible) {
+    return null;
+  }
+
   const config = STATUS_CONFIG[status] || STATUS_CONFIG.pending;
   const Icon = config.icon;
   const busy = status === "checking" || status === "saving";
