@@ -175,8 +175,13 @@ export function mergePreset(existingSubjects = [], incomingRows = []) {
 }
 
 export function getSyllabusProgress(subjects = [], period) {
+  // Zero-credit (non-credit) preset courses are excluded from GPA, so they
+  // must not block a year from ever reaching "complete".
   const presetSubjects = subjects.filter(
-    (subject) => subject?.courseCode && subject.yearSemester === period,
+    (subject) =>
+      subject?.courseCode &&
+      subject.yearSemester === period &&
+      Number(subject.credit) > 0,
   );
 
   let graded = 0;

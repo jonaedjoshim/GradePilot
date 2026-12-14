@@ -108,7 +108,10 @@ function normalizeSubject(subject, university) {
 
     name: typeof subject.name === "string" ? subject.name.slice(0, 150) : "",
 
-    credit: validCredit ? credit : 3,
+    // Non-credit courses must never inherit the default 3 credits: a missing
+    // or invalid credit on a nonCredit row stays at 0 so a course that does
+    // not count toward GPA can never be silently counted.
+    credit: validCredit ? credit : subject.nonCredit === true ? 0 : 3,
 
     // "" means not graded yet (preset syllabus subjects); invalid/missing
     // grades normalize to "" instead of inventing a "B+".

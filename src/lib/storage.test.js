@@ -196,3 +196,30 @@ test("preserves ungraded preset subjects including non-credit courses", () => {
   assert.equal(subjects[2].courseCode, null);
   assert.equal(subjects[2].type, "custom");
 });
+
+test("non-credit subjects without a valid credit stay at zero", () => {
+  const subjects = normalizeSubjects([
+    {
+      id: "non-credit",
+      name: "English (Compulsory)",
+      credit: "",
+      grade: "",
+      yearSemester: "1st Year",
+      courseCode: "221109",
+      type: "compulsory",
+      nonCredit: true,
+    },
+    {
+      id: "custom-blank-credit",
+      name: "Custom",
+      credit: "",
+      grade: "",
+      yearSemester: "1st Year",
+      courseCode: null,
+      type: "custom",
+    },
+  ]);
+
+  assert.equal(subjects[0].credit, 0);
+  assert.equal(subjects[1].credit, 3);
+});

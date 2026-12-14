@@ -301,3 +301,31 @@ test("getSyllabusProgress counts only graded preset subjects in the period", () 
     complete: false,
   });
 });
+
+test("getSyllabusProgress ignores zero-credit preset subjects", () => {
+  const subjects = [
+    {
+      id: "1",
+      courseCode: "212701",
+      grade: "A+",
+      credit: 4,
+      yearSemester: "1st Year",
+    },
+    {
+      id: "2",
+      courseCode: "221109",
+      grade: "",
+      credit: 0,
+      yearSemester: "1st Year",
+      nonCredit: true,
+    },
+  ];
+
+  assert.deepEqual(getSyllabusProgress(subjects, "1st Year"), {
+    graded: 1,
+    total: 1,
+    gradedCredits: 4,
+    totalCredits: 4,
+    complete: true,
+  });
+});
