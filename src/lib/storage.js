@@ -15,7 +15,7 @@ const STORAGE_KEY = "gradepilot_state";
 const STORAGE_VERSION = 3;
 
 const SUBJECT_TYPES = new Set(["core", "practical", "compulsory", "optional", "custom"]);
-const COURSE_CODE_RE = /^\d{6}$/;
+const COURSE_CODE_RE = /^\d{6,7}$/;
 const DEPARTMENT_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,49}$/;
 
 const PROFILE_FIELDS = [

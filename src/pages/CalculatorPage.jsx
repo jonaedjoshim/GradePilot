@@ -999,7 +999,7 @@ export default function CalculatorPage() {
                         style={{ color: "var(--gp-text-muted)" }}
                       >
                         No course matches “{searchQuery}”. Try a name or a
-                        6-digit course code.
+                        course code.
                       </p>
                     )}
 
