@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Helmet } from "react-helmet-async";
 import { ArrowRight, ExternalLink, HelpCircle, ShieldCheck } from "lucide-react";
 import { GRADE_LIST, GRADE_MARKS, GRADE_POINTS } from "../data/gradeData";
 
@@ -63,6 +64,14 @@ function FaqItem({ question, answer }) {
 export default function FaqPage() {
   return (
     <div className="min-w-0 space-y-6">
+      <Helmet>
+        <title>FAQ & NU Grading Scale — GradePilot</title>
+        <meta
+          name="description"
+          content="How NU CGPA is calculated, the official grading scale (marks to grade point), how to load your Honours syllabus, and where official results are published."
+        />
+      </Helmet>
+
       <header>
         <span className="gp-badge gp-badge-primary mb-3">
           <HelpCircle size={14} />

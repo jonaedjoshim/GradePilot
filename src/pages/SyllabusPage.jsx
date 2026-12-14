@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { Helmet } from "react-helmet-async";
 import {
   ArrowLeft,
   ArrowRight,
@@ -114,6 +115,14 @@ function DepartmentCard({ department }) {
 function SyllabusIndex() {
   return (
     <div className="min-w-0 space-y-6">
+      <Helmet>
+        <title>NU Honours Syllabus & CGPA Calculator — GradePilot</title>
+        <meta
+          name="description"
+          content="Official National University Honours course lists with codes and credits. Pick your department, load the syllabus and calculate your GPA/CGPA."
+        />
+      </Helmet>
+
       <header>
         <span className="gp-badge gp-badge-primary mb-3">
           <BookOpen size={14} />
@@ -195,6 +204,22 @@ function SyllabusDetail({ department }) {
 
   return (
     <div className="min-w-0 space-y-6">
+      <Helmet>
+        <title>
+          {department.title} NU Honours Syllabus
+          {NU_PROGRAMME_LABELS[department.programme]
+            ? ` (${NU_PROGRAMME_LABELS[department.programme]})`
+            : ""}{" "}
+          — GradePilot
+        </title>
+        <meta
+          name="description"
+          content={`${department.title} Honours syllabus with official course codes and credits (sessions ${department.sessions.join(
+            " and ",
+          )}). Load it into the free CGPA calculator and just select your grades.`}
+        />
+      </Helmet>
+
       <header>
         <Link
           to="/syllabus"
