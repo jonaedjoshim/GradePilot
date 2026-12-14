@@ -320,7 +320,6 @@ export default function CalculatorPage() {
 
   const { cgpa, totalCredits } = computed;
 
-  const [viewMode, setViewMode] = useState("list");
   const [collapsedPeriods, setCollapsedPeriods] = useState({});
   const [exportPrompt, setExportPrompt] = useState(null);
   const [syllabusLoaderOpen, setSyllabusLoaderOpen] = useState(false);
@@ -373,16 +372,6 @@ export default function CalculatorPage() {
     });
   };
 
-  const handleAdd = () => {
-    dispatch({
-      type: "ADD_SUBJECT",
-    });
-
-    toast.success("Subject added", {
-      id: "gradepilot-subject",
-    });
-  };
-
   const handleAddToPeriod = (period) => {
     dispatch({
       type: "ADD_SUBJECT_WITH_DATA",
@@ -407,7 +396,6 @@ export default function CalculatorPage() {
       payload: nextSubjects,
     });
 
-    setViewMode("period");
     toast.success(`${rows.length} courses loaded — now select your grades`, {
       id: "gradepilot-syllabus-load",
     });
@@ -523,10 +511,10 @@ export default function CalculatorPage() {
     );
   };
 
-  const togglePeriod = (period) => {
+  const togglePeriod = (period, collapsed) => {
     setCollapsedPeriods((previous) => ({
       ...previous,
-      [period]: !previous[period],
+      [period]: !collapsed,
     }));
   };
 
@@ -556,35 +544,6 @@ export default function CalculatorPage() {
             >
               Calculate your results using a credit-weighted 4.00 grading scale.
             </p>
-          </div>
-
-          <div
-            className="flex w-fit gap-1 rounded-xl p-1"
-            style={{ background: "var(--gp-surface-2)" }}
-          >
-            {[
-              { mode: "list", label: "List", icon: Calculator },
-              { mode: "period", label: periodLabel, icon: Layers },
-            ].map(({ mode, label, icon: Icon }) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setViewMode(mode)}
-                aria-pressed={viewMode === mode}
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold"
-                style={{
-                  background:
-                    viewMode === mode ? "var(--gp-surface)" : "transparent",
-                  color:
-                    viewMode === mode
-                      ? "var(--gp-primary)"
-                      : "var(--gp-text-muted)",
-                }}
-              >
-                <Icon size={15} />
-                {label}
-              </button>
-            ))}
           </div>
         </header>
 
@@ -666,17 +625,13 @@ export default function CalculatorPage() {
               <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                 <SectionHeading
                   icon={Layers}
-                  title={
-                    viewMode === "list"
-                      ? "Your Subjects"
-                      : `${periodLabel} Results`
-                  }
+                  title={`${periodLabel} Results`}
                   description={`Manage your ${universityConfig.shortLabel} academic results.`}
                 />
 
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="gp-badge gp-badge-primary">
-                    {subjects.length} Subjects
+                    {validSubjects.length}/{subjects.length} graded
                   </span>
 
                   {university === UNIVERSITY_TYPES.NATIONAL && (
@@ -692,47 +647,7 @@ export default function CalculatorPage() {
                 </div>
               </div>
 
-              {viewMode === "list" ? (
-                <div className="space-y-3">
-                  <div className="space-y-2">
-                    {subjects.map((subject, index) => (
-                      <SubjectRow
-                        key={subject.id}
-                        subject={subject}
-                        index={index}
-                        university={university}
-                        onUpdate={handleUpdate}
-                        onRemove={handleRemove}
-                        canRemove={subjects.length > 1}
-                      />
-                    ))}
-                  </div>
-
-                  <div
-                    className="flex flex-wrap gap-3 border-t pt-5"
-                    style={{ borderColor: "var(--gp-border)" }}
-                  >
-                    <button
-                      type="button"
-                      onClick={handleAdd}
-                      className="gp-btn gp-btn-primary"
-                    >
-                      <Plus size={17} />
-                      Add Subject
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      className="gp-btn gp-btn-secondary"
-                    >
-                      <RotateCcw size={16} />
-                      Reset All
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-4">
+              <div className="space-y-4">
                   {periods.map((period) => {
                     const periodSubjects = subjects.filter(
                       (subject) => subject.yearSemester === period,
@@ -740,7 +655,11 @@ export default function CalculatorPage() {
 
                     const stats = getPeriodStats(periodSubjects);
                     const progress = getSyllabusProgress(subjects, period);
-                    const collapsed = collapsedPeriods[period];
+                    // Periods without any subject (e.g. the twelve semesters
+                    // for non-NU universities) start collapsed; periods with
+                    // courses start expanded. User toggles win.
+                    const collapsed =
+                      collapsedPeriods[period] ?? periodSubjects.length === 0;
 
                     return (
                       <div
@@ -750,7 +669,7 @@ export default function CalculatorPage() {
                       >
                         <button
                           type="button"
-                          onClick={() => togglePeriod(period)}
+                          onClick={() => togglePeriod(period, collapsed)}
                           aria-expanded={!collapsed}
                           className="flex w-full items-center justify-between gap-3 p-4 text-left"
                           style={{ background: "var(--gp-surface-2)" }}
@@ -876,7 +795,6 @@ export default function CalculatorPage() {
                     Reset All
                   </button>
                 </div>
-              )}
             </section>
           </div>
 
@@ -889,8 +807,7 @@ export default function CalculatorPage() {
               <GuestSuggestionCard cgpa={cgpa} />
             )}
 
-            {viewMode === "period" && (
-              <section className="gp-card p-5">
+            <section className="gp-card p-5">
                 <h2
                   className="text-sm font-semibold"
                   style={{ color: "var(--gp-text)" }}
@@ -937,7 +854,6 @@ export default function CalculatorPage() {
                   })}
                 </div>
               </section>
-            )}
 
             <section className="gp-card p-5">
               <div className="flex items-center justify-between gap-3">
