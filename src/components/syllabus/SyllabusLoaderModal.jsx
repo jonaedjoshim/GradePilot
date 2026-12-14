@@ -38,6 +38,18 @@ function packageKey(year, groupId) {
   return `${year}:${groupId}`;
 }
 
+const LAST_SELECTION_KEY = "gradepilot_syllabus_last";
+
+function readLastSelection() {
+  try {
+    const stored = window.localStorage.getItem(LAST_SELECTION_KEY);
+    const parsed = stored ? JSON.parse(stored) : null;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
   const departments = useMemo(() => listDepartments(), []);
   const closeButtonRef = useRef(null);
@@ -51,12 +63,22 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  const [departmentSlug, setDepartmentSlug] = useState("");
-  const [baseSession, setBaseSession] = useState("2024-2025");
+  const [departmentSlug, setDepartmentSlug] = useState(
+    () => readLastSelection()?.departmentSlug ?? "",
+  );
+  const [baseSession, setBaseSession] = useState(
+    () => readLastSelection()?.baseSession ?? "2024-2025",
+  );
   const [loadedData, setLoadedData] = useState({ slug: "", bySession: {}, error: "" });
-  const [selectedYears, setSelectedYears] = useState([]);
-  const [sessionByYear, setSessionByYear] = useState({});
-  const [selectedPackages, setSelectedPackages] = useState({});
+  const [selectedYears, setSelectedYears] = useState(
+    () => readLastSelection()?.selectedYears ?? [],
+  );
+  const [sessionByYear, setSessionByYear] = useState(
+    () => readLastSelection()?.sessionByYear ?? {},
+  );
+  const [selectedPackages, setSelectedPackages] = useState(
+    () => readLastSelection()?.selectedPackages ?? {},
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -268,11 +290,23 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
         sessionsByYear: sessions,
       });
 
-      // Clear the year/package selection so reopening cannot silently merge
-      // the previous selection again; keep the department as context.
-      setSelectedYears([]);
-      setSessionByYear({});
-      setSelectedPackages({});
+      // Remember the selection so reopening the loader starts where the user
+      // left off instead of asking for department/session again.
+      try {
+        window.localStorage.setItem(
+          LAST_SELECTION_KEY,
+          JSON.stringify({
+            departmentSlug,
+            baseSession,
+            selectedYears,
+            sessionByYear,
+            selectedPackages,
+          }),
+        );
+      } catch {
+        // Storage can be unavailable (private mode); remembering is optional.
+      }
+
       onClose();
     } catch {
       // Loading failed: keep the dialog open so the selection can be retried.
