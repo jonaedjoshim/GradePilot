@@ -12,7 +12,6 @@ import {
   Lightbulb,
   RotateCcw,
   SlidersHorizontal,
-  Sparkles,
   Target,
   TrendingUp,
 } from "lucide-react";
@@ -36,6 +35,23 @@ function capImprovedGrade(subject, grade) {
   }
 
   return grade;
+}
+
+// Default simulated grade: B for anything below B, otherwise the next
+// grade up (B -> B+, A- -> A). GRADE_LIST is ordered best-first, so a
+// plain `.find()` would jump straight to A+ — sort ascending instead.
+function getDefaultSimulatedGrade(subject) {
+  const currentPoints = GRADE_POINTS[subject.grade];
+
+  if (currentPoints < GRADE_POINTS[DEFAULT_SIMULATED_GRADE]) {
+    return DEFAULT_SIMULATED_GRADE;
+  }
+
+  const nextGrade = [...GRADE_LIST]
+    .sort((a, b) => GRADE_POINTS[a] - GRADE_POINTS[b])
+    .find((grade) => GRADE_POINTS[grade] > currentPoints);
+
+  return nextGrade || subject.grade;
 }
 
 function formatGPA(value) {
@@ -411,14 +427,7 @@ export default function ImprovementPage() {
       return capImprovedGrade(subject, saved);
     }
 
-    if (currentPoints < GRADE_POINTS[DEFAULT_SIMULATED_GRADE]) {
-      return DEFAULT_SIMULATED_GRADE;
-    }
-
-    return (
-      GRADE_LIST.find((grade) => GRADE_POINTS[grade] > currentPoints) ||
-      subject.grade
-    );
+    return getDefaultSimulatedGrade(subject);
   };
 
   const improvedCGPA = useMemo(() => {
@@ -437,10 +446,7 @@ export default function ImprovementPage() {
         subject,
         saved && GRADE_POINTS[saved] > currentPoints
           ? saved
-          : currentPoints < GRADE_POINTS[DEFAULT_SIMULATED_GRADE]
-            ? DEFAULT_SIMULATED_GRADE
-            : GRADE_LIST.find((grade) => GRADE_POINTS[grade] > currentPoints) ||
-              subject.grade,
+          : getDefaultSimulatedGrade(subject),
       );
 
       return {
@@ -490,11 +496,6 @@ export default function ImprovementPage() {
     <div className="min-w-0 space-y-7">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <span className="gp-badge gp-badge-primary mb-3">
-            <Sparkles size={14} />
-            Academic Planning
-          </span>
-
           <h1
             className="text-2xl font-bold tracking-tight sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
@@ -567,7 +568,7 @@ export default function ImprovementPage() {
 
         <MetricCard
           icon={Target}
-          label="Subjects Below A+"
+          label="Improvable Subjects"
           value={improvableSubjects.length}
           description="Available for hypothetical simulation"
         />
