@@ -11,6 +11,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
+import { trapTab } from "../../lib/focus-trap";
 
 function DataOption({
   icon: Icon,
@@ -105,6 +106,7 @@ export default function AcademicSyncModal({
   onClose,
 }) {
   const closeButtonRef = useRef(null);
+  const dialogRef = useRef(null);
   const onCloseRef = useRef(onClose);
   const busyRef = useRef(busy);
 
@@ -123,8 +125,12 @@ export default function AcademicSyncModal({
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && !busyRef.current) {
-        onCloseRef.current();
+      if (event.key === "Escape") {
+        if (!busyRef.current) {
+          onCloseRef.current();
+        }
+      } else {
+        trapTab(event, dialogRef.current);
       }
     };
 
@@ -146,6 +152,7 @@ export default function AcademicSyncModal({
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-xs">
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="academic-sync-title"

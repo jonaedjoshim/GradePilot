@@ -8,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { createAuthLink } from "../../lib/auth-redirect";
+import { trapTab } from "../../lib/focus-trap";
 
 export default function LoginPromptModal({
   open,
@@ -18,6 +19,7 @@ export default function LoginPromptModal({
   redirect = "/",
 }) {
   const closeButtonRef = useRef(null);
+  const dialogRef = useRef(null);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -35,6 +37,8 @@ export default function LoginPromptModal({
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         onCloseRef.current();
+      } else {
+        trapTab(event, dialogRef.current);
       }
     };
 
@@ -58,6 +62,7 @@ export default function LoginPromptModal({
       />
 
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-prompt-title"

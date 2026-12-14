@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Loader2, X } from "lucide-react";
 import { expandPreset, listDepartments, loadSyllabus } from "../../lib/syllabus";
 import { NU_PROGRAMME_LABELS } from "../../data/nu";
+import { trapTab } from "../../lib/focus-trap";
 
 const YEAR_ORDER = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
 
@@ -68,6 +69,7 @@ function formatSourceDate(value) {
 export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
   const departments = useMemo(() => listDepartments(), []);
   const closeButtonRef = useRef(null);
+  const dialogRef = useRef(null);
   const onCloseRef = useRef(onClose);
 
   // Callers pass inline handlers, so depending on onClose in the effect below
@@ -105,6 +107,8 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         onCloseRef.current();
+      } else {
+        trapTab(event, dialogRef.current);
       }
     };
 
@@ -342,6 +346,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
       />
 
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="syllabus-loader-title"
