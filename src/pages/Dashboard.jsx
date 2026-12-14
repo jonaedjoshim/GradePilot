@@ -8,7 +8,6 @@ import {
   ChevronRight,
   GraduationCap,
   Lightbulb,
-  Sparkles,
   Target,
   TrendingUp,
   AlertCircle,
@@ -69,7 +68,7 @@ function SectionHeader({ title, description, action }) {
 function OverviewCard({ icon: Icon, label, value, detail, accent }) {
   return (
     <div className="gp-card relative min-w-0 overflow-hidden p-5">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start gap-3">
         <div
           className="flex size-11 shrink-0 items-center justify-center rounded-xl"
           style={{
@@ -79,16 +78,6 @@ function OverviewCard({ icon: Icon, label, value, detail, accent }) {
         >
           <Icon size={21} strokeWidth={1.8} />
         </div>
-
-        <span
-          className="rounded-full px-2.5 py-1 text-[10px] font-semibold"
-          style={{
-            background: "var(--gp-surface-2)",
-            color: "var(--gp-text-muted)",
-          }}
-        >
-          Overview
-        </span>
       </div>
 
       <div className="mt-5 min-w-0">
@@ -272,6 +261,17 @@ function AcademicStatus({ failedSubjects, subjectCount }) {
               } a failing grade. Review your results and explore possible improvement scenarios.`
             : "No failing grades were found in your recorded subjects. Keep tracking your results to monitor your progress."}
         </p>
+
+        {hasFailures && (
+          <Link
+            to="/improvement"
+            className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold"
+            style={{ color: "var(--gp-primary)" }}
+          >
+            Explore improvement scenarios
+            <ArrowRight size={14} />
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -374,6 +374,15 @@ export default function Dashboard() {
 
   const hasAcademicData = subjectCount > 0 || hasPreviousRecords;
 
+  // Without previous records the credit-weighted "listed GPA" is identical
+  // to the CGPA above, so show the simple average grade point instead.
+  const averageGradePoint = subjectCount
+    ? validSubjects.reduce(
+        (sum, subject) => sum + GRADE_POINTS[subject.grade],
+        0,
+      ) / subjectCount
+    : 0;
+
   const recentSubjects = validSubjects.slice(-5).reverse();
 
   const stats = [
@@ -401,9 +410,14 @@ export default function Dashboard() {
     },
     {
       icon: TrendingUp,
-      label: "Listed Subjects GPA",
-      value: subjectCount > 0 ? formatNumber(semesterGpa) : "—",
-      detail: "Credit-weighted GPA of listed subjects",
+      label: hasPreviousRecords ? "Listed Subjects GPA" : "Average Grade Point",
+      value:
+        subjectCount > 0
+          ? formatNumber(hasPreviousRecords ? semesterGpa : averageGradePoint)
+          : "—",
+      detail: hasPreviousRecords
+        ? "Credit-weighted GPA of listed subjects"
+        : "Simple average of subject grade points",
     },
   ];
 
@@ -411,24 +425,11 @@ export default function Dashboard() {
     <div className="space-y-7 sm:space-y-8">
       <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <div
-            className="mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold"
-            style={{
-              background: "var(--gp-primary-bg)",
-              borderColor: "var(--gp-border)",
-              color: "var(--gp-primary)",
-            }}
-          >
-            <Sparkles size={13} />
-            Academic Overview
-          </div>
-
           <h2
             className="text-2xl font-bold tracking-tight sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
           >
-            Your academic journey,
-            <span className="gp-gradient-text"> at a glance.</span>
+            Your academic journey, at a glance.
           </h2>
 
           <p
@@ -649,7 +650,7 @@ export default function Dashboard() {
         <div className="gp-card min-w-0 p-5 sm:p-6">
           <SectionHeader
             title="Recent Subjects"
-            description="Your latest recorded subjects and grades."
+            description="The last five subjects in your list."
             action={{
               to: "/calculator",
               label: "Manage Subjects",
