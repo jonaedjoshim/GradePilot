@@ -36,18 +36,18 @@ test("calculates weighted GPA correctly", () => {
   assert.equal(result.subjectCount, 2);
 });
 
-test("includes previous academic results in CGPA", () => {
-  const result = calculateCGPA(subjects, 3.5, 30);
+test("calculates CGPA from listed subjects only", () => {
+  const result = calculateCGPA(subjects);
 
-  assert.equal(result.cgpa, 3.48);
-  assert.equal(result.totalCredits, 36);
+  assert.equal(result.cgpa, 3.38);
+  assert.equal(result.totalCredits, 6);
 });
 
-test("preserves previous CGPA without new subjects", () => {
-  const result = calculateCGPA([], 3.25, 60);
+test("empty subject list produces zero CGPA", () => {
+  const result = calculateCGPA([]);
 
-  assert.equal(result.cgpa, 3.25);
-  assert.equal(result.totalCredits, 60);
+  assert.equal(result.cgpa, 0);
+  assert.equal(result.totalCredits, 0);
 });
 
 test("calculates semester GPA", () => {
@@ -146,7 +146,7 @@ test("excludes ungraded and non-credit preset subjects from GPA", () => {
   assert.equal(result.subjectCount, 2);
 });
 
-test("all-ungraded subjects produce zero GPA but keep previous CGPA", () => {
+test("all-ungraded subjects produce zero GPA and zero CGPA", () => {
   const ungradedOnly = presetSubjects.slice(2);
 
   const gpa = calculateGPA(ungradedOnly);
@@ -154,9 +154,9 @@ test("all-ungraded subjects produce zero GPA but keep previous CGPA", () => {
   assert.equal(gpa.totalCredits, 0);
   assert.equal(gpa.subjectCount, 0);
 
-  const cgpa = calculateCGPA(ungradedOnly, 3.25, 60);
-  assert.equal(cgpa.cgpa, 3.25);
-  assert.equal(cgpa.totalCredits, 60);
+  const cgpa = calculateCGPA(ungradedOnly);
+  assert.equal(cgpa.cgpa, 0);
+  assert.equal(cgpa.totalCredits, 0);
   assert.equal(cgpa.currentCredits, 0);
   assert.equal(cgpa.subjectCount, 0);
 });

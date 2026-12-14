@@ -356,7 +356,7 @@ function ResultCard({ currentCGPA, improvedCGPA, selectedCount }) {
 export default function ImprovementPage() {
   const { state, computed } = useAcademic();
 
-  const { subjects, previousCGPA, previousCredits, university } = state;
+  const { subjects, university } = state;
 
   const { cgpa, totalCredits } = computed;
 
@@ -420,8 +420,8 @@ export default function ImprovementPage() {
       };
     });
 
-    return calculateCGPA(improvedSubjects, previousCGPA, previousCredits).cgpa;
-  }, [subjects, selected, simulatedGrades, previousCGPA, previousCredits]);
+    return calculateCGPA(improvedSubjects).cgpa;
+  }, [subjects, selected, simulatedGrades]);
 
   const totalImpact = selectedSubjects.reduce(
     (sum, subject) => sum + getSubjectImpact(subject, getTargetGrade(subject)),

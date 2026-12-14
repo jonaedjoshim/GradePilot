@@ -1019,9 +1019,8 @@ function AcademicWorkspaceProvider({ children, userId }) {
   }, [userId]);
 
   const computed = useMemo(
-    () =>
-      calculateCGPA(state.subjects, state.previousCGPA, state.previousCredits),
-    [state.subjects, state.previousCGPA, state.previousCredits],
+    () => calculateCGPA(state.subjects),
+    [state.subjects],
   );
 
   const contextValue = useMemo(

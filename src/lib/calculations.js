@@ -55,40 +55,13 @@ export function calculateGPA(subjects = []) {
   };
 }
 
-export function calculateCGPA(
-  subjects = [],
-  previousCGPA = "",
-  previousCredits = "",
-) {
+export function calculateCGPA(subjects = []) {
   const current = calculateGPA(subjects);
 
-  const previousGPA = Number(previousCGPA);
-  const completedCredits = Number(previousCredits);
-
-  const hasPreviousResult =
-    previousCGPA !== "" &&
-    previousCredits !== "" &&
-    Number.isFinite(previousGPA) &&
-    Number.isFinite(completedCredits) &&
-    previousGPA >= 0 &&
-    previousGPA <= MAX_GPA &&
-    completedCredits > 0;
-
-  const previousWeightedSum = hasPreviousResult
-    ? previousGPA * completedCredits
-    : 0;
-
-  const totalCredits =
-    current.totalCredits + (hasPreviousResult ? completedCredits : 0);
-
-  const weightedSum = current.weightedSum + previousWeightedSum;
-
-  const cgpa = totalCredits > 0 ? weightedSum / totalCredits : 0;
-
   return {
-    cgpa: Number(cgpa.toFixed(2)),
-    totalCredits,
-    weightedSum,
+    cgpa: Number(current.gpa.toFixed(2)),
+    totalCredits: current.totalCredits,
+    weightedSum: current.weightedSum,
     subjectCount: current.subjectCount,
     currentGPA: current.gpa,
     currentCredits: current.totalCredits,
@@ -183,8 +156,6 @@ export function calculateImprovementCGPA({
   subjects = [],
   selectedIds = [],
   improvementGrade = "B",
-  previousCGPA = "",
-  previousCredits = "",
 }) {
   if (!Object.hasOwn(GRADE_POINTS, improvementGrade)) {
     return null;
@@ -210,5 +181,5 @@ export function calculateImprovementCGPA({
     };
   });
 
-  return calculateCGPA(improvedSubjects, previousCGPA, previousCredits);
+  return calculateCGPA(improvedSubjects);
 }
