@@ -14,6 +14,7 @@ import {
   LockKeyhole,
   Plus,
   RotateCcw,
+  Search,
   ShieldCheck,
   Sparkles,
   TrendingUp,
@@ -346,6 +347,7 @@ export default function CalculatorPage() {
 
   const [collapsedPeriods, setCollapsedPeriods] = useState({});
   const [manualMode, setManualMode] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [exportPrompt, setExportPrompt] = useState(null);
   const [syllabusLoaderOpen, setSyllabusLoaderOpen] = useState(false);
 
@@ -370,6 +372,14 @@ export default function CalculatorPage() {
   const hasContent = subjects.some(
     (subject) => subject.name?.trim() || subject.courseCode,
   );
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const matchesSearch = (subject) =>
+    !normalizedQuery ||
+    `${subject.courseCode ?? ""} ${subject.name ?? ""}`
+      .toLowerCase()
+      .includes(normalizedQuery);
 
   const handleUpdate = (id, data) => {
     dispatch({
@@ -679,6 +689,25 @@ export default function CalculatorPage() {
 
                 <div className="flex flex-wrap items-center gap-2">
                   {hasContent && (
+                    <label className="relative">
+                      <span className="sr-only">Search courses by name or code</span>
+                      <Search
+                        size={14}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
+                        style={{ color: "var(--gp-text-muted)" }}
+                      />
+                      <input
+                        type="search"
+                        value={searchQuery}
+                        onChange={(event) => setSearchQuery(event.target.value)}
+                        placeholder="Search course or code"
+                        className="gp-input w-full py-2 pl-8 text-xs sm:w-56"
+                      />
+                    </label>
+                  )}
+
+                  {hasContent && (
                     <span className="gp-badge gp-badge-primary">
                       {validSubjects.length}/{subjects.length} graded
                     </span>
@@ -789,13 +818,21 @@ export default function CalculatorPage() {
                       (subject) => subject.yearSemester === period,
                     );
 
+                    if (normalizedQuery && !periodSubjects.some(matchesSearch)) {
+                      return null;
+                    }
+
+                    const visibleSubjects = periodSubjects.filter(matchesSearch);
                     const stats = getPeriodStats(periodSubjects);
                     const progress = getSyllabusProgress(subjects, period);
                     // Periods without any subject (e.g. the twelve semesters
                     // for non-NU universities) start collapsed; periods with
-                    // courses start expanded. User toggles win.
-                    const collapsed =
-                      collapsedPeriods[period] ?? periodSubjects.length === 0;
+                    // courses start expanded. User toggles win. Search opens
+                    // every matching period.
+                    const collapsed = normalizedQuery
+                      ? false
+                      : (collapsedPeriods[period] ??
+                        periodSubjects.length === 0);
 
                     return (
                       <div
@@ -861,9 +898,9 @@ export default function CalculatorPage() {
 
                         {!collapsed && (
                           <div className="space-y-3 p-3 sm:p-4">
-                            {periodSubjects.length > 0 ? (
+                            {visibleSubjects.length > 0 ? (
                               <div className="space-y-2">
-                                {periodSubjects.map((subject, index) =>
+                                {visibleSubjects.map((subject, index) =>
                                   subject.courseCode ? (
                                     <PresetSubjectRow
                                       key={subject.id}
@@ -932,6 +969,23 @@ export default function CalculatorPage() {
                       </div>
                     );
                   })}
+
+                  {normalizedQuery &&
+                    !periods.some((period) =>
+                      subjects.some(
+                        (subject) =>
+                          subject.yearSemester === period &&
+                          matchesSearch(subject),
+                      ),
+                    ) && (
+                      <p
+                        className="py-6 text-center text-sm"
+                        style={{ color: "var(--gp-text-muted)" }}
+                      >
+                        No course matches “{searchQuery}”. Try a name or a
+                        6-digit course code.
+                      </p>
+                    )}
 
                   <button
                     type="button"
