@@ -169,16 +169,6 @@ export default function LoginPage() {
 
         <div className="gp-card p-6 sm:p-8">
           <div className="mb-7 text-center">
-            <div
-              className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl"
-              style={{
-                background: "var(--gp-primary-bg)",
-                color: "var(--gp-primary)",
-              }}
-            >
-              <LockKeyhole size={23} />
-            </div>
-
             <h1
               className="text-2xl font-bold tracking-tight"
               style={{ color: "var(--gp-text)" }}
@@ -190,7 +180,7 @@ export default function LoginPage() {
               className="mt-2 text-sm"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Sign in to continue your academic journey.
+              Sign in to sync your results across devices.
             </p>
 
             {redirect !== "/" && (
@@ -202,7 +192,8 @@ export default function LoginPage() {
                   color: "var(--gp-primary)",
                 }}
               >
-                You'll return to your requested feature after signing in.
+                After signing in, you'll be taken to the page you tried to
+                open.
               </div>
             )}
           </div>
@@ -370,7 +361,7 @@ export default function LoginPage() {
           style={{ color: "var(--gp-text-muted)" }}
         >
           <ShieldCheck size={15} />
-          Secure authentication powered by Better Auth
+          Guest data never leaves this device.
         </div>
 
         <Link

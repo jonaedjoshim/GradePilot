@@ -189,16 +189,6 @@ export default function RegisterPage() {
 
         <div className="gp-card p-6 sm:p-8">
           <div className="mb-7 text-center">
-            <div
-              className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl"
-              style={{
-                background: "var(--gp-primary-bg)",
-                color: "var(--gp-primary)",
-              }}
-            >
-              <UserRound size={23} />
-            </div>
-
             <h1
               className="text-2xl font-bold tracking-tight"
               style={{ color: "var(--gp-text)" }}
@@ -210,7 +200,7 @@ export default function RegisterPage() {
               className="mt-2 text-sm"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Start your personalized academic journey.
+              Free forever — sync, PDF export, and predictions.
             </p>
 
             {redirect !== "/" && (
@@ -222,7 +212,8 @@ export default function RegisterPage() {
                   color: "var(--gp-primary)",
                 }}
               >
-                You'll return to your requested feature after registration.
+                After registering, you'll be taken to the page you tried to
+                open.
               </div>
             )}
           </div>
@@ -460,7 +451,7 @@ export default function RegisterPage() {
           style={{ color: "var(--gp-text-muted)" }}
         >
           <ShieldCheck size={15} />
-          Secure authentication powered by Better Auth
+          Guest data never leaves this device.
         </div>
 
         <Link
