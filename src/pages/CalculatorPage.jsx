@@ -25,11 +25,12 @@ import { useSession } from "../lib/auth-client";
 import { createAuthLink } from "../lib/auth-redirect";
 import LoginPromptModal from "../components/auth/LoginPromptModal";
 import SubjectRow from "../components/ui/SubjectRow";
+import PresetSubjectRow from "../components/ui/PresetSubjectRow";
 import UniversitySelector from "../components/ui/UniversitySelector";
 import SyllabusLoaderModal from "../components/syllabus/SyllabusLoaderModal";
 import { getSyllabusProgress } from "../lib/syllabus";
 import { resolveSyllabusLoad } from "../lib/preset-merge-flow";
-import { GRADE_POINTS, DEFAULT_SUBJECT } from "../data/gradeData";
+import { GRADE_POINTS, GRADE_MARKS, GRADE_LIST, DEFAULT_SUBJECT } from "../data/gradeData";
 import {
   getAcademicPeriods,
   getUniversityConfig,
@@ -223,6 +224,29 @@ function SummaryCard({ subjects, totalCredits }) {
           </div>
         ))}
       </div>
+
+      <details
+        className="mt-4 border-t pt-4 text-xs"
+        style={{ borderColor: "var(--gp-border)" }}
+      >
+        <summary
+          className="cursor-pointer font-semibold"
+          style={{ color: "var(--gp-text-secondary)" }}
+        >
+          NU grading scale
+        </summary>
+
+        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5">
+          {GRADE_LIST.map((grade) => (
+            <div key={grade} className="flex justify-between gap-2">
+              <span style={{ color: "var(--gp-text-muted)" }}>{grade}</span>
+              <span style={{ color: "var(--gp-text-secondary)" }}>
+                {GRADE_MARKS[grade]}
+              </span>
+            </div>
+          ))}
+        </div>
+      </details>
     </section>
   );
 }
@@ -321,6 +345,7 @@ export default function CalculatorPage() {
   const { cgpa, totalCredits } = computed;
 
   const [collapsedPeriods, setCollapsedPeriods] = useState({});
+  const [manualMode, setManualMode] = useState(false);
   const [exportPrompt, setExportPrompt] = useState(null);
   const [syllabusLoaderOpen, setSyllabusLoaderOpen] = useState(false);
 
@@ -342,11 +367,39 @@ export default function CalculatorPage() {
   const hasAcademicData =
     validSubjects.length > 0 || Number(previousCredits) > 0;
 
+  const hasContent = subjects.some(
+    (subject) => subject.name?.trim() || subject.courseCode,
+  );
+
   const handleUpdate = (id, data) => {
     dispatch({
       type: "UPDATE_SUBJECT",
       payload: { id, data },
     });
+  };
+
+  const handleGradeChange = (id, grade) => {
+    dispatch({
+      type: "UPDATE_SUBJECT",
+      payload: { id, data: { grade } },
+    });
+
+    if (!grade) return;
+
+    const selects = Array.from(
+      document.querySelectorAll("[data-grade-input]"),
+    );
+    const currentIndex = selects.findIndex(
+      (element) => element.dataset.subjectId === id,
+    );
+
+    if (currentIndex === -1) return;
+
+    // Jump straight to the next course that still needs a grade.
+    selects
+      .slice(currentIndex + 1)
+      .find((element) => !element.value)
+      ?.focus();
   };
 
   const handleRemove = async (id) => {
@@ -487,11 +540,6 @@ export default function CalculatorPage() {
   const handleExportImage = () => {
     if (isPending) return;
 
-    if (!isAuthenticated) {
-      setExportPrompt("png");
-      return;
-    }
-
     return toast.promise(
       Promise.resolve().then(() =>
         exportToImage({
@@ -522,7 +570,7 @@ export default function CalculatorPage() {
     <>
       <div
         id="gradepilot-export-root"
-        className="min-w-0 space-y-6 sm:space-y-7"
+        className="min-w-0 space-y-6 pb-24 sm:space-y-7 xl:pb-0"
       >
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -630,23 +678,111 @@ export default function CalculatorPage() {
                 />
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="gp-badge gp-badge-primary">
-                    {validSubjects.length}/{subjects.length} graded
-                  </span>
+                  {hasContent && (
+                    <span className="gp-badge gp-badge-primary">
+                      {validSubjects.length}/{subjects.length} graded
+                    </span>
+                  )}
 
-                  {university === UNIVERSITY_TYPES.NATIONAL && (
+                  {hasContent && university === UNIVERSITY_TYPES.NATIONAL && (
                     <button
                       type="button"
                       onClick={() => setSyllabusLoaderOpen(true)}
                       className="gp-btn gp-btn-secondary"
                     >
                       <BookOpen size={16} />
-                      Load my syllabus
+                      Change syllabus
                     </button>
                   )}
                 </div>
               </div>
 
+              {hasContent && university === UNIVERSITY_TYPES.NATIONAL && (
+                <p
+                  className="mb-4 flex items-center gap-1.5 text-[11px]"
+                  style={{ color: "var(--gp-text-muted)" }}
+                >
+                  <ShieldCheck size={12} />
+                  Official nu.ac.bd course data · Unofficial, not affiliated with
+                  NU
+                </p>
+              )}
+
+              {!hasContent && !manualMode ? (
+                <div
+                  className="rounded-2xl border border-dashed px-5 py-8 text-center sm:px-10 sm:py-12"
+                  style={{ borderColor: "var(--gp-border)" }}
+                >
+                  <div
+                    className="mx-auto flex size-14 items-center justify-center rounded-2xl"
+                    style={{
+                      background: "var(--gp-primary-bg)",
+                      color: "var(--gp-primary)",
+                    }}
+                  >
+                    <GraduationCap size={28} />
+                  </div>
+
+                  <h2
+                    className="mt-4 text-lg font-semibold"
+                    style={{ color: "var(--gp-text)" }}
+                  >
+                    {university === UNIVERSITY_TYPES.NATIONAL
+                      ? "Load your NU syllabus and start grading"
+                      : "Add your first subject"}
+                  </h2>
+
+                  <p
+                    className="mx-auto mt-2 max-w-md text-sm"
+                    style={{ color: "var(--gp-text-muted)" }}
+                  >
+                    {university === UNIVERSITY_TYPES.NATIONAL
+                      ? "Pick your department and session — every Honours course loads with its official credits, so all you do is choose grades."
+                      : "Enter your course name, credit and grade. You can add as many subjects per semester as you need."}
+                  </p>
+
+                  {university === UNIVERSITY_TYPES.NATIONAL && (
+                    <p
+                      className="mx-auto mt-2 max-w-md text-xs"
+                      style={{ color: "var(--gp-text-muted)" }}
+                    >
+                      ডিপার্টমেন্ট ও সেশন বেছে নিন — কোর্সগুলো ক্রেডিটসহ লোড হবে,
+                      শুধু গ্রেড দিলেই GPA বের হবে।
+                    </p>
+                  )}
+
+                  <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                    {university === UNIVERSITY_TYPES.NATIONAL && (
+                      <button
+                        type="button"
+                        onClick={() => setSyllabusLoaderOpen(true)}
+                        className="gp-btn gp-btn-primary w-full sm:w-auto"
+                      >
+                        <BookOpen size={17} />
+                        Load my syllabus
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setManualMode(true)}
+                      className="gp-btn gp-btn-secondary w-full sm:w-auto"
+                    >
+                      <Plus size={17} />
+                      Add subject manually
+                    </button>
+                  </div>
+
+                  <p
+                    className="mt-6 flex items-center justify-center gap-1.5 text-[11px]"
+                    style={{ color: "var(--gp-text-muted)" }}
+                  >
+                    <ShieldCheck size={13} />
+                    Official nu.ac.bd course data · Unofficial, not affiliated
+                    with NU
+                  </p>
+                </div>
+              ) : (
               <div className="space-y-4">
                   {periods.map((period) => {
                     const periodSubjects = subjects.filter(
@@ -727,17 +863,28 @@ export default function CalculatorPage() {
                           <div className="space-y-3 p-3 sm:p-4">
                             {periodSubjects.length > 0 ? (
                               <div className="space-y-2">
-                                {periodSubjects.map((subject, index) => (
-                                  <SubjectRow
-                                    key={subject.id}
-                                    subject={subject}
-                                    index={index}
-                                    university={university}
-                                    onUpdate={handleUpdate}
-                                    onRemove={handleRemove}
-                                    canRemove={subjects.length > 1}
-                                  />
-                                ))}
+                                {periodSubjects.map((subject, index) =>
+                                  subject.courseCode ? (
+                                    <PresetSubjectRow
+                                      key={subject.id}
+                                      subject={subject}
+                                      index={index}
+                                      onGradeChange={handleGradeChange}
+                                      onRemove={handleRemove}
+                                      canRemove={subjects.length > 1}
+                                    />
+                                  ) : (
+                                    <SubjectRow
+                                      key={subject.id}
+                                      subject={subject}
+                                      index={index}
+                                      university={university}
+                                      onUpdate={handleUpdate}
+                                      onRemove={handleRemove}
+                                      canRemove={subjects.length > 1}
+                                    />
+                                  ),
+                                )}
                               </div>
                             ) : (
                               <p
@@ -795,6 +942,7 @@ export default function CalculatorPage() {
                     Reset All
                   </button>
                 </div>
+              )}
             </section>
           </div>
 
@@ -807,7 +955,8 @@ export default function CalculatorPage() {
               <GuestSuggestionCard cgpa={cgpa} />
             )}
 
-            <section className="gp-card p-5">
+            {validSubjects.length > 0 && (
+              <section className="gp-card p-5">
                 <h2
                   className="text-sm font-semibold"
                   style={{ color: "var(--gp-text)" }}
@@ -854,6 +1003,7 @@ export default function CalculatorPage() {
                   })}
                 </div>
               </section>
+            )}
 
             <section className="gp-card p-5">
               <div className="flex items-center justify-between gap-3">
@@ -863,13 +1013,6 @@ export default function CalculatorPage() {
                 >
                   Export Your Result
                 </h2>
-
-                {!isPending && !isAuthenticated && (
-                  <LockKeyhole
-                    size={17}
-                    style={{ color: "var(--gp-text-muted)" }}
-                  />
-                )}
               </div>
 
               <p
@@ -878,7 +1021,7 @@ export default function CalculatorPage() {
               >
                 {isAuthenticated
                   ? "Download your academic summary."
-                  : "Sign in to download your academic summary."}
+                  : "PNG is free. A PDF report needs a free account."}
               </p>
 
               <div className="mt-5 space-y-3">
@@ -899,8 +1042,7 @@ export default function CalculatorPage() {
                   disabled={!hasAcademicData || isPending}
                   className="gp-btn gp-btn-secondary w-full"
                 >
-                  {!isAuthenticated && <LockKeyhole size={16} />}
-                  {isAuthenticated && <Image size={17} />}
+                  <Image size={17} />
                   Export as PNG
                 </button>
               </div>
@@ -910,7 +1052,7 @@ export default function CalculatorPage() {
                   className="mt-4 text-center text-[11px]"
                   style={{ color: "var(--gp-text-muted)" }}
                 >
-                  Free account required for downloads
+                  Add a free account for PDF reports and cloud sync
                 </p>
               )}
             </section>
@@ -954,6 +1096,66 @@ export default function CalculatorPage() {
         </div>
       </div>
 
+      {hasAcademicData && (
+        <div
+          className="fixed inset-x-0 bottom-0 z-40 border-t px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm xl:hidden"
+          style={{
+            background: "var(--gp-surface)",
+            borderColor: "var(--gp-border)",
+          }}
+        >
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+            <div>
+              <p
+                className="text-[10px] uppercase tracking-wide"
+                style={{ color: "var(--gp-text-muted)" }}
+              >
+                Your CGPA
+              </p>
+
+              <p
+                className="text-lg font-bold leading-tight"
+                style={{ color: getGpaColor(cgpa) }}
+              >
+                {cgpa.toFixed(2)}
+                <span
+                  className="ml-1.5 text-[11px] font-medium"
+                  style={{ color: "var(--gp-text-muted)" }}
+                >
+                  · {totalCredits} cr
+                </span>
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportImage}
+                disabled={isPending}
+                className="gp-btn gp-btn-secondary px-3 py-2 text-xs"
+              >
+                <Image size={15} />
+                PNG
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportPDF}
+                disabled={isPending}
+                className="gp-btn gp-btn-primary px-3 py-2 text-xs"
+              >
+                {isAuthenticated ? (
+                  <Download size={15} />
+                ) : (
+                  <LockKeyhole size={15} />
+                )}
+                PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <SyllabusLoaderModal
         open={syllabusLoaderOpen}
         onClose={() => setSyllabusLoaderOpen(false)}
@@ -963,20 +1165,12 @@ export default function CalculatorPage() {
       <LoginPromptModal
         open={Boolean(exportPrompt) && !isAuthenticated}
         onClose={() => setExportPrompt(null)}
-        title={
-          exportPrompt === "pdf"
-            ? "Want to download your PDF result?"
-            : "Want to save your result as an image?"
-        }
-        description={
-          exportPrompt === "pdf"
-            ? "Sign in to unlock PDF reports and keep a downloadable copy of your academic performance."
-            : "Create your free account to unlock PNG export and save your academic summary as an image."
-        }
+        title="Want to download your PDF result?"
+        description="Sign in to unlock PDF reports, CGPA predictions and cloud sync. PNG export stays free."
         benefits={[
-          "Unlock academic report downloads",
+          "Unlock PDF academic reports",
+          "Keep your data synced across devices",
           "Access CGPA predictions and simulations",
-          "Explore personalized academic insights",
         ]}
         redirect="/calculator"
       />
