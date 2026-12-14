@@ -65,6 +65,11 @@ const SUBJECT_TYPES = new Set(["core", "practical", "compulsory", "optional", "c
 
 const COURSE_CODE_RE = /^\d{6}$/;
 
+// NU department slugs ("accounting", "finance-and-banking", ...) identify
+// which syllabus a preset subject came from, so a later load for a different
+// department can recognize (and offer to replace) stale preset rows.
+const DEPARTMENT_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,49}$/;
+
 function validateSubject(subject, university) {
   if (!isPlainObject(subject)) {
     return null;
@@ -119,6 +124,17 @@ function validateSubject(subject, university) {
     return null;
   }
 
+  let departmentSlug;
+  if (subject.departmentSlug !== undefined && subject.departmentSlug !== null) {
+    if (
+      typeof subject.departmentSlug !== "string" ||
+      !DEPARTMENT_SLUG_RE.test(subject.departmentSlug)
+    ) {
+      return null;
+    }
+    departmentSlug = subject.departmentSlug;
+  }
+
   if (!UNIVERSITY_PERIODS[university].includes(subject.yearSemester)) {
     return null;
   }
@@ -132,6 +148,7 @@ function validateSubject(subject, university) {
     courseCode,
     type,
     ...(subject.nonCredit === true ? { nonCredit: true } : {}),
+    ...(departmentSlug ? { departmentSlug } : {}),
   };
 }
 
