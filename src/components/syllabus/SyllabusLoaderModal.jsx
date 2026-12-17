@@ -350,7 +350,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="syllabus-loader-title"
-        className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
+        className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-[var(--gp-shadow-modal)]"
         style={{
           background: "var(--gp-surface)",
           borderColor: "var(--gp-border)",

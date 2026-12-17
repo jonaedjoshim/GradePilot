@@ -113,7 +113,7 @@ export default function ProtectedRoute({ children }) {
         aria-modal="true"
         aria-labelledby="protected-feature-title"
         aria-describedby="protected-feature-description"
-        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border shadow-2xl"
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border shadow-[var(--gp-shadow-modal)]"
         style={{
           background: "var(--gp-surface)",
           borderColor: "var(--gp-border)",

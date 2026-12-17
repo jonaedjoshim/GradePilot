@@ -288,7 +288,7 @@ export function GPATrendChart({ subjects }) {
             type="monotone"
             dataKey="gpa"
             name="Subject GPA"
-            stroke="#4f46e5"
+            stroke="var(--gp-primary)"
             strokeWidth={2}
             dot={{ r: 3 }}
           />
@@ -376,7 +376,7 @@ export function CreditAnalysisChart({ subjects }) {
           <Bar
             dataKey="credits"
             name="Credits"
-            fill="#4f46e5"
+            fill="var(--gp-primary)"
             radius={[5, 5, 0, 0]}
             maxBarSize={44}
           />
@@ -480,7 +480,7 @@ export function YearSemesterChart({ subjects }) {
           <Bar
             dataKey="gpa"
             name="Period GPA"
-            fill="#4f46e5"
+            fill="var(--gp-primary)"
             radius={[5, 5, 0, 0]}
             maxBarSize={52}
           >

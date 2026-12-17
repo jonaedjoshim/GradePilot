@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 
 export default function StatCard({
   icon, label, value = 0, suffix = '',
-  decimals = 0, color = '#4f46e5', bg = '#eef2ff', delay = 0,
+  decimals = 0, color = 'var(--gp-primary)', bg = 'var(--gp-primary-bg)', delay = 0,
 }) {
   const safeValue = Number.isFinite(value) ? value : 0;
   const formatted = decimals > 0 ? safeValue.toFixed(decimals) : Math.round(safeValue);

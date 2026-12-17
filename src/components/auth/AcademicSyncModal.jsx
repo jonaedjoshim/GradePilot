@@ -157,7 +157,7 @@ export default function AcademicSyncModal({
         aria-modal="true"
         aria-labelledby="academic-sync-title"
         aria-describedby="academic-sync-description"
-        className="relative my-auto w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl"
+        className="relative my-auto w-full max-w-lg overflow-hidden rounded-2xl border shadow-[var(--gp-shadow-modal)]"
         style={{
           background: "var(--gp-surface)",
           borderColor: "var(--gp-border)",

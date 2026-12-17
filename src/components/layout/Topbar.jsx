@@ -356,7 +356,7 @@ export default function Topbar() {
                 damping: 30,
                 stiffness: 300,
               }}
-              className="absolute inset-y-0 left-0 flex w-[min(320px,85vw)] flex-col border-r shadow-2xl"
+              className="absolute inset-y-0 left-0 flex w-[min(320px,85vw)] flex-col border-r shadow-[var(--gp-shadow-modal)]"
               style={{
                 background: "var(--gp-surface)",
                 borderColor: "var(--gp-border)",

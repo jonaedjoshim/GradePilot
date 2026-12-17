@@ -12,8 +12,8 @@ export default function AIInsightCard({ insights, loading }) {
     return (
       <div className="gp-card p-8">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: '#eef2ff' }}>
-            <Brain size={24} color="#4f46e5" />
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'var(--gp-primary-bg)' }}>
+            <Brain size={24} color="var(--gp-primary)" />
           </div>
           <div className="space-y-2 w-full max-w-md">
             {[80, 60, 70].map((w, i) => (
@@ -29,8 +29,8 @@ export default function AIInsightCard({ insights, loading }) {
   if (!insights) {
     return (
       <div className="gp-card p-8 text-center">
-        <div className="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ background: '#eef2ff' }}>
-          <Brain size={28} color="#4f46e5" />
+        <div className="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ background: 'var(--gp-primary-bg)' }}>
+          <Brain size={28} color="var(--gp-primary)" />
         </div>
         <p className="font-semibold text-sm mb-1" style={{ color: 'var(--gp-text)' }}>No Analysis Yet</p>
         <p className="text-xs" style={{ color: 'var(--gp-text-muted)' }}>
@@ -74,7 +74,7 @@ export default function AIInsightCard({ insights, loading }) {
           {/* Stats Row - BUG FIX: grid-cols-3 was too cramped on small mobile */}
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {[
-              { label: 'Status', value: insights.status, icon: Activity, color: '#4f46e5', bg: '#eef2ff' },
+              { label: 'Status', value: insights.status, icon: Activity, color: 'var(--gp-primary)', bg: 'var(--gp-primary-bg)' },
               { label: 'Required GPA', value: insights.requiredGPA?.toFixed(2) || '—', icon: TrendingUp, color: '#10b981', bg: '#ecfdf5' },
               { label: 'Risk Level', value: insights.riskLevel, icon: RiskIcon, color: risk.color, bg: risk.bg },
             ].map(({ label, value, icon: Icon, color, bg }) => (
@@ -89,7 +89,7 @@ export default function AIInsightCard({ insights, loading }) {
           {/* Verdict */}
           <div className="rounded-xl p-4" style={{ background: 'var(--gp-surface-2)' }}>
             <p className="text-xs font-semibold mb-1.5 flex items-center gap-1.5" style={{ color: 'var(--gp-text)' }}>
-              <CheckCircle size={13} color="#4f46e5" /> Verdict
+              <CheckCircle size={13} color="var(--gp-primary)" /> Verdict
             </p>
             <p className="text-sm leading-relaxed" style={{ color: 'var(--gp-text)' }}>{insights.verdict}</p>
           </div>
@@ -98,7 +98,7 @@ export default function AIInsightCard({ insights, loading }) {
           {insights.weakAreas?.length > 0 && (
             <div>
               <p className="text-xs font-semibold mb-2 flex items-center gap-1.5" style={{ color: 'var(--gp-text)' }}>
-                <AlertTriangle size={13} color="#f59e0b" /> Weak Areas
+                <AlertTriangle size={13} color="var(--gp-warning)" /> Weak Areas
               </p>
               <div className="flex flex-wrap gap-2">
                 {insights.weakAreas.map((area, i) => (
@@ -114,7 +114,7 @@ export default function AIInsightCard({ insights, loading }) {
           {insights.suggestions?.length > 0 && (
             <div>
               <p className="text-xs font-semibold mb-2 flex items-center gap-1.5" style={{ color: 'var(--gp-text)' }}>
-                <Lightbulb size={13} color="#4f46e5" /> Recommendations
+                <Lightbulb size={13} color="var(--gp-primary)" /> Recommendations
               </p>
               <div className="space-y-2">
                 {insights.suggestions.map((s, i) => (
@@ -125,7 +125,7 @@ export default function AIInsightCard({ insights, loading }) {
                     style={{ color: 'var(--gp-text)' }}
                   >
                     <span className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold mt-0.5"
-                      style={{ background: '#eef2ff', color: '#4f46e5' }}>
+                      style={{ background: 'var(--gp-primary-bg)', color: 'var(--gp-primary)' }}>
                       {i + 1}
                     </span>
                     {s}
