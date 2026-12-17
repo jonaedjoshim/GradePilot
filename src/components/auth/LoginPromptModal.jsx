@@ -13,7 +13,7 @@ import { trapTab } from "../../lib/focus-trap";
 export default function LoginPromptModal({
   open,
   onClose,
-  title = "Unlock More Features",
+  title = "More features",
   description = "Sign in to access advanced academic tools.",
   benefits = [],
   redirect = "/",

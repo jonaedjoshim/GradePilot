@@ -160,7 +160,7 @@ export default function Topbar() {
 
       navigate("/", { replace: true });
     } catch {
-      toast.error("Unable to sign out. Please try again.", {
+      toast.error("Unable to sign out. Please try again", {
         id: "gradepilot-signout",
       });
     } finally {

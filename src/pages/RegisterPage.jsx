@@ -79,27 +79,27 @@ export default function RegisterPage() {
     const email = form.email.trim().toLowerCase();
 
     if (!name || !email || !form.password || !form.confirmPassword) {
-      showError("Please complete all fields.");
+      showError("Please complete all fields");
       return;
     }
 
     if (name.length < 2) {
-      showError("Please enter your full name.");
+      showError("Please enter your full name");
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showError("Please enter a valid email address.");
+      showError("Please enter a valid email address");
       return;
     }
 
     if (form.password.length < 8) {
-      showError("Password must contain at least 8 characters.");
+      showError("Password must contain at least 8 characters");
       return;
     }
 
     if (form.password !== form.confirmPassword) {
-      showError("Passwords do not match.");
+      showError("Passwords do not match");
       return;
     }
 
@@ -117,18 +117,18 @@ export default function RegisterPage() {
       });
 
       if (error) {
-        showError(getAuthErrorMessage(error, "Unable to create your account."));
+        showError(getAuthErrorMessage(error, "Unable to create your account"));
         return;
       }
 
-      toast.success("Account created successfully!", {
+      toast.success("Account created", {
         id: REGISTER_TOAST_ID,
       });
 
       navigate(redirect, { replace: true });
     } catch {
       showError(
-        "Unable to connect to the authentication service. Please try again.",
+        "Unable to connect to the authentication service. Please try again",
       );
     } finally {
       submittingRef.current = false;
@@ -153,14 +153,14 @@ export default function RegisterPage() {
       });
 
       if (error) {
-        showError(getAuthErrorMessage(error, "Unable to connect with Google."));
+        showError(getAuthErrorMessage(error, "Unable to connect with Google"));
       } else if (data?.url) {
         // Fallback in case the client's automatic redirect does not run.
         window.location.href = data.url;
       }
     } catch {
       showError(
-        "Google authentication could not be started. Please try again.",
+        "Google authentication could not be started. Please try again",
       );
     } finally {
       submittingRef.current = false;

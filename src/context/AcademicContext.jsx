@@ -319,7 +319,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
 
       if (!saved) {
         toast.error(
-          "Unable to back up local records. Cloud data was not loaded.",
+          "Unable to back up local records. Cloud data was not loaded",
           { id: "gradepilot-sync" },
         );
       }
@@ -442,7 +442,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
       updateSyncPrompt(true);
 
       toast.error(
-        "Cloud data changed on another device. Choose which version to keep.",
+        "Cloud data changed on another device. Choose which version to keep",
         { id: "gradepilot-sync" },
       );
     } catch {
@@ -454,7 +454,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
       scheduleRetry();
 
       toast.error(
-        "Unable to check the latest cloud records. Local changes are preserved.",
+        "Unable to check the latest cloud records. Local changes are preserved",
         { id: "gradepilot-sync" },
       );
     } finally {
@@ -536,7 +536,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
         pausedRef.current = true;
         setSyncStatus("error");
 
-        toast.error("Your session expired. Please sign in again.", {
+        toast.error("Your session expired. Please sign in again", {
           id: "gradepilot-sync",
         });
 
@@ -548,7 +548,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
         setSyncStatus("error");
 
         toast.error(
-          error.message || "Academic data could not be saved to the cloud.",
+          error.message || "Academic data could not be saved to the cloud",
           { id: "gradepilot-sync" },
         );
 
@@ -682,7 +682,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
       if (!latest) {
         setSyncStatus("pending");
 
-        toast.error("Cloud records are no longer available.", {
+        toast.error("Cloud records are no longer available", {
           id: "gradepilot-sync",
         });
 
@@ -717,7 +717,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
     } catch {
       setSyncStatus("offline");
 
-      toast.error("Unable to load cloud records.", {
+      toast.error("Unable to load cloud records", {
         id: "gradepilot-sync",
       });
     } finally {
@@ -801,7 +801,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
         setSyncStatus("pending");
 
         toast.error(
-          "Cloud records changed. Please review the latest version.",
+          "Cloud records changed. Please review the latest version",
           { id: "gradepilot-sync" },
         );
       } else {

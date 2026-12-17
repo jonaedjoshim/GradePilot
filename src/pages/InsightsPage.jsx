@@ -324,7 +324,7 @@ export default function InsightsPage() {
       icon: BookOpen,
       title: "Start tracking your subjects",
       description:
-        "Add your subjects, credits, and grades to unlock academic performance insights.",
+        "Add your subjects, credits, and grades to see your academic performance insights.",
       tone: "primary",
     });
   } else {

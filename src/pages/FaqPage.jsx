@@ -27,7 +27,7 @@ const FAQS = [
   {
     question: "Is my data saved? Do I need an account?",
     answer:
-      "You can calculate everything as a guest — your data stays on this device. A free account syncs your data to the cloud so you can continue on another device, unlock PDF export, and use predictions, improvement simulations and insights. PNG export is free without an account.",
+      "You can calculate everything as a guest — your data stays on this device. A free account syncs your data to the cloud so you can continue on another device, download PDF reports, and use predictions, improvement simulations and insights. PNG export is free without an account.",
   },
   {
     question: "Why does a 0-credit subject not count in CGPA?",

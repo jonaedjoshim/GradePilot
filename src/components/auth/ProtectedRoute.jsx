@@ -10,7 +10,7 @@ import { useSession } from "../../lib/auth-client";
 
 const PROTECTED_FEATURES = {
   "/prediction": {
-    title: "Unlock CGPA Predictions",
+    title: "CGPA Predictions",
     description:
       "Want to know where your CGPA could go? Sign in to explore future outcomes, set academic targets, and calculate the GPA you need.",
     benefits: [
@@ -30,7 +30,7 @@ const PROTECTED_FEATURES = {
     ],
   },
   "/insights": {
-    title: "Unlock Academic Insights",
+    title: "Academic Insights",
     description:
       "Understand your academic performance with personalized, rule-based insights and practical study suggestions.",
     benefits: [
@@ -44,7 +44,7 @@ const PROTECTED_FEATURES = {
 function getFeature(pathname) {
   return (
     PROTECTED_FEATURES[pathname] || {
-      title: "Unlock More Academic Tools",
+      title: "More Academic Tools",
       description:
         "Create your free account to access advanced academic planning tools.",
       benefits: [
@@ -172,7 +172,7 @@ export default function ProtectedRoute({ children }) {
               className="text-xs font-semibold"
               style={{ color: "var(--gp-text)" }}
             >
-              What you'll unlock
+              What you can do
             </p>
 
             <div className="mt-4 space-y-3">

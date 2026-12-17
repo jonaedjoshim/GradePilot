@@ -75,12 +75,12 @@ export default function LoginPage() {
     const email = form.email.trim().toLowerCase();
 
     if (!email || !form.password) {
-      showError("Please enter your email and password.");
+      showError("Please enter your email and password");
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showError("Please enter a valid email address.");
+      showError("Please enter a valid email address");
       return;
     }
 
@@ -98,19 +98,19 @@ export default function LoginPage() {
 
       if (error) {
         showError(
-          getAuthErrorMessage(error, "Unable to sign in. Please try again."),
+          getAuthErrorMessage(error, "Unable to sign in. Please try again"),
         );
         return;
       }
 
-      toast.success("Welcome back!", {
+      toast.success("Signed in", {
         id: LOGIN_TOAST_ID,
       });
 
       navigate(redirect, { replace: true });
     } catch {
       showError(
-        "Unable to connect to the authentication service. Please try again.",
+        "Unable to connect to the authentication service. Please try again",
       );
     } finally {
       submittingRef.current = false;
@@ -135,7 +135,7 @@ export default function LoginPage() {
       });
 
       if (error) {
-        showError(getAuthErrorMessage(error, "Unable to connect with Google."));
+        showError(getAuthErrorMessage(error, "Unable to connect with Google"));
       } else if (data?.url) {
         // Fallback in case the client's automatic redirect does not run.
         window.location.href = data.url;
@@ -173,14 +173,14 @@ export default function LoginPage() {
               className="text-2xl font-bold tracking-tight"
               style={{ color: "var(--gp-text)" }}
             >
-              Welcome back
+              Sign in
             </h1>
 
             <p
               className="mt-2 text-sm"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Sign in to sync your results across devices.
+              Sync your results across devices
             </p>
 
             {redirect !== "/" && (

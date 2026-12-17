@@ -274,8 +274,8 @@ function GuestSuggestionCard({ cgpa }) {
           <strong style={{ color: "var(--gp-primary)" }}>
             {cgpa.toFixed(2)}
           </strong>
-          . Create your free account to unlock predictions, improvement
-          simulations, and personalized academic insights.
+          . Create a free account to use predictions, improvement
+          simulations, and academic insights.
         </p>
 
         <div className="mt-5 space-y-3">
@@ -306,7 +306,7 @@ function GuestSuggestionCard({ cgpa }) {
             to={createAuthLink("/register", "/prediction")}
             className="gp-btn gp-btn-primary"
           >
-            Unlock Predictions
+            See predictions
             <ArrowRight size={16} />
           </Link>
 
@@ -1149,9 +1149,9 @@ export default function CalculatorPage() {
         open={Boolean(exportPrompt) && !isAuthenticated}
         onClose={() => setExportPrompt(null)}
         title="Want to download your PDF result?"
-        description="Sign in to unlock PDF reports, CGPA predictions and cloud sync. PNG export stays free."
+        description="Sign in to download PDF reports, use CGPA predictions and cloud sync. PNG export stays free."
         benefits={[
-          "Unlock PDF academic reports",
+          "Download PDF academic reports",
           "Keep your data synced across devices",
           "Access CGPA predictions and simulations",
         ]}
