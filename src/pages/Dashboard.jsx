@@ -89,7 +89,7 @@ function OverviewCard({ icon: Icon, label, value, detail, accent }) {
         </p>
 
         <p
-          className="gp-tabular-nums mt-1.5 text-[28px] font-bold tracking-tight wrap-break-word"
+          className="gp-tabular-nums mt-1.5 text-[28px] font-semibold wrap-break-word"
           style={{ color: "var(--gp-text)" }}
         >
           {value}
@@ -397,7 +397,7 @@ export default function Dashboard() {
       <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h2
-            className="text-2xl font-bold tracking-tight sm:text-[28px]"
+            className="text-2xl font-semibold sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
           >
             Your academic journey, at a glance.
@@ -450,7 +450,7 @@ export default function Dashboard() {
 
             <div className="min-w-0">
               <h3
-                className="text-base font-bold sm:text-lg"
+                className="text-base font-semibold sm:text-lg"
                 style={{ color: "var(--gp-text)" }}
               >
                 Load your NU syllabus courses
@@ -526,7 +526,7 @@ export default function Dashboard() {
             </div>
 
             <h3
-              className="text-xl font-bold sm:text-2xl"
+              className="text-xl font-semibold sm:text-2xl"
               style={{ color: "var(--gp-text)" }}
             >
               Start building your academic profile

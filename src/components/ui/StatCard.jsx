@@ -19,7 +19,7 @@ export default function StatCard({
       </div>
       <div>
         <p className="text-xs font-medium mb-0.5" style={{ color: 'var(--gp-text-muted)' }}>{label}</p>
-        <p className="text-2xl font-bold" style={{ fontFamily: 'var(--font-display)', color: 'var(--gp-text)' }}>
+        <p className="gp-tabular-nums text-2xl font-semibold" style={{ fontFamily: 'var(--font-display)', color: 'var(--gp-text)' }}>
           {formatted}{suffix}
         </p>
       </div>

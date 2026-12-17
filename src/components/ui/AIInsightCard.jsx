@@ -59,7 +59,7 @@ export default function AIInsightCard({ insights, loading }) {
               <TrendingUp size={20} color="white" />
             </div>
             <div>
-              <p className="font-bold text-sm text-white">AI Academic Analysis</p>
+              <p className="font-semibold text-sm text-white">AI Academic Analysis</p>
               <p className="text-xs text-indigo-200">Powered by Academic Intelligence Engine</p>
             </div>
           </div>
@@ -80,7 +80,7 @@ export default function AIInsightCard({ insights, loading }) {
             ].map(({ label, value, icon: Icon, color, bg }) => (
               <div key={label} className="rounded-xl p-2 sm:p-3 text-center" style={{ background: bg }}>
                 <Icon size={14} color={color} className="mx-auto mb-1" />
-                <p className="text-xs font-bold truncate" style={{ color }}>{value}</p>
+                <p className="text-xs font-semibold truncate" style={{ color }}>{value}</p>
                 <p className="text-[11px] sm:text-xs mt-0.5" style={{ color: 'var(--gp-text-muted)' }}>{label}</p>
               </div>
             ))}
@@ -124,7 +124,7 @@ export default function AIInsightCard({ insights, loading }) {
                     className="flex items-start gap-2.5 text-sm"
                     style={{ color: 'var(--gp-text)' }}
                   >
-                    <span className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-bold mt-0.5"
+                    <span className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs font-semibold mt-0.5"
                       style={{ background: 'var(--gp-primary-bg)', color: 'var(--gp-primary)' }}>
                       {i + 1}
                     </span>

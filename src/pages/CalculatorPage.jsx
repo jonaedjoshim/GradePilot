@@ -133,7 +133,7 @@ function ResultCard({ cgpa, totalCredits }) {
 
       <div className="mt-7 text-center">
         <span
-          className="gp-tabular-nums text-5xl font-bold tracking-tight"
+          className="gp-tabular-nums text-5xl font-semibold tracking-tight"
           style={{ color: getGpaColor(value) }}
         >
           {value.toFixed(2)}
@@ -260,7 +260,7 @@ function GuestSuggestionCard({ cgpa }) {
         </span>
 
         <h2
-          className="mt-4 text-lg font-bold tracking-tight"
+          className="mt-4 text-lg font-semibold"
           style={{ color: "var(--gp-text)" }}
         >
           Want to improve your CGPA?
@@ -591,7 +591,7 @@ export default function CalculatorPage() {
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1
-              className="text-2xl font-bold sm:text-[28px]"
+              className="text-2xl font-semibold sm:text-[28px]"
               style={{ color: "var(--gp-text)" }}
             >
               GPA & CGPA Calculator
@@ -1097,7 +1097,7 @@ export default function CalculatorPage() {
               </p>
 
               <p
-                className="text-lg font-bold leading-tight"
+                className="text-lg font-semibold leading-tight"
                 style={{ color: getGpaColor(cgpa) }}
               >
                 {cgpa.toFixed(2)}

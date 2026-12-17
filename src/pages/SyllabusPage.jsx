@@ -125,7 +125,7 @@ function SyllabusIndex() {
 
       <header>
         <h1
-          className="text-2xl font-bold sm:text-[28px]"
+          className="text-2xl font-semibold sm:text-[28px]"
           style={{ color: "var(--gp-text)" }}
         >
           National University Honours syllabi
@@ -226,7 +226,7 @@ function SyllabusDetail({ department }) {
         </Link>
 
         <h1
-          className="mt-3 text-2xl font-bold sm:text-[28px]"
+          className="mt-3 text-2xl font-semibold sm:text-[28px]"
           style={{ color: "var(--gp-text)" }}
         >
           {department.title} — NU Honours syllabus
@@ -362,7 +362,7 @@ export default function SyllabusPage() {
     return (
       <div className="min-w-0 space-y-4">
         <h1
-          className="text-2xl font-bold"
+          className="text-2xl font-semibold"
           style={{ color: "var(--gp-text)" }}
         >
           Department not found

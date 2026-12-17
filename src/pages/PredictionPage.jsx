@@ -66,7 +66,7 @@ function MetricCard({ label, value, description, icon: Icon }) {
       </div>
 
       <p
-        className="gp-tabular-nums mt-3 text-2xl font-bold"
+        className="gp-tabular-nums mt-3 text-2xl font-semibold"
         style={{ color: "var(--gp-text)" }}
       >
         {value}
@@ -170,7 +170,7 @@ export default function PredictionPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1
-            className="text-2xl font-bold tracking-tight sm:text-[28px]"
+            className="text-2xl font-semibold sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
           >
             CGPA Prediction Engine
@@ -390,7 +390,7 @@ export default function PredictionPage() {
               </p>
 
               <p
-                className="gp-tabular-nums mt-3 text-4xl font-bold sm:text-5xl"
+                className="gp-tabular-nums mt-3 text-4xl font-semibold sm:text-5xl"
                 style={{ color: "var(--gp-primary)" }}
               >
                 {prediction ? formatGPA(prediction.cgpa) : "—"}
@@ -518,7 +518,7 @@ export default function PredictionPage() {
                   </span>
 
                   <span
-                    className="gp-tabular-nums text-3xl font-bold"
+                    className="gp-tabular-nums text-3xl font-semibold"
                     style={{
                       color: toneColors[difficulty.tone],
                     }}
@@ -575,7 +575,7 @@ export default function PredictionPage() {
                   </p>
 
                   <p
-                    className="gp-tabular-nums mt-2 text-xl font-bold"
+                    className="gp-tabular-nums mt-2 text-xl font-semibold"
                     style={{ color: "var(--gp-text)" }}
                   >
                     {formatGPA(targetAnalysis.maximumCGPA)}
@@ -596,7 +596,7 @@ export default function PredictionPage() {
                   </p>
 
                   <p
-                    className="gp-tabular-nums mt-2 text-xl font-bold"
+                    className="gp-tabular-nums mt-2 text-xl font-semibold"
                     style={{ color: "var(--gp-text)" }}
                   >
                     {formatGPA(targetAnalysis.minimumCGPA)}

@@ -101,7 +101,7 @@ export default function LoginPromptModal({
 
         <h2
           id="login-prompt-title"
-          className="mt-4 text-2xl font-bold tracking-tight"
+          className="mt-4 text-2xl font-semibold"
           style={{ color: "var(--gp-text)" }}
         >
           {title}

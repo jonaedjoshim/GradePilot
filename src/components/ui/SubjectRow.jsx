@@ -62,7 +62,7 @@ function SubjectRow({
           {isPreset ? (
             <span className="flex min-w-0 flex-wrap items-center gap-2">
               <span
-                className="font-mono text-xs font-bold tracking-wide"
+                className="font-mono text-xs font-semibold tracking-wide"
                 style={{ color: "var(--gp-primary)" }}
               >
                 {subject.courseCode}

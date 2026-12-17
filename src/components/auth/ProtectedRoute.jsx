@@ -146,7 +146,7 @@ export default function ProtectedRoute({ children }) {
 
             <h2
               id="protected-feature-title"
-              className="mt-4 text-2xl font-bold tracking-tight"
+              className="mt-4 text-2xl font-semibold"
               style={{ color: "var(--gp-text)" }}
             >
               {feature.title}

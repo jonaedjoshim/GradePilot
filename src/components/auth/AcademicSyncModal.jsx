@@ -199,7 +199,7 @@ export default function AcademicSyncModal({
 
             <h2
               id="academic-sync-title"
-              className="mt-4 text-xl font-bold tracking-tight sm:text-2xl"
+              className="mt-4 text-xl font-semibold sm:text-2xl"
               style={{ color: "var(--gp-text)" }}
             >
               Choose Your Academic Data

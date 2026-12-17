@@ -52,7 +52,7 @@ export default function AboutPage() {
         animate={{ opacity: 1, y: 0 }}
       >
         <h1
-          className="text-2xl font-bold"
+          className="text-2xl font-semibold"
           style={{
             fontFamily: "var(--font-display)",
             color: "var(--gp-text)",
@@ -85,7 +85,7 @@ export default function AboutPage() {
           </div>
 
           <h2
-            className="font-bold text-lg"
+            className="font-semibold text-lg"
             style={{
               fontFamily: "var(--font-display)",
               color: "var(--gp-text)",
@@ -110,7 +110,7 @@ export default function AboutPage() {
 
       <div>
         <h2
-          className="font-bold text-base mb-4"
+          className="font-semibold text-base mb-4"
           style={{ color: "var(--gp-text)" }}
         >
           Key Features
@@ -160,7 +160,7 @@ export default function AboutPage() {
         className="gp-card p-5 sm:p-6"
       >
         <h2
-          className="font-bold text-base mb-5"
+          className="font-semibold text-base mb-5"
           style={{ color: "var(--gp-text)" }}
         >
           Developer
@@ -168,7 +168,7 @@ export default function AboutPage() {
 
         <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
           <div
-            className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center text-xl sm:text-2xl font-bold shrink-0"
+            className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center text-xl sm:text-2xl font-semibold shrink-0"
             style={{
               background: "var(--gp-primary)",
               color: "#ffffff",
@@ -180,7 +180,7 @@ export default function AboutPage() {
 
           <div className="flex-1 min-w-0">
             <h3
-              className="font-bold text-lg sm:text-xl"
+              className="font-semibold text-lg sm:text-xl"
               style={{
                 fontFamily: "var(--font-display)",
                 color: "var(--gp-text)",

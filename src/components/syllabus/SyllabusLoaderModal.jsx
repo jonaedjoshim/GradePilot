@@ -365,7 +365,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
               <BookOpen size={22} />
             </div>
             <div>
-              <h2 id="syllabus-loader-title" className="text-lg font-bold tracking-tight" style={{ color: "var(--gp-text)" }}>
+              <h2 id="syllabus-loader-title" className="text-lg font-semibold" style={{ color: "var(--gp-text)" }}>
                 Load my syllabus
               </h2>
               <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>

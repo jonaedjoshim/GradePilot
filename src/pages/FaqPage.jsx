@@ -74,7 +74,7 @@ export default function FaqPage() {
 
       <header>
         <h1
-          className="text-2xl font-bold sm:text-[28px]"
+          className="text-2xl font-semibold sm:text-[28px]"
           style={{ color: "var(--gp-text)" }}
         >
           Frequently asked questions

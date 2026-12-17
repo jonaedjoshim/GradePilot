@@ -31,7 +31,7 @@ function PresetSubjectRow({
         </span>
 
         <span
-          className="shrink-0 font-mono text-[11px] font-bold tracking-wide"
+          className="shrink-0 font-mono text-[11px] font-semibold tracking-wide"
           style={{ color: "var(--gp-primary)" }}
         >
           {subject.courseCode}

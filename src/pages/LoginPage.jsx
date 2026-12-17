@@ -160,7 +160,7 @@ export default function LoginPage() {
           </span>
 
           <span
-            className="text-xl font-bold tracking-tight"
+            className="text-xl font-semibold"
             style={{ color: "var(--gp-text)" }}
           >
             GradePilot
@@ -170,7 +170,7 @@ export default function LoginPage() {
         <div className="gp-card p-6 sm:p-8">
           <div className="mb-7 text-center">
             <h1
-              className="text-2xl font-bold tracking-tight"
+              className="text-2xl font-semibold"
               style={{ color: "var(--gp-text)" }}
             >
               Sign in

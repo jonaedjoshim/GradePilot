@@ -54,7 +54,7 @@ function UserAvatar({ user, size = "sm" }) {
 
   return (
     <span
-      className={`flex ${avatarSize} shrink-0 items-center justify-center rounded-lg ${textSize} font-bold`}
+      className={`flex ${avatarSize} shrink-0 items-center justify-center rounded-lg ${textSize} font-semibold`}
       style={{
         background: "var(--gp-primary-bg)",
         color: "var(--gp-primary)",
@@ -206,7 +206,7 @@ export default function Topbar() {
               </div>
 
               <h1
-                className="m-0 truncate text-base font-semibold tracking-tight sm:mt-0.5 sm:text-lg"
+                className="m-0 truncate text-base font-semibold sm:mt-0.5 sm:text-lg"
                 style={{ color: "var(--gp-text)" }}
               >
                 {currentPage.label}
@@ -377,7 +377,7 @@ export default function Topbar() {
 
                   <div>
                     <span
-                      className="block text-base font-bold"
+                      className="block text-base font-semibold"
                       style={{ color: "var(--gp-text)" }}
                     >
                       GradePilot
@@ -405,7 +405,7 @@ export default function Topbar() {
 
               <div className="flex-1 overflow-y-auto p-4">
                 <p
-                  className="mb-3 px-3 text-[11px] font-bold"
+                  className="mb-3 px-3 text-[11px] font-semibold"
                   style={{ color: "var(--gp-text-muted)" }}
                 >
                   Navigation

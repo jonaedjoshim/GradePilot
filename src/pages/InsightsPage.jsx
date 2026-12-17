@@ -62,7 +62,7 @@ function MetricCard({ icon: Icon, label, value, description, color }) {
       </div>
 
       <p
-        className="gp-tabular-nums mt-4 text-2xl font-bold tracking-tight"
+        className="gp-tabular-nums mt-4 text-2xl font-semibold"
         style={{ color: color || "var(--gp-text)" }}
       >
         {value}
@@ -391,7 +391,7 @@ export default function InsightsPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1
-            className="text-2xl font-bold tracking-tight sm:text-[28px]"
+            className="text-2xl font-semibold sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
           >
             Academic Insights
