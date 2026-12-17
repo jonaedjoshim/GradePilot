@@ -1,4 +1,11 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import LottieImport from "lottie-react";
+
+// The bundler hands back the module namespace object for this package's
+// default export, so unwrap `.default` when present (plain function
+// otherwise) — rendering the namespace object crashes React (#130).
+const Lottie = LottieImport.default ?? LottieImport;
 import {
   ArrowUpRight,
   Calculator,
@@ -45,6 +52,19 @@ const FEATURES = [
 ];
 
 export default function AboutPage() {
+  // Lottie's autoplay loop ignores the CSS reduced-motion rule, so stop
+  // it ourselves and leave the first frame standing in.
+  const [reduceMotion, setReduceMotion] = useState(() =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const listener = (event) => setReduceMotion(event.matches);
+    query.addEventListener("change", listener);
+    return () => query.removeEventListener("change", listener);
+  }, []);
+
   return (
     <div className="min-w-0 space-y-5 sm:space-y-8">
       <motion.div
@@ -172,15 +192,30 @@ export default function AboutPage() {
         </h2>
 
         <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
-          <div
-            className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center text-xl sm:text-2xl font-semibold shrink-0"
-            style={{
-              background: "var(--gp-primary)",
-              color: "#ffffff",
-            }}
-            aria-hidden="true"
-          >
-            JJ
+          <div className="w-full max-w-70 shrink-0 self-center sm:w-56 sm:max-w-none sm:self-start">
+            <div
+              className="aspect-video w-full overflow-hidden rounded-xl"
+              style={{
+                background: "var(--gp-surface-2)",
+                border: "1px solid var(--gp-border)",
+              }}
+              aria-hidden="true"
+            >
+              <Lottie
+                path="/animations/developer-coding.json"
+                loop={!reduceMotion}
+                autoplay={!reduceMotion}
+                style={{ width: "100%", height: "100%" }}
+                rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
+              />
+            </div>
+            <p
+              className="mt-2 text-[11px] leading-snug"
+              style={{ color: "var(--gp-text-muted)" }}
+            >
+              Coding animation by Priyanshu Rijhwani via LottieFiles, with
+              elements by Freepik.
+            </p>
           </div>
 
           <div className="flex-1 min-w-0">
