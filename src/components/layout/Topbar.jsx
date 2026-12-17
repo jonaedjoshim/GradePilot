@@ -340,7 +340,7 @@ export default function Topbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileOpen(false)}
-              className="absolute inset-0 h-full w-full bg-slate-950/50 backdrop-blur-[3px]"
+              className="absolute inset-0 h-full w-full bg-black/50 backdrop-blur-[3px]"
             />
 
             <motion.aside
@@ -370,7 +370,7 @@ export default function Topbar() {
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-3"
                 >
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-(--gp-primary) text-(--gp-on-primary)">
                     <GraduationCap size={22} />
                   </div>
 

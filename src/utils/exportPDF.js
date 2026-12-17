@@ -429,7 +429,7 @@ function drawRoundedRect(ctx, x, y, width, height, radius, color) {
 function drawCanvasText(ctx, text, x, y, options = {}) {
   const {
     size = 24,
-    color = "#1e293b",
+    color = "#171717",
     weight = 400,
     align = "left",
   } = options;
@@ -534,13 +534,13 @@ function calculateImageHeight(groups) {
 }
 
 // Shared PNGs are usually read at a glance: color the grade by outcome
-// (green strong, indigo pass, amber weak, red failed) instead of one color.
+// (green strong, neutral pass, amber weak, red failed) instead of one color.
 function getGradeColor(grade) {
   const point = GRADE_POINTS[grade];
 
   if (grade === "F") return "#dc2626";
   if (point >= 3.5) return "#059669";
-  if (point >= 2.75) return "#4f46e5";
+  if (point >= 2.75) return "#171717";
   return "#b45309";
 }
 
@@ -564,10 +564,10 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
 
   canvas.height = calculateImageHeight(groups);
 
-  ctx.fillStyle = "#f8fafc";
+  ctx.fillStyle = "#fafafa";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = "#4f46e5";
+  ctx.fillStyle = "#171717";
   ctx.fillRect(0, 0, IMAGE.width, IMAGE.headerHeight);
 
   drawCanvasText(ctx, "GradePilot", 72, 72, {
@@ -579,7 +579,7 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
   drawCanvasText(ctx, "ACADEMIC PERFORMANCE REPORT", 74, 123, {
     size: 19,
     weight: 600,
-    color: "#e0e7ff",
+    color: "#e5e5e5",
   });
 
   drawCanvasText(
@@ -593,7 +593,7 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
     158,
     {
       size: 18,
-      color: "#e0e7ff",
+      color: "#e5e5e5",
     },
   );
 
@@ -612,7 +612,7 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
       188,
       {
         size: 15,
-        color: "#c7d2ff",
+        color: "#d4d4d4",
       },
     );
   }
@@ -624,7 +624,7 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
     IMAGE.width - IMAGE.margin * 2,
     IMAGE.summaryHeight,
     20,
-    "#eef2ff",
+    "#f5f5f5",
   );
 
   const passed = validSubjects.filter(
@@ -644,13 +644,13 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
     drawCanvasText(ctx, value, centerX, 310, {
       size: 38,
       weight: 700,
-      color: "#4f46e5",
+      color: "#171717",
       align: "center",
     });
 
     drawCanvasText(ctx, label, centerX, 360, {
       size: 17,
-      color: "#64748b",
+      color: "#6b6b6b",
       align: "center",
     });
   });
@@ -666,7 +666,7 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
     y += 55;
 
     for (const group of groups) {
-      drawRoundedRect(ctx, 60, y, 1080, 58, 12, "#4f46e5");
+      drawRoundedRect(ctx, 60, y, 1080, 58, 12, "#171717");
 
       drawCanvasText(ctx, group.period, 82, y + 29, {
         size: 21,
@@ -689,24 +689,24 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
 
       y += 72;
 
-      drawRoundedRect(ctx, 60, y, 1080, 50, 8, "#e0e7ff");
+      drawRoundedRect(ctx, 60, y, 1080, 50, 8, "#e5e5e5");
 
       drawCanvasText(ctx, "Subject", 82, y + 25, {
         size: 19,
         weight: 600,
-        color: "#4338ca",
+        color: "#262626",
       });
 
       drawCanvasText(ctx, "Credits", 780, y + 25, {
         size: 19,
         weight: 600,
-        color: "#4338ca",
+        color: "#262626",
       });
 
       drawCanvasText(ctx, "Grade", 950, y + 25, {
         size: 19,
         weight: 600,
-        color: "#4338ca",
+        color: "#262626",
       });
 
       y += 50;
@@ -729,7 +729,7 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
             textStartY + lineIndex * IMAGE.rowLineHeight,
             {
               size: 20,
-              color: "#334155",
+              color: "#404040",
             },
           );
         });
@@ -759,7 +759,7 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
 
   const footerY = canvas.height - 110;
 
-  ctx.strokeStyle = "#e2e8f0";
+  ctx.strokeStyle = "#e5e5e5";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(60, footerY);
@@ -773,7 +773,7 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
     footerY + 40,
     {
       size: 17,
-      color: "#64748b",
+      color: "#6b6b6b",
     },
   );
 
@@ -786,7 +786,7 @@ function createAcademicCanvas({ cgpa, totalCredits, subjects }) {
     footerY + 72,
     {
       size: 15,
-      color: "#94a3b8",
+      color: "#a3a3a3",
     },
   );
 

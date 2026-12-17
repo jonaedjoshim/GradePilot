@@ -748,7 +748,7 @@ function AcademicWorkspaceProvider({ children, userId }) {
           showCancelButton: true,
           confirmButtonText: "Guest Data",
           denyButtonText: "Account Data",
-          confirmButtonColor: "#4f46e5",
+          confirmButtonColor: "#171717",
         });
 
         if (choice.isDismissed) {
@@ -773,8 +773,8 @@ function AcademicWorkspaceProvider({ children, userId }) {
           icon: "warning",
           showCancelButton: true,
           confirmButtonText: "Replace Cloud Data",
-          confirmButtonColor: "#4f46e5",
-          cancelButtonColor: "#64748b",
+          confirmButtonColor: "#171717",
+          cancelButtonColor: "#6b6b6b",
         });
 
         if (!confirmation.isConfirmed) {

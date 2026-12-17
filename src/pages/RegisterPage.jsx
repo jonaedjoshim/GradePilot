@@ -175,7 +175,7 @@ export default function RegisterPage() {
     >
       <div className="w-full max-w-md">
         <Link to="/" className="mb-8 flex items-center justify-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-xl bg-indigo-600 text-white">
+          <span className="flex size-11 items-center justify-center rounded-xl bg-(--gp-primary) text-(--gp-on-primary)">
             <GraduationCap size={25} />
           </span>
 

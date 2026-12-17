@@ -34,7 +34,7 @@ export default function Sidebar() {
           title={collapsed ? "GradePilot Dashboard" : undefined}
           className="flex min-w-0 items-center gap-3"
         >
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--gp-primary) text-(--gp-on-primary) shadow-sm">
             <GraduationCap size={23} strokeWidth={2} />
           </div>
 

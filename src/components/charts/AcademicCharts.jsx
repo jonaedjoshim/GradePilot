@@ -22,12 +22,12 @@ const GRADE_FILLS = {
   "A+": { fill: "var(--gp-primary)", opacity: 1 },
   A: { fill: "var(--gp-primary)", opacity: 0.8 },
   "A-": { fill: "var(--gp-primary)", opacity: 0.6 },
-  "B+": { fill: "#64748b", opacity: 1 },
-  B: { fill: "#64748b", opacity: 0.75 },
-  "B-": { fill: "#64748b", opacity: 0.5 },
-  "C+": { fill: "#94a3b8", opacity: 1 },
-  C: { fill: "#94a3b8", opacity: 0.7 },
-  D: { fill: "#94a3b8", opacity: 0.45 },
+  "B+": { fill: "#737373", opacity: 1 },
+  B: { fill: "#737373", opacity: 0.75 },
+  "B-": { fill: "#737373", opacity: 0.5 },
+  "C+": { fill: "#a3a3a3", opacity: 1 },
+  C: { fill: "#a3a3a3", opacity: 0.7 },
+  D: { fill: "#a3a3a3", opacity: 0.45 },
   F: { fill: "var(--gp-danger)", opacity: 1 },
 };
 
@@ -309,7 +309,7 @@ export function GPATrendChart({ subjects }) {
             type="monotone"
             dataKey="runningGpa"
             name="Running GPA"
-            stroke="#10b981"
+            stroke="var(--gp-success)"
             strokeWidth={2}
             strokeDasharray="5 4"
             dot={{ r: 3 }}

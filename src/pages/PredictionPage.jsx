@@ -295,7 +295,7 @@ export default function PredictionPage() {
                 step="0.05"
                 value={expectedGPA}
                 onChange={(event) => setExpectedGPA(Number(event.target.value))}
-                className="w-full cursor-pointer accent-indigo-600"
+                className="w-full cursor-pointer accent-(--gp-primary)"
               />
 
               <div
@@ -335,7 +335,7 @@ export default function PredictionPage() {
                 onChange={(event) =>
                   setFutureCredits(Number(event.target.value))
                 }
-                className="w-full cursor-pointer accent-indigo-600"
+                className="w-full cursor-pointer accent-(--gp-primary)"
               />
 
               <div

@@ -342,7 +342,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
         type="button"
         onClick={onClose}
         aria-label="Close syllabus loader"
-        className="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"
+        className="absolute inset-0 bg-black/60 backdrop-blur-xs"
       />
 
       <section

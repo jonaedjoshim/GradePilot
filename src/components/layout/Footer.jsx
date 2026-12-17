@@ -63,7 +63,7 @@ export default function Footer() {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link
             to="/about"
-            className="text-xs transition-colors hover:text-indigo-500"
+            className="text-xs transition-colors hover:text-(--gp-text)"
             style={{ color: "var(--gp-text-muted)" }}
           >
             About
@@ -71,7 +71,7 @@ export default function Footer() {
 
           <Link
             to="/calculator"
-            className="text-xs transition-colors hover:text-indigo-500"
+            className="text-xs transition-colors hover:text-(--gp-text)"
             style={{ color: "var(--gp-text-muted)" }}
           >
             Calculator
@@ -79,7 +79,7 @@ export default function Footer() {
 
           <Link
             to="/syllabus"
-            className="text-xs transition-colors hover:text-indigo-500"
+            className="text-xs transition-colors hover:text-(--gp-text)"
             style={{ color: "var(--gp-text-muted)" }}
           >
             Syllabus
@@ -87,7 +87,7 @@ export default function Footer() {
 
           <Link
             to="/faq"
-            className="text-xs transition-colors hover:text-indigo-500"
+            className="text-xs transition-colors hover:text-(--gp-text)"
             style={{ color: "var(--gp-text-muted)" }}
           >
             FAQ

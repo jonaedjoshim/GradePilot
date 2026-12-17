@@ -24,8 +24,8 @@ export async function resolveSyllabusLoad(existingSubjects, incomingRows) {
     showCancelButton: true,
     confirmButtonText: "Replace courses",
     cancelButtonText: "Keep as custom",
-    confirmButtonColor: "#4f46e5",
-    cancelButtonColor: "#64748b",
+    confirmButtonColor: "#171717",
+    cancelButtonColor: "#6b6b6b",
   });
 
   return mergePresetForYears(existingSubjects, incomingRows, {

@@ -58,7 +58,7 @@ export default function LoginPromptModal({
         type="button"
         onClick={onClose}
         aria-label="Close dialog"
-        className="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"
+        className="absolute inset-0 bg-black/60 backdrop-blur-xs"
       />
 
       <section

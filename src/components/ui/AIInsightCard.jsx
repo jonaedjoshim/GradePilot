@@ -55,12 +55,12 @@ export default function AIInsightCard({ insights, loading }) {
         <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between"
           style={{ background: 'var(--gp-primary)' }}>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'rgba(255,255,255,0.2)' }}>
-              <TrendingUp size={20} color="white" />
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'color-mix(in srgb, var(--gp-on-primary) 15%, transparent)' }}>
+              <TrendingUp size={20} color="var(--gp-on-primary)" />
             </div>
             <div>
-              <p className="font-semibold text-sm text-white">AI Academic Analysis</p>
-              <p className="text-xs text-indigo-200">Powered by Academic Intelligence Engine</p>
+              <p className="font-semibold text-sm" style={{ color: 'var(--gp-on-primary)' }}>AI Academic Analysis</p>
+              <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--gp-on-primary) 70%, transparent)' }}>Powered by Academic Intelligence Engine</p>
             </div>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold self-start sm:self-auto"

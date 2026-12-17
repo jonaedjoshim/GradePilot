@@ -419,7 +419,7 @@ export default function CalculatorPage() {
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#dc2626",
-        cancelButtonColor: "#64748b",
+        cancelButtonColor: "#6b6b6b",
         confirmButtonText: "Remove",
       });
 
@@ -483,7 +483,7 @@ export default function CalculatorPage() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#64748b",
+      cancelButtonColor: "#6b6b6b",
       confirmButtonText: "Clear courses",
     });
 
@@ -507,8 +507,8 @@ export default function CalculatorPage() {
       text: `This will clear your ${universityConfig.label} results.`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#4f46e5",
-      cancelButtonColor: "#64748b",
+      confirmButtonColor: "#171717",
+      cancelButtonColor: "#6b6b6b",
       confirmButtonText: "Reset results",
     });
 
