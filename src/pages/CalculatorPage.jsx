@@ -819,7 +819,7 @@ export default function CalculatorPage() {
                             </p>
 
                             <p
-                              className="text-[10px]"
+                              className="text-[11px]"
                               style={{ color: "var(--gp-text-muted)" }}
                             >
                               {stats.credits} credits
@@ -1092,7 +1092,7 @@ export default function CalculatorPage() {
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
             <div>
               <p
-                className="text-[10px]"
+                className="text-[11px]"
                 style={{ color: "var(--gp-text-muted)" }}
               >
                 Your CGPA

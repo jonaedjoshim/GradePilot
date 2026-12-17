@@ -363,7 +363,7 @@ export default function Topbar() {
               }}
             >
               <div
-                className="flex h-19 items-center justify-between border-b px-5"
+                className="flex h-17 items-center justify-between border-b px-5"
                 style={{ borderColor: "var(--gp-border)" }}
               >
                 <Link
@@ -384,7 +384,7 @@ export default function Topbar() {
                     </span>
 
                     <span
-                      className="block text-[10px]"
+                      className="block text-[11px]"
                       style={{ color: "var(--gp-text-muted)" }}
                     >
                       Academic Workspace
@@ -405,7 +405,7 @@ export default function Topbar() {
 
               <div className="flex-1 overflow-y-auto p-4">
                 <p
-                  className="mb-3 px-3 text-[10px] font-bold"
+                  className="mb-3 px-3 text-[11px] font-bold"
                   style={{ color: "var(--gp-text-muted)" }}
                 >
                   Navigation

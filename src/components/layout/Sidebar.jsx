@@ -20,7 +20,7 @@ export default function Sidebar() {
   return (
     <motion.aside
       initial={false}
-      animate={{ width: collapsed ? 76 : 256 }}
+      animate={{ width: collapsed ? 72 : 260 }}
       transition={{ duration: 0.22, ease: "easeInOut" }}
       className="sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r lg:flex"
       style={{
@@ -28,7 +28,7 @@ export default function Sidebar() {
         borderColor: "var(--gp-border)",
       }}
     >
-      <div className="flex h-19 shrink-0 items-center gap-3 px-4.5">
+      <div className="flex h-17 shrink-0 items-center gap-3 px-4">
         <NavLink
           to="/"
           title={collapsed ? "GradePilot Dashboard" : undefined}
@@ -47,7 +47,7 @@ export default function Sidebar() {
                 GradePilot
               </span>
               <span
-                className="block text-[10px] font-medium"
+                className="block text-[11px] font-medium"
                 style={{ color: "var(--gp-text-muted)" }}
               >
                 Academic Workspace
@@ -65,7 +65,7 @@ export default function Sidebar() {
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-6">
         {!collapsed && (
           <p
-            className="mb-3 px-3 text-[10px] font-bold"
+            className="mb-3 px-3 text-[11px] font-bold"
             style={{ color: "var(--gp-text-muted)" }}
           >
             Workspace

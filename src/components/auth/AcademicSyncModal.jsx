@@ -54,7 +54,7 @@ function DataOption({
           </h3>
 
           {badge && (
-            <span className="gp-badge gp-badge-primary text-[10px]">
+            <span className="gp-badge gp-badge-primary text-[11px]">
               {badge}
             </span>
           )}

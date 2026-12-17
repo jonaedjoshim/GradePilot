@@ -81,7 +81,7 @@ export default function AIInsightCard({ insights, loading }) {
               <div key={label} className="rounded-xl p-2 sm:p-3 text-center" style={{ background: bg }}>
                 <Icon size={14} color={color} className="mx-auto mb-1" />
                 <p className="text-xs font-bold truncate" style={{ color }}>{value}</p>
-                <p className="text-[10px] sm:text-xs mt-0.5" style={{ color: 'var(--gp-text-muted)' }}>{label}</p>
+                <p className="text-[11px] sm:text-xs mt-0.5" style={{ color: 'var(--gp-text-muted)' }}>{label}</p>
               </div>
             ))}
           </div>

@@ -500,7 +500,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
                           {year}
                           {publishedAt && (
                             <span
-                              className="block text-[10px] font-normal"
+                              className="block text-[11px] font-normal"
                               style={{ color: "var(--gp-text-muted)" }}
                             >
                               nu.ac.bd · updated {publishedAt}

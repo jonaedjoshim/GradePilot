@@ -46,7 +46,7 @@ function PresetSubjectRow({
         </span>
 
         {subject.nonCredit && (
-          <span className="gp-badge gp-badge-warning shrink-0 text-[10px]">
+          <span className="gp-badge gp-badge-warning shrink-0 text-[11px]">
             Non-credit
           </span>
         )}
