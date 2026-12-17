@@ -586,7 +586,7 @@ export default function CalculatorPage() {
     <>
       <div
         id="gradepilot-export-root"
-        className="min-w-0 space-y-6 pb-24 sm:space-y-7 xl:pb-0"
+        className="min-w-0 space-y-6 pb-24 sm:space-y-7 lg:pb-0"
       >
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -1081,7 +1081,7 @@ export default function CalculatorPage() {
 
       {hasAcademicData && (
         <div
-          className="fixed inset-x-0 bottom-0 z-40 border-t px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm xl:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm lg:hidden"
           style={{
             background: "var(--gp-surface)",
             borderColor: "var(--gp-border)",
