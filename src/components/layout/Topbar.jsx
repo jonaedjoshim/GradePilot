@@ -352,9 +352,8 @@ export default function Topbar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{
-                type: "spring",
-                damping: 30,
-                stiffness: 300,
+                duration: 0.3,
+                ease: [0.22, 1, 0.36, 1],
               }}
               className="absolute inset-y-0 left-0 flex w-[min(320px,85vw)] flex-col border-r shadow-[var(--gp-shadow-modal)]"
               style={{

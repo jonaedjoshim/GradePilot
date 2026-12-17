@@ -46,9 +46,9 @@ export default function AIInsightCard({ insights, loading }) {
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="gp-card overflow-hidden"
       >
         {/* Header */}
@@ -120,7 +120,7 @@ export default function AIInsightCard({ insights, loading }) {
                 {insights.suggestions.map((s, i) => (
                   <motion.div
                     key={i}
-                    initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.07 }}
+                    initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: i * 0.05 }}
                     className="flex items-start gap-2.5 text-sm"
                     style={{ color: 'var(--gp-text)' }}
                   >

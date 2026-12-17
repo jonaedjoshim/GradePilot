@@ -48,8 +48,9 @@ export default function AboutPage() {
   return (
     <div className="min-w-0 space-y-5 sm:space-y-8">
       <motion.div
-        initial={{ opacity: 0, y: -16 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       >
         <h1
           className="text-2xl font-semibold"
@@ -68,9 +69,9 @@ export default function AboutPage() {
       </motion.div>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="gp-card p-6"
       >
         <div className="flex items-center gap-3 mb-4">
@@ -120,9 +121,13 @@ export default function AboutPage() {
           {FEATURES.map(({ icon: Icon, title, desc }, i) => (
             <motion.div
               key={title}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.07 }}
+              transition={{
+                duration: 0.35,
+                ease: [0.22, 1, 0.36, 1],
+                delay: i * 0.05,
+              }}
               className="gp-card p-4"
             >
               <div
@@ -154,9 +159,9 @@ export default function AboutPage() {
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="gp-card p-5 sm:p-6"
       >
         <h2

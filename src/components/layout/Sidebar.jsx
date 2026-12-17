@@ -21,7 +21,7 @@ export default function Sidebar() {
     <motion.aside
       initial={false}
       animate={{ width: collapsed ? 72 : 260 }}
-      transition={{ duration: 0.22, ease: "easeInOut" }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       className="sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r lg:flex"
       style={{
         background: "var(--gp-surface)",
