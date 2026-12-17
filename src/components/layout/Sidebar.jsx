@@ -47,7 +47,7 @@ export default function Sidebar() {
                 GradePilot
               </span>
               <span
-                className="block text-[10px] font-medium tracking-[0.13em] uppercase"
+                className="block text-[10px] font-medium"
                 style={{ color: "var(--gp-text-muted)" }}
               >
                 Academic Workspace
@@ -65,7 +65,7 @@ export default function Sidebar() {
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-6">
         {!collapsed && (
           <p
-            className="mb-3 px-3 text-[10px] font-bold tracking-[0.15em] uppercase"
+            className="mb-3 px-3 text-[10px] font-bold"
             style={{ color: "var(--gp-text-muted)" }}
           >
             Workspace

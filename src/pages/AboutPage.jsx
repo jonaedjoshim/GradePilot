@@ -230,7 +230,7 @@ export default function AboutPage() {
                 href="https://github.com/jonaedjoshim"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition hover:scale-[1.02]"
+                className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors"
                 style={{
                   background: "var(--gp-surface-2)",
                   color: "var(--gp-text)",
@@ -245,7 +245,7 @@ export default function AboutPage() {
                 href="https://www.linkedin.com/in/jonaed-joshim"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition hover:scale-[1.02]"
+                className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors"
                 style={{
                   background: "var(--gp-surface-2)",
                   color: "var(--gp-text)",
@@ -260,7 +260,7 @@ export default function AboutPage() {
                 href="https://wa.me/8801316323104"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition hover:scale-[1.02]"
+                className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors"
                 style={{
                   background: "var(--gp-surface-2)",
                   color: "var(--gp-text)",

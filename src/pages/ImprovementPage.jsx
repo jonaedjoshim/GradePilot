@@ -306,7 +306,7 @@ function ResultCard({ currentCGPA, improvedCGPA, selectedCount }) {
       <div className="flex items-center justify-between gap-3">
         <div>
           <p
-            className="text-xs font-semibold uppercase tracking-wider"
+            className="text-xs font-semibold"
             style={{ color: "var(--gp-text-muted)" }}
           >
             Simulation Result

@@ -405,7 +405,7 @@ export default function Topbar() {
 
               <div className="flex-1 overflow-y-auto p-4">
                 <p
-                  className="mb-3 px-3 text-[10px] font-bold tracking-[0.15em] uppercase"
+                  className="mb-3 px-3 text-[10px] font-bold"
                   style={{ color: "var(--gp-text-muted)" }}
                 >
                   Navigation

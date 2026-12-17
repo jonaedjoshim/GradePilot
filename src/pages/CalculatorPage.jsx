@@ -107,7 +107,7 @@ function ResultCard({ cgpa, totalCredits }) {
       <div className="flex items-center justify-between gap-3">
         <div>
           <p
-            className="text-xs font-semibold uppercase tracking-wider"
+            className="text-xs font-semibold"
             style={{ color: "var(--gp-text-muted)" }}
           >
             Academic Result
@@ -1092,7 +1092,7 @@ export default function CalculatorPage() {
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
             <div>
               <p
-                className="text-[10px] uppercase tracking-wide"
+                className="text-[10px]"
                 style={{ color: "var(--gp-text-muted)" }}
               >
                 Your CGPA

@@ -13,7 +13,7 @@ export default function AIInsightCard({ insights, loading }) {
       <div className="gp-card p-8">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: '#eef2ff' }}>
-            <Brain size={24} color="#4f46e5" className="animate-pulse" />
+            <Brain size={24} color="#4f46e5" />
           </div>
           <div className="space-y-2 w-full max-w-md">
             {[80, 60, 70].map((w, i) => (
