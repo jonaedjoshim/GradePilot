@@ -95,7 +95,7 @@ function PresetSubjectRow({
           disabled={!canRemove}
           aria-label={`Remove ${subject.name}`}
           title="Remove course"
-          className="flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-(--gp-danger-bg) disabled:opacity-30"
+          className="flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-(--gp-danger-bg) disabled:opacity-30"
           style={{ color: "var(--gp-danger)" }}
         >
           <Trash2 size={15} />

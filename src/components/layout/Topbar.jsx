@@ -396,7 +396,7 @@ export default function Topbar() {
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close navigation"
-                  className="flex size-9 items-center justify-center rounded-lg hover:bg-(--gp-surface-2)"
+                  className="flex size-10 items-center justify-center rounded-lg hover:bg-(--gp-surface-2)"
                   style={{ color: "var(--gp-text)" }}
                 >
                   <X size={18} />

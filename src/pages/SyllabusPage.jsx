@@ -103,7 +103,11 @@ function DepartmentCard({ department }) {
 
       <div className="mt-3 flex flex-wrap gap-1.5">
         {department.sessions.map((session) => (
-          <span key={session} className="gp-badge gp-badge-primary">
+          <span
+            key={session}
+            className="gp-tabular-nums text-xs font-medium"
+            style={{ color: "var(--gp-text-muted)" }}
+          >
             {session}
           </span>
         ))}
@@ -280,7 +284,10 @@ function SyllabusDetail({ department }) {
                           {year}
                         </h3>
 
-                        <span className="gp-badge gp-badge-primary">
+                        <span
+                          className="gp-tabular-nums text-xs font-semibold"
+                          style={{ color: "var(--gp-text-secondary)" }}
+                        >
                           {yearData.totalCredits} credits
                         </span>
                       </div>

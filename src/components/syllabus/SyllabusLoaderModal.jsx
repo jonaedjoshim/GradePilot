@@ -379,7 +379,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2)"
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2)"
             style={{ color: "var(--gp-text-muted)" }}
           >
             <X size={18} />

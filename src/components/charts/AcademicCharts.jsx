@@ -16,18 +16,20 @@ import {
 } from "recharts";
 import { GRADE_POINTS } from "../../data/gradeData";
 
-const COLORS = [
-  "#4f46e5",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#8b5cf6",
-  "#06b6d4",
-  "#f97316",
-  "#ec4899",
-  "#14b8a6",
-  "#84cc16",
-];
+// Grade-ordered steps: strong grades carry the accent, weaker grades fall
+// back to neutral steps, and F stays red so failure reads at a glance.
+const GRADE_FILLS = {
+  "A+": { fill: "var(--gp-primary)", opacity: 1 },
+  A: { fill: "var(--gp-primary)", opacity: 0.8 },
+  "A-": { fill: "var(--gp-primary)", opacity: 0.6 },
+  "B+": { fill: "#64748b", opacity: 1 },
+  B: { fill: "#64748b", opacity: 0.75 },
+  "B-": { fill: "#64748b", opacity: 0.5 },
+  "C+": { fill: "#94a3b8", opacity: 1 },
+  C: { fill: "#94a3b8", opacity: 0.7 },
+  D: { fill: "#94a3b8", opacity: 0.45 },
+  F: { fill: "var(--gp-danger)", opacity: 1 },
+};
 
 const tooltipStyle = {
   background: "var(--gp-surface)",
@@ -169,9 +171,19 @@ export function GradeDistributionChart({ subjects }) {
             paddingAngle={3}
             stroke="none"
           >
-            {data.map((entry, index) => (
-              <Cell key={entry.grade} fill={COLORS[index % COLORS.length]} />
-            ))}
+            {data.map((entry) => {
+              const style = GRADE_FILLS[entry.grade] ?? {
+                fill: "var(--gp-primary)",
+                opacity: 1,
+              };
+              return (
+                <Cell
+                  key={entry.grade}
+                  fill={style.fill}
+                  fillOpacity={style.opacity}
+                />
+              );
+            })}
           </Pie>
 
           <Tooltip

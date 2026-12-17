@@ -122,7 +122,7 @@ export default function ProtectedRoute({ children }) {
           type="button"
           onClick={() => setDismissedPath(location.pathname)}
           aria-label="Close dialog"
-          className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2)"
+          className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2)"
           style={{ color: "var(--gp-text-muted)" }}
         >
           <X size={18} />

@@ -184,7 +184,7 @@ export default function AcademicSyncModal({
               onClick={onClose}
               disabled={busy}
               aria-label="Close academic sync dialog"
-              className="flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2) disabled:opacity-50"
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2) disabled:opacity-50"
               style={{ color: "var(--gp-text-muted)" }}
             >
               <X size={18} />

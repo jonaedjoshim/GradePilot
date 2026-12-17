@@ -2,9 +2,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, CheckCircle, TrendingUp, Lightbulb, Activity } from 'lucide-react';
 
 const RISK_CONFIG = {
-  Low:    { color: '#10b981', bg: '#ecfdf5', border: '#6ee7b7', icon: CheckCircle,   label: 'Low Risk' },
-  Medium: { color: '#f59e0b', bg: '#fffbeb', border: '#fcd34d', icon: AlertTriangle, label: 'Medium Risk' },
-  High:   { color: '#ef4444', bg: '#fef2f2', border: '#fca5a5', icon: AlertTriangle, label: 'High Risk' },
+  Low:    { color: 'var(--gp-success)', bg: 'var(--gp-success-bg)', border: 'color-mix(in srgb, var(--gp-success) 45%, transparent)', icon: CheckCircle,   label: 'Low Risk' },
+  Medium: { color: 'var(--gp-warning)', bg: 'var(--gp-warning-bg)', border: 'color-mix(in srgb, var(--gp-warning) 45%, transparent)', icon: AlertTriangle, label: 'Medium Risk' },
+  High:   { color: 'var(--gp-danger)', bg: 'var(--gp-danger-bg)', border: 'color-mix(in srgb, var(--gp-danger) 45%, transparent)', icon: AlertTriangle, label: 'High Risk' },
 };
 
 export default function AIInsightCard({ insights, loading }) {
@@ -75,7 +75,7 @@ export default function AIInsightCard({ insights, loading }) {
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {[
               { label: 'Status', value: insights.status, icon: Activity, color: 'var(--gp-primary)', bg: 'var(--gp-primary-bg)' },
-              { label: 'Required GPA', value: insights.requiredGPA?.toFixed(2) || '—', icon: TrendingUp, color: '#10b981', bg: '#ecfdf5' },
+              { label: 'Required GPA', value: insights.requiredGPA?.toFixed(2) || '—', icon: TrendingUp, color: 'var(--gp-success)', bg: 'var(--gp-success-bg)' },
               { label: 'Risk Level', value: insights.riskLevel, icon: RiskIcon, color: risk.color, bg: risk.bg },
             ].map(({ label, value, icon: Icon, color, bg }) => (
               <div key={label} className="rounded-xl p-2 sm:p-3 text-center" style={{ background: bg }}>
@@ -102,7 +102,7 @@ export default function AIInsightCard({ insights, loading }) {
               </p>
               <div className="flex flex-wrap gap-2">
                 {insights.weakAreas.map((area, i) => (
-                  <span key={i} className="px-2.5 py-1 rounded-lg text-xs font-medium" style={{ background: '#fffbeb', color: '#92400e' }}>
+                  <span key={i} className="px-2.5 py-1 rounded-lg text-xs font-medium" style={{ background: 'var(--gp-warning-bg)', color: 'var(--gp-warning)' }}>
                     {area}
                   </span>
                 ))}

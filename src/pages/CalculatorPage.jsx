@@ -149,9 +149,9 @@ function ResultCard({ cgpa, totalCredits }) {
         style={{ background: "var(--gp-surface-2)" }}
       >
         <div
-          className="h-full rounded-full transition-[width] duration-300"
+          className="h-full w-full origin-left rounded-full transition-transform duration-300"
           style={{
-            width: `${progress}%`,
+            transform: `scaleX(${progress / 100})`,
             background: getGpaColor(value),
           }}
         />
@@ -637,7 +637,10 @@ export default function CalculatorPage() {
                   )}
 
                   {hasContent && (
-                    <span className="gp-badge gp-badge-primary">
+                    <span
+                      className="gp-tabular-nums text-xs font-semibold"
+                      style={{ color: "var(--gp-text-muted)" }}
+                    >
                       {validSubjects.length}/{subjects.length} graded
                     </span>
                   )}
@@ -790,17 +793,21 @@ export default function CalculatorPage() {
                               {period}
                             </span>
 
-                            <span className="gp-badge gp-badge-primary">
+                            <span
+                              className="gp-tabular-nums text-xs font-semibold"
+                              style={{ color: "var(--gp-text-muted)" }}
+                            >
                               {stats.count}
                             </span>
 
                             {progress.total > 0 && (
                               <span
-                                className={`gp-badge ${
-                                  progress.complete
-                                    ? "gp-badge-success"
-                                    : "gp-badge-warning"
-                                }`}
+                                className="gp-tabular-nums text-xs font-semibold"
+                                style={{
+                                  color: progress.complete
+                                    ? "var(--gp-success)"
+                                    : "var(--gp-warning)",
+                                }}
                               >
                                 {progress.graded}/{progress.total} graded ·{" "}
                                 {progress.gradedCredits}/{progress.totalCredits} cr

@@ -434,7 +434,7 @@ export default function Dashboard() {
             type="button"
             onClick={dismissSyllabusCard}
             aria-label="Dismiss syllabus setup card"
-            className="absolute right-4 top-4 flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-(--gp-surface)"
+            className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-(--gp-surface)"
             style={{ color: "var(--gp-text-muted)" }}
           >
             <X size={18} />

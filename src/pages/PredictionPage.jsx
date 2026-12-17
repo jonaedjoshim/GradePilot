@@ -279,7 +279,10 @@ export default function PredictionPage() {
                   Expected GPA
                 </label>
 
-                <span className="gp-badge gp-badge-primary gp-tabular-nums">
+                <span
+                  className="gp-tabular-nums text-sm font-semibold"
+                  style={{ color: "var(--gp-primary)" }}
+                >
                   {expectedGPA.toFixed(2)}
                 </span>
               </div>
@@ -314,7 +317,10 @@ export default function PredictionPage() {
                   Upcoming Credits
                 </label>
 
-                <span className="gp-badge gp-badge-primary">
+                <span
+                  className="gp-tabular-nums text-sm font-semibold"
+                  style={{ color: "var(--gp-text)" }}
+                >
                   {futureCredits}
                 </span>
               </div>

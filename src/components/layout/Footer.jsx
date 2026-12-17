@@ -117,7 +117,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               aria-label={label}
               title={label}
-              className="flex size-8 items-center justify-center rounded-lg border transition-colors hover:bg-(--gp-surface-2)"
+              className="flex size-10 items-center justify-center rounded-lg border transition-colors hover:bg-(--gp-surface-2)"
               style={{
                 borderColor: "var(--gp-border)",
                 color: "var(--gp-text-muted)",
