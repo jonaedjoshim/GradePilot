@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Brain, AlertTriangle, CheckCircle, TrendingUp, Lightbulb, Activity } from 'lucide-react';
+import { AlertTriangle, CheckCircle, TrendingUp, Lightbulb, Activity } from 'lucide-react';
 
 const RISK_CONFIG = {
   Low:    { color: '#10b981', bg: '#ecfdf5', border: '#6ee7b7', icon: CheckCircle,   label: 'Low Risk' },
@@ -13,7 +13,7 @@ export default function AIInsightCard({ insights, loading }) {
       <div className="gp-card p-8">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'var(--gp-primary-bg)' }}>
-            <Brain size={24} color="var(--gp-primary)" />
+            <TrendingUp size={24} color="var(--gp-primary)" />
           </div>
           <div className="space-y-2 w-full max-w-md">
             {[80, 60, 70].map((w, i) => (
@@ -30,7 +30,7 @@ export default function AIInsightCard({ insights, loading }) {
     return (
       <div className="gp-card p-8 text-center">
         <div className="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ background: 'var(--gp-primary-bg)' }}>
-          <Brain size={28} color="var(--gp-primary)" />
+          <TrendingUp size={28} color="var(--gp-primary)" />
         </div>
         <p className="font-semibold text-sm mb-1" style={{ color: 'var(--gp-text)' }}>No Analysis Yet</p>
         <p className="text-xs" style={{ color: 'var(--gp-text-muted)' }}>
@@ -56,7 +56,7 @@ export default function AIInsightCard({ insights, loading }) {
           style={{ background: 'var(--gp-primary)' }}>
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'rgba(255,255,255,0.2)' }}>
-              <Brain size={20} color="white" />
+              <TrendingUp size={20} color="white" />
             </div>
             <div>
               <p className="font-bold text-sm text-white">AI Academic Analysis</p>

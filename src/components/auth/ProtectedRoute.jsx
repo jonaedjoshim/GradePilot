@@ -4,7 +4,6 @@ import {
   ArrowRight,
   LockKeyhole,
   ShieldCheck,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useSession } from "../../lib/auth-client";
@@ -126,7 +125,7 @@ export default function ProtectedRoute({ children }) {
           className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2)"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          <X size={19} />
+          <X size={18} />
         </button>
 
         <div className="px-6 pb-7 pt-9 sm:px-8">
@@ -142,7 +141,6 @@ export default function ProtectedRoute({ children }) {
 
           <div className="mt-6">
             <span className="gp-badge gp-badge-primary">
-              <Sparkles size={13} />
               Free Account Feature
             </span>
 

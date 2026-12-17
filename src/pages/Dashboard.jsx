@@ -437,7 +437,7 @@ export default function Dashboard() {
             className="absolute right-4 top-4 flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-(--gp-surface)"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            <X size={16} />
+            <X size={18} />
           </button>
 
           <div className="flex max-w-xl items-start gap-4">

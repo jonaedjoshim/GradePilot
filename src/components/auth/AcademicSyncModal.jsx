@@ -187,7 +187,7 @@ export default function AcademicSyncModal({
               className="flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2) disabled:opacity-50"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              <X size={19} />
+              <X size={18} />
             </button>
           </div>
 

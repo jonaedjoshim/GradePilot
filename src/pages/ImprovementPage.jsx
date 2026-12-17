@@ -89,7 +89,7 @@ function SectionHeading({ icon: Icon, title, description, action }) {
         <Icon
           size={20}
           className="mt-0.5 shrink-0"
-          style={{ color: "var(--gp-primary)" }}
+          style={{ color: "var(--gp-text-muted)" }}
         />
 
         <div className="min-w-0">
@@ -738,7 +738,7 @@ export default function ImprovementPage() {
             }}
           >
             <div className="flex items-center gap-2">
-              <Target size={19} style={{ color: "var(--gp-primary)" }} />
+              <Target size={19} style={{ color: "var(--gp-text-muted)" }} />
 
               <h3
                 className="text-sm font-semibold"

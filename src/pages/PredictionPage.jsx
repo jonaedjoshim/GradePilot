@@ -62,7 +62,7 @@ function MetricCard({ label, value, description, icon: Icon }) {
           {label}
         </p>
 
-        <Icon size={19} style={{ color: "var(--gp-primary)" }} />
+        <Icon size={19} style={{ color: "var(--gp-text-muted)" }} />
       </div>
 
       <p

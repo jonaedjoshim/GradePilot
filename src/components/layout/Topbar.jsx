@@ -399,7 +399,7 @@ export default function Topbar() {
                   className="flex size-9 items-center justify-center rounded-lg hover:bg-(--gp-surface-2)"
                   style={{ color: "var(--gp-text)" }}
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               </div>
 

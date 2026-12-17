@@ -81,7 +81,7 @@ export default function LoginPromptModal({
           className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2)"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          <X size={19} />
+          <X size={18} />
         </button>
 
         <div

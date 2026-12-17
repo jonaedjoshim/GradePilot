@@ -15,7 +15,6 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import Swal from "sweetalert2";
@@ -78,7 +77,7 @@ function SectionHeading({ icon: Icon, title, description }) {
       <Icon
         size={20}
         className="mt-0.5 shrink-0"
-        style={{ color: "var(--gp-primary)" }}
+        style={{ color: "var(--gp-text-muted)" }}
       />
 
       <div className="min-w-0">
@@ -257,7 +256,6 @@ function GuestSuggestionCard({ cgpa }) {
     >
       <div className="relative z-10">
         <span className="gp-badge gp-badge-primary">
-          <Sparkles size={14} />
           Your Next Step
         </span>
 
