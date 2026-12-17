@@ -4,10 +4,18 @@ import { Helmet } from "react-helmet-async";
 import {
   ArrowLeft,
   ArrowRight,
+  Atom,
   BookOpen,
+  Briefcase,
+  Calculator,
   CalendarDays,
   ExternalLink,
+  FlaskConical,
+  Landmark,
+  Languages,
   Loader2,
+  Megaphone,
+  ScrollText,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -66,7 +74,21 @@ function countOptionCourses(yearData) {
   );
 }
 
+// Per-department glyph on the index cards; unknown slugs fall back to
+// the generic book so a future department never renders a broken tile.
+const DEPARTMENT_ICONS = {
+  physics: Atom,
+  chemistry: FlaskConical,
+  bangla: ScrollText,
+  english: Languages,
+  accounting: Calculator,
+  management: Briefcase,
+  "finance-and-banking": Landmark,
+  marketing: Megaphone,
+};
+
 function DepartmentCard({ department }) {
+  const Icon = DEPARTMENT_ICONS[department.slug] ?? BookOpen;
   return (
     <Link
       to={`/syllabus/${department.slug}`}
@@ -80,7 +102,7 @@ function DepartmentCard({ department }) {
             color: "var(--gp-primary)",
           }}
         >
-          <BookOpen size={19} />
+          <Icon size={19} />
         </div>
 
         <ArrowRight
