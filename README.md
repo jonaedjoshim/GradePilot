@@ -88,7 +88,7 @@ Improvement simulations are hypothetical and do not represent official universit
 - Improvement priorities
 - Rule-based academic suggestions
 
-GradePilot currently uses a **local rule-based analytics engine**, not an external generative AI service.
+GradePilot uses an **optional server-side Gemini model** when `GEMINI_API_KEY` is configured (the key never reaches the browser), and otherwise falls back to a built-in **local rule-based analytics engine**.
 
 ### 🔐 Authentication
 
@@ -380,7 +380,7 @@ Security controls and synchronization workflows remain subject to ongoing verifi
 | Grade Improvement | 🔒 | ✅ |
 | Academic Insights | 🔒 | ✅ |
 | PDF Export | 🔒 | ✅ |
-| PNG Export | 🔒 | ✅ |
+| PNG Export | ✅ | ✅ |
 | MongoDB Cloud Storage | ❌ | ✅ |
 | Cross-device Sync | ❌ | ✅ |
 
@@ -408,7 +408,7 @@ Security controls and synchronization workflows remain subject to ongoing verifi
 - Advanced cloud synchronization scenarios require additional runtime testing.
 - Offline retry and concurrent conflict resolution require additional verification.
 - GradePilot is not currently an installable offline-first PWA.
-- Academic suggestions are rule-based rather than generative AI.
+- Generative AI suggestions are optional and server-configured; the local rule-based engine is the default fallback.
 - The current grading system uses a 4.00 scale.
 - Academic reports are not official university documents.
 
