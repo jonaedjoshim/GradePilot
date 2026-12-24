@@ -210,9 +210,9 @@ export default function AboutPage() {
         </h2>
 
         <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
-          <div className="w-full max-w-70 shrink-0 self-center sm:w-56 sm:max-w-none sm:self-start">
+          <div className="w-full max-w-70 shrink-0 self-center sm:w-56 sm:max-w-none sm:self-stretch">
             <div
-              className="aspect-video w-full overflow-hidden rounded-xl"
+              className="aspect-video w-full overflow-hidden rounded-xl sm:aspect-auto sm:h-full"
               style={{
                 background: "var(--gp-surface-2)",
                 border: "1px solid var(--gp-border)",
