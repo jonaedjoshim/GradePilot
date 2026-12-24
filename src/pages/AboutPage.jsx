@@ -229,13 +229,6 @@ export default function AboutPage() {
                 />
               </Suspense>
             </div>
-            <p
-              className="mt-2 text-[11px] leading-snug"
-              style={{ color: "var(--gp-text-muted)" }}
-            >
-              Coding animation by Priyanshu Rijhwani via LottieFiles, with
-              elements by Freepik.
-            </p>
           </div>
 
           <div className="flex-1 min-w-0">
