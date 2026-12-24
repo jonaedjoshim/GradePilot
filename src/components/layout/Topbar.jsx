@@ -31,22 +31,18 @@ function getInitials(name) {
 }
 
 function UserAvatar({ user, size = "sm" }) {
-  const [imageError, setImageError] = useState(false);
+  const [failedImage, setFailedImage] = useState(null);
 
   const avatarSize = size === "lg" ? "size-10" : "size-7";
   const textSize = size === "lg" ? "text-xs" : "text-[11px]";
 
-  useEffect(() => {
-    setImageError(false);
-  }, [user?.image]);
-
-  if (user?.image && !imageError) {
+  if (user?.image && failedImage !== user.image) {
     return (
       <img
         src={user.image}
         alt={`${user.name || "User"} profile`}
         referrerPolicy="no-referrer"
-        onError={() => setImageError(true)}
+        onError={() => setFailedImage(user.image)}
         className={`${avatarSize} shrink-0 rounded-lg object-cover`}
       />
     );
@@ -82,10 +78,13 @@ export default function Topbar() {
   const isDark = state.theme === "dark";
   const user = session?.user;
 
-  useEffect(() => {
+  const [prevPathname, setPrevPathname] = useState(pathname);
+
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setAccountOpen(false);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!mobileOpen) return;

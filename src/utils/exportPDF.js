@@ -456,7 +456,6 @@ function wrapCanvasText(ctx, text, maxWidth) {
 
     if (line) {
       lines.push(line);
-      line = "";
     }
 
     if (ctx.measureText(word).width <= maxWidth) {

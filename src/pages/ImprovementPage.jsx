@@ -158,7 +158,6 @@ function SubjectCard({
   onGradeChange,
 }) {
   const currentPoints = GRADE_POINTS[subject.grade];
-  const targetPoints = GRADE_POINTS[targetGrade];
 
   const impact = getSubjectImpact(subject, targetGrade);
 
