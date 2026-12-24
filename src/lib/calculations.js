@@ -1,4 +1,8 @@
 import { GRADE_POINTS } from "../data/gradeData.js";
+import {
+  calculateRequiredGPA as calculateRequiredGPACore,
+  predictCGPA as predictCGPACore,
+} from "./predictions.js";
 
 export const MAX_GPA = 4.0;
 
@@ -87,68 +91,35 @@ export function calculateGroupGPA(subjects = [], groupKey = "yearSemester") {
   }));
 }
 
+// The prediction formulas live in predictions.js (single source); these
+// wrappers only adapt their return shape to this module's existing API.
 export function calculatePredictedCGPA({
   currentCGPA,
   completedCredits,
   futureGPA,
   futureCredits,
 }) {
-  const cgpa = Number(currentCGPA);
-  const completed = Number(completedCredits);
-  const gpa = Number(futureGPA);
-  const credits = Number(futureCredits);
+  const result = predictCGPACore({
+    currentCGPA,
+    completedCredits,
+    expectedGPA: futureGPA,
+    futureCredits,
+  });
 
-  const isValid =
-    [cgpa, completed, gpa, credits].every(Number.isFinite) &&
-    cgpa >= 0 &&
-    cgpa <= MAX_GPA &&
-    completed >= 0 &&
-    gpa >= 0 &&
-    gpa <= MAX_GPA &&
-    credits > 0;
-
-  if (!isValid) {
-    return null;
-  }
-
-  const totalCredits = completed + credits;
-
-  const predictedCGPA = (cgpa * completed + gpa * credits) / totalCredits;
-
-  return Number(predictedCGPA.toFixed(2));
+  return result ? Number(result.cgpa.toFixed(2)) : null;
 }
 
-export function calculateRequiredGPA({
-  currentCGPA,
-  completedCredits,
-  targetCGPA,
-  remainingCredits,
-}) {
-  const current = Number(currentCGPA);
-  const completed = Number(completedCredits);
-  const target = Number(targetCGPA);
-  const remaining = Number(remainingCredits);
+export function calculateRequiredGPA(input) {
+  const result = calculateRequiredGPACore(input);
 
-  const isValid =
-    [current, completed, target, remaining].every(Number.isFinite) &&
-    current >= 0 &&
-    current <= MAX_GPA &&
-    completed >= 0 &&
-    target >= 0 &&
-    target <= MAX_GPA &&
-    remaining > 0;
-
-  if (!isValid) {
+  if (!result) {
     return null;
   }
 
-  const requiredGPA =
-    (target * (completed + remaining) - current * completed) / remaining;
-
   return {
-    requiredGPA: Number(requiredGPA.toFixed(2)),
-    achievable: requiredGPA <= MAX_GPA,
-    alreadyAchievable: requiredGPA <= 0,
+    requiredGPA: Number(result.requiredGPA.toFixed(2)),
+    achievable: result.achievable,
+    alreadyAchievable: result.alreadySecured,
   };
 }
 
