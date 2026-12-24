@@ -2,14 +2,9 @@ import { useAcademic } from "./useAcademic";
 import { GRADE_POINTS } from "../data/gradeData";
 import toast from "react-hot-toast";
 
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
-
-const SYSTEM_PROMPT = `You are an Academic Decision Engine for GradePilot.
-You are NOT a chatbot.
-You ONLY analyze academic data.
-Return ONLY structured JSON output with no markdown, no explanation, no preamble.
-You must include: status, requiredGPA, riskLevel, weakAreas, suggestions, verdict.
-No conversation. No explanation outside JSON.`;
+// The Gemini call happens server-side (api/ai-insights.js) so the API key
+// never reaches the browser bundle. When the server has no key configured
+// (or the request fails), the local rule-based engine below takes over.
 
 export function useGeminiAI() {
   const { state, dispatch, computed } = useAcademic();
@@ -43,49 +38,26 @@ export function useGeminiAI() {
       })),
     };
 
-    // If no API key, use a smart fallback engine
-    if (!GEMINI_API_KEY) {
-      const result = localAIEngine(payload);
-      setTimeout(() => {
-        dispatch({ type: "SET_AI_INSIGHTS", payload: result });
-        toast.success("Analysis complete!");
-      }, 1200);
-      return;
-    }
-
     try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  {
-                    text:
-                      SYSTEM_PROMPT +
-                      "\n\nInput Data:\n" +
-                      JSON.stringify(payload),
-                  },
-                ],
-              },
-            ],
-            generationConfig: { temperature: 0.1, maxOutputTokens: 512 },
-          }),
-        },
-      );
+      const res = await fetch("/api/ai-insights", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ data: payload }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`AI request failed: ${res.status}`);
+      }
+
       const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const jsonMatch = text.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
-        dispatch({ type: "SET_AI_INSIGHTS", payload: parsed });
-        toast.success("AI analysis complete!");
-      } else {
+
+      if (!data?.result) {
         throw new Error("Invalid AI response");
       }
+
+      dispatch({ type: "SET_AI_INSIGHTS", payload: data.result });
+      toast.success("AI analysis complete!");
     } catch {
       // Fallback to local engine
       const result = localAIEngine(payload);
