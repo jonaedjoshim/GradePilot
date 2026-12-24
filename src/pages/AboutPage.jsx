@@ -1,11 +1,16 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import LottieImport from "lottie-react";
+
+// Lazy: lottie-web is large, and the page text should not wait for it.
 
 // The bundler hands back the module namespace object for this package's
 // default export, so unwrap `.default` when present (plain function
 // otherwise) — rendering the namespace object crashes React (#130).
-const Lottie = LottieImport.default ?? LottieImport;
+const Lottie = lazy(() =>
+  import("lottie-react").then((module) => ({
+    default: module.default ?? module,
+  })),
+);
 import {
   ArrowUpRight,
   Calculator,
@@ -201,13 +206,15 @@ export default function AboutPage() {
               }}
               aria-hidden="true"
             >
-              <Lottie
-                path="/animations/developer-coding.json"
-                loop={!reduceMotion}
-                autoplay={!reduceMotion}
-                style={{ width: "100%", height: "100%" }}
-                rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
-              />
+              <Suspense fallback={null}>
+                <Lottie
+                  path="/animations/developer-coding.json"
+                  loop={!reduceMotion}
+                  autoplay={!reduceMotion}
+                  style={{ width: "100%", height: "100%" }}
+                  rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
+                />
+              </Suspense>
             </div>
             <p
               className="mt-2 text-[11px] leading-snug"

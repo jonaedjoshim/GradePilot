@@ -34,7 +34,8 @@ import {
   getUniversityConfig,
   UNIVERSITY_TYPES,
 } from "../data/universityData";
-import { exportToPDF, exportToImage } from "../utils/exportPDF";
+// exportPDF (jsPDF + canvas rendering) is imported lazily inside the export
+// handlers below so it stays out of the calculator's initial chunk.
 
 function getGpaColor(gpa) {
   if (gpa >= 3.5) return "var(--gp-success)";
@@ -531,14 +532,15 @@ export default function CalculatorPage() {
 
     return toast.promise(
       Promise.resolve()
-        .then(() =>
-          exportToPDF({
+        .then(async () => {
+          const { exportToPDF } = await import("../utils/exportPDF");
+          return exportToPDF({
             cgpa,
             totalCredits,
             subjects,
             aiInsights: state.aiInsights,
-          }),
-        )
+          });
+        })
         .then(() => track("export_pdf")),
       {
         loading: "Generating PDF...",
@@ -556,13 +558,14 @@ export default function CalculatorPage() {
 
     return toast.promise(
       Promise.resolve()
-        .then(() =>
-          exportToImage({
+        .then(async () => {
+          const { exportToImage } = await import("../utils/exportPDF");
+          return exportToImage({
             cgpa,
             totalCredits,
             subjects,
-          }),
-        )
+          });
+        })
         .then(() => track("export_png")),
       {
         loading: "Generating image...",
