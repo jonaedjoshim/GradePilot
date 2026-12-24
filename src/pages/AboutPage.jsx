@@ -7,9 +7,22 @@ import { motion } from "framer-motion";
 // default export, so unwrap `.default` when present (plain function
 // otherwise) — rendering the namespace object crashes React (#130).
 const Lottie = lazy(() =>
-  import("lottie-react").then((module) => ({
-    default: module.default ?? module,
-  })),
+  import("lottie-react").then((module) => {
+    // CJS interop nests the component two levels deep here
+    // (module.default.default), so unwrap until we reach the function —
+    // handing React the namespace object crashes the page (#306).
+    let component = module.default ?? module;
+
+    while (
+      component &&
+      typeof component === "object" &&
+      "default" in component
+    ) {
+      component = component.default;
+    }
+
+    return { default: component };
+  }),
 );
 import {
   ArrowUpRight,
