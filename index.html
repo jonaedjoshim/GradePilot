@@ -59,10 +59,60 @@
     />
 
     <title>GradePilot — Academic Performance Analytics</title>
+
+    <style>
+      @keyframes gp-boot-pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+      .gp-boot {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 24px;
+      }
+      .gp-boot-block {
+        border-radius: 12px;
+        background: var(--gp-surface-2, #e5e5e5);
+        animation: gp-boot-pulse 1.6s ease-in-out infinite;
+      }
+      .gp-boot-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-top: 24px;
+      }
+      @media (min-width: 1280px) {
+        .gp-boot-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .gp-boot-block {
+          animation: none;
+        }
+      }
+    </style>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="gp-boot" role="status" aria-label="Loading GradePilot">
+        <div class="gp-boot-block" style="height: 28px; width: min(320px, 60%)"></div>
+        <div class="gp-boot-block" style="height: 14px; width: min(480px, 80%); margin-top: 12px"></div>
+        <div class="gp-boot-grid">
+          <div class="gp-boot-block" style="height: 104px"></div>
+          <div class="gp-boot-block" style="height: 104px"></div>
+          <div class="gp-boot-block" style="height: 104px"></div>
+          <div class="gp-boot-block" style="height: 104px"></div>
+        </div>
+        <div class="gp-boot-block" style="height: 280px; margin-top: 24px"></div>
+      </div>
+    </div>
 
     <script type="module" src="/src/main.jsx"></script>
   </body>
