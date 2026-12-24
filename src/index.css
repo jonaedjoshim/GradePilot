@@ -456,6 +456,32 @@ select.gp-input {
   background: var(--gp-text-muted);
 }
 
+@keyframes gp-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gp-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.gp-fade-in {
+  animation: gp-fade-in 0.3s ease both;
+}
+
+.gp-drawer-in {
+  animation: gp-drawer-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

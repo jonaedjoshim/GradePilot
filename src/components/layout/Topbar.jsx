@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import {
   ChevronDown,
@@ -329,37 +328,26 @@ export default function Topbar() {
         </div>
       </header>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.button
-              type="button"
-              aria-label="Close navigation menu"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileOpen(false)}
-              className="absolute inset-0 h-full w-full bg-black/50 backdrop-blur-[3px]"
-            />
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileOpen(false)}
+            className="gp-fade-in absolute inset-0 h-full w-full bg-black/50 backdrop-blur-[3px]"
+          />
 
-            <motion.aside
-              id="mobile-navigation"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Mobile navigation"
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{
-                duration: 0.3,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="absolute inset-y-0 left-0 flex w-[min(320px,85vw)] flex-col border-r shadow-[var(--gp-shadow-modal)]"
-              style={{
-                background: "var(--gp-surface)",
-                borderColor: "var(--gp-border)",
-              }}
-            >
+          <aside
+            id="mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className="gp-drawer-in absolute inset-y-0 left-0 flex w-[min(320px,85vw)] flex-col border-r shadow-[var(--gp-shadow-modal)]"
+            style={{
+              background: "var(--gp-surface)",
+              borderColor: "var(--gp-border)",
+            }}
+          >
               <div
                 className="flex h-17 items-center justify-between border-b px-5"
                 style={{ borderColor: "var(--gp-border)" }}
@@ -494,10 +482,9 @@ export default function Topbar() {
                   </div>
                 )}
               </div>
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+          </aside>
+        </div>
+      )}
     </>
   );
 }

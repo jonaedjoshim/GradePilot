@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { NavLink } from "react-router";
 import {
   ChevronLeft,
@@ -18,12 +17,10 @@ export default function Sidebar() {
   };
 
   return (
-    <motion.aside
-      initial={false}
-      animate={{ width: collapsed ? 72 : 260 }}
-      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r lg:flex"
+    <aside
+      className="sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r transition-[width] duration-300 lg:flex"
       style={{
+        width: collapsed ? 72 : 260,
         background: "var(--gp-surface)",
         borderColor: "var(--gp-border)",
       }}
@@ -138,6 +135,6 @@ export default function Sidebar() {
           {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={17} />}
         </button>
       </div>
-    </motion.aside>
+    </aside>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router";
 import {
   ArrowRight,
@@ -20,10 +20,29 @@ import { GRADE_POINTS } from "../data/gradeData";
 import { UNIVERSITY_TYPES } from "../data/universityData";
 import SyllabusLoaderModal from "../components/syllabus/SyllabusLoaderModal";
 import { resolveSyllabusLoad } from "../lib/preset-merge-flow";
-import {
-  GradeDistributionChart,
-  YearSemesterChart,
-} from "../components/charts/AcademicCharts";
+// Recharts is heavy: load the chart components after the dashboard text
+// and stats have painted, behind a skeleton placeholder.
+const GradeDistributionChart = lazy(() =>
+  import("../components/charts/AcademicCharts").then((module) => ({
+    default: module.GradeDistributionChart,
+  })),
+);
+
+const YearSemesterChart = lazy(() =>
+  import("../components/charts/AcademicCharts").then((module) => ({
+    default: module.YearSemesterChart,
+  })),
+);
+
+function ChartSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="min-h-64 animate-pulse rounded-xl"
+      style={{ background: "var(--gp-surface-2)" }}
+    />
+  );
+}
 
 function formatNumber(value, digits = 2) {
   const number = Number(value);
@@ -597,7 +616,9 @@ export default function Dashboard() {
             description="How your grades are distributed across subjects."
           >
             {subjectCount > 0 ? (
-              <GradeDistributionChart subjects={validSubjects} />
+              <Suspense fallback={<ChartSkeleton />}>
+                <GradeDistributionChart subjects={validSubjects} />
+              </Suspense>
             ) : (
               <EmptyChart title="No grade data available" />
             )}
@@ -608,7 +629,9 @@ export default function Dashboard() {
             description="Credit-weighted GPA across academic periods."
           >
             {subjectCount > 0 ? (
-              <YearSemesterChart subjects={validSubjects} />
+              <Suspense fallback={<ChartSkeleton />}>
+                <YearSemesterChart subjects={validSubjects} />
+              </Suspense>
             ) : (
               <EmptyChart title="No period data available" />
             )}
