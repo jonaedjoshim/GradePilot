@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { trapTab } from "../../lib/focus-trap";
+import { useLanguage } from "../../hooks/useLanguage";
 
 function DataOption({
   icon: Icon,
@@ -105,6 +106,7 @@ export default function AcademicSyncModal({
   onKeepLocal,
   onClose,
 }) {
+  const { t } = useLanguage();
   const closeButtonRef = useRef(null);
   const dialogRef = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -183,7 +185,7 @@ export default function AcademicSyncModal({
               type="button"
               onClick={onClose}
               disabled={busy}
-              aria-label="Close academic sync dialog"
+              aria-label={t("Close academic sync dialog")}
               className="flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2) disabled:opacity-50"
               style={{ color: "var(--gp-text-muted)" }}
             >
@@ -194,7 +196,7 @@ export default function AcademicSyncModal({
           <div className="mt-6">
             <span className="gp-badge gp-badge-primary">
               <ShieldCheck size={13} />
-              Secure Academic Sync
+              {t("Secure Academic Sync")}
             </span>
 
             <h2
@@ -202,7 +204,7 @@ export default function AcademicSyncModal({
               className="mt-4 text-xl font-semibold sm:text-2xl"
               style={{ color: "var(--gp-text)" }}
             >
-              Choose Your Academic Data
+              {t("Choose Your Academic Data")}
             </h2>
 
             <p
@@ -211,10 +213,16 @@ export default function AcademicSyncModal({
               style={{ color: "var(--gp-text-muted)" }}
             >
               {hasConflict
-                ? "Your device and your cloud account contain different academic records. Your device data is already saved locally - choose which version to keep from now on."
+                ? t(
+                    "Your device and your cloud account contain different academic records. Your device data is already saved locally - choose which version to keep from now on.",
+                  )
                 : cloudAvailable
-                  ? "Your cloud account contains saved academic records. You can load them into this workspace."
-                  : "Your cloud workspace is ready. Your current device records will be saved to your account."}
+                  ? t(
+                      "Your cloud account contains saved academic records. You can load them into this workspace.",
+                    )
+                  : t(
+                      "Your cloud workspace is ready. Your current device records will be saved to your account.",
+                    )}
             </p>
           </div>
         </div>
@@ -224,9 +232,11 @@ export default function AcademicSyncModal({
             {cloudAvailable && (
               <DataOption
                 icon={Cloud}
-                title="Use Cloud Data"
-                description="Load the academic records already saved to your account. Your existing guest records remain stored separately on this device."
-                badge="Cloud"
+                title={t("Use Cloud Data")}
+                description={t(
+                  "Load the academic records already saved to your account. Your existing guest records remain stored separately on this device.",
+                )}
+                badge={t("Cloud")}
                 disabled={!cloudAvailable}
                 busy={busy}
                 onClick={onUseCloud}
@@ -236,13 +246,17 @@ export default function AcademicSyncModal({
 
             <DataOption
               icon={HardDrive}
-              title="Keep Local Data"
+              title={t("Keep Local Data")}
               description={
                 cloudAvailable
-                  ? "Continue with records from this device. You'll be asked to confirm before replacing existing cloud records."
-                  : "Save this device's academic records to your cloud account for access across devices."
+                  ? t(
+                      "Continue with records from this device. You'll be asked to confirm before replacing existing cloud records.",
+                    )
+                  : t(
+                      "Save this device's academic records to your cloud account for access across devices.",
+                    )
               }
-              badge={cloudAvailable ? "Device" : "Get Started"}
+              badge={cloudAvailable ? t("Device") : t("Get Started")}
               disabled={!localAvailable}
               busy={busy}
               onClick={onKeepLocal}
@@ -269,16 +283,16 @@ export default function AcademicSyncModal({
                   className="text-xs font-semibold"
                   style={{ color: "var(--gp-text)" }}
                 >
-                  Important: Existing Cloud Records
+                  {t("Important: Existing Cloud Records")}
                 </h3>
 
                 <p
                   className="mt-1.5 text-xs leading-relaxed"
                   style={{ color: "var(--gp-text-secondary)" }}
                 >
-                  Choosing local data may replace the academic records currently
-                  stored in your cloud account. GradePilot will ask for
-                  confirmation before making that change.
+                  {t(
+                    "Choosing local data may replace the academic records currently stored in your cloud account. GradePilot will ask for confirmation before making that change.",
+                  )}
                 </p>
               </div>
             </div>
@@ -303,16 +317,16 @@ export default function AcademicSyncModal({
                   className="text-xs font-semibold"
                   style={{ color: "var(--gp-text)" }}
                 >
-                  First-time Cloud Setup
+                  {t("First-time Cloud Setup")}
                 </h3>
 
                 <p
                   className="mt-1.5 text-xs leading-relaxed"
                   style={{ color: "var(--gp-text-secondary)" }}
                 >
-                  Your account doesn't have a cloud academic record yet.
-                  Selecting local data will create one without changing your
-                  guest storage.
+                  {t(
+                    "Your account doesn't have a cloud academic record yet. Selecting local data will create one without changing your guest storage.",
+                  )}
                 </p>
               </div>
             </div>
@@ -332,21 +346,21 @@ export default function AcademicSyncModal({
                 className="text-xs font-semibold"
                 style={{ color: "var(--gp-text)" }}
               >
-                Your Data, Your Choice
+                {t("Your Data, Your Choice")}
               </h3>
             </div>
 
             <div className="mt-4 space-y-3">
               <SafetyItem icon={CheckCircle2}>
-                Guest records remain separate from your account records.
+                {t("Guest records remain separate from your account records.")}
               </SafetyItem>
 
               <SafetyItem icon={ShieldCheck}>
-                Cloud records are associated with your authenticated account.
+                {t("Cloud records are associated with your authenticated account.")}
               </SafetyItem>
 
               <SafetyItem icon={CheckCircle2}>
-                Existing cloud data requires confirmation before replacement.
+                {t("Existing cloud data requires confirmation before replacement.")}
               </SafetyItem>
             </div>
           </div>
@@ -362,7 +376,7 @@ export default function AcademicSyncModal({
             disabled={busy}
             className="gp-btn gp-btn-secondary w-full justify-center"
           >
-            {busy ? "Processing..." : "Keep local for now"}
+            {busy ? t("Processing...") : t("Keep local for now")}
           </button>
 
           <div className="mt-4 flex items-start justify-center gap-2">
@@ -376,8 +390,9 @@ export default function AcademicSyncModal({
               className="text-center text-[11px] leading-relaxed"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Your changes stay saved on this device. Cloud sync pauses until you
-              choose an option.
+              {t(
+                "Your changes stay saved on this device. Cloud sync pauses until you choose an option.",
+              )}
             </p>
           </div>
         </div>

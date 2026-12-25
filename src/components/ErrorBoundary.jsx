@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { getStoredLanguage, translate } from "../lib/i18n.js";
 
 export default class ErrorBoundary extends Component {
   state = { error: null };
@@ -21,15 +22,16 @@ export default class ErrorBoundary extends Component {
           className="text-xl font-semibold"
           style={{ color: "var(--gp-text)" }}
         >
-          Something went wrong
+          {translate(getStoredLanguage(), "Something went wrong")}
         </h1>
         <p
           className="max-w-md text-sm"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          Your saved academic data is stored locally and in your account. Try
-          reloading the page — if the problem continues, clear the site data
-          for this origin and sign in again.
+          {translate(
+            getStoredLanguage(),
+            "Your saved academic data is stored locally and in your account. Try reloading the page — if the problem continues, clear the site data for this origin and sign in again.",
+          )}
         </p>
         <button
           type="button"
@@ -40,7 +42,7 @@ export default class ErrorBoundary extends Component {
             color: "#ffffff",
           }}
         >
-          Reload page
+          {translate(getStoredLanguage(), "Reload page")}
         </button>
       </div>
     );

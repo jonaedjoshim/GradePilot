@@ -16,12 +16,14 @@ import toast from "react-hot-toast";
 import { authClient, signIn, useSession } from "../lib/auth-client";
 import { createAuthLink, getAuthRedirect } from "../lib/auth-redirect";
 import { getAuthErrorMessage, getOAuthError } from "../lib/auth-errors";
+import { useLanguage } from "../hooks/useLanguage";
 
 const LOGIN_TOAST_ID = "gradepilot-login";
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useLanguage();
 
   const { data: session, isPending } = useSession();
 
@@ -75,12 +77,12 @@ export default function LoginPage() {
     const email = form.email.trim().toLowerCase();
 
     if (!email || !form.password) {
-      showError("Please enter your email and password");
+      showError(t("Please enter your email and password"));
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showError("Please enter a valid email address");
+      showError(t("Please enter a valid email address"));
       return;
     }
 
@@ -98,19 +100,19 @@ export default function LoginPage() {
 
       if (error) {
         showError(
-          getAuthErrorMessage(error, "Unable to sign in. Please try again"),
+          getAuthErrorMessage(error, t("Unable to sign in. Please try again")),
         );
         return;
       }
 
-      toast.success("Signed in", {
+      toast.success(t("Signed in"), {
         id: LOGIN_TOAST_ID,
       });
 
       navigate(redirect, { replace: true });
     } catch {
       showError(
-        "Unable to connect to the authentication service. Please try again",
+        t("Unable to connect to the authentication service. Please try again"),
       );
     } finally {
       submittingRef.current = false;
@@ -135,13 +137,15 @@ export default function LoginPage() {
       });
 
       if (error) {
-        showError(getAuthErrorMessage(error, "Unable to connect with Google"));
+        showError(
+          getAuthErrorMessage(error, t("Unable to connect with Google")),
+        );
       } else if (data?.url) {
         // Fallback in case the client's automatic redirect does not run.
         window.location.href = data.url;
       }
     } catch {
-      showError("Google sign-in could not be started. Please try again.");
+      showError(t("Google sign-in could not be started. Please try again."));
     } finally {
       submittingRef.current = false;
       setGoogleLoading(false);
@@ -173,14 +177,14 @@ export default function LoginPage() {
               className="text-2xl font-semibold"
               style={{ color: "var(--gp-text)" }}
             >
-              Sign in
+              {t("Sign in")}
             </h1>
 
             <p
               className="mt-2 text-sm"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Sync your results across devices
+              {t("Sync your results across devices")}
             </p>
 
             {redirect !== "/" && (
@@ -192,8 +196,9 @@ export default function LoginPage() {
                   color: "var(--gp-primary)",
                 }}
               >
-                After signing in, you'll be taken to the page you tried to
-                open.
+                {t(
+                  "After signing in, you'll be taken to the page you tried to open.",
+                )}
               </div>
             )}
           </div>
@@ -229,7 +234,9 @@ export default function LoginPage() {
               <FcGoogle size={21} />
             )}
 
-            {googleLoading ? "Connecting to Google..." : "Continue with Google"}
+            {googleLoading
+              ? t("Connecting to Google...")
+              : t("Continue with Google")}
           </button>
 
           <div className="my-6 flex items-center gap-4">
@@ -242,7 +249,7 @@ export default function LoginPage() {
               className="shrink-0 text-xs"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              or continue with email
+              {t("or continue with email")}
             </span>
 
             <div
@@ -254,7 +261,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label htmlFor="login-email" className="gp-label">
-                Email address
+                {t("Email address")}
               </label>
 
               <div className="relative">
@@ -269,7 +276,7 @@ export default function LoginPage() {
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder={t("you@example.com")}
                   value={form.email}
                   onChange={updateField}
                   required
@@ -282,7 +289,7 @@ export default function LoginPage() {
 
             <div>
               <label htmlFor="login-password" className="gp-label">
-                Password
+                {t("Password")}
               </label>
 
               <div className="relative">
@@ -297,7 +304,7 @@ export default function LoginPage() {
                   name="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
-                  placeholder="Enter your password"
+                  placeholder={t("Enter your password")}
                   value={form.password}
                   onChange={updateField}
                   required
@@ -308,7 +315,9 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={
+                    showPassword ? t("Hide password") : t("Show password")
+                  }
                   aria-pressed={showPassword}
                   disabled={isBusy}
                   className="absolute right-3 top-3"
@@ -328,11 +337,11 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <LoaderCircle size={17} className="animate-spin" />
-                  Signing in...
+                  {t("Signing in...")}
                 </>
               ) : (
                 <>
-                  Sign In
+                  {t("Sign In")}
                   <ArrowRight size={17} />
                 </>
               )}
@@ -344,13 +353,13 @@ export default function LoginPage() {
             style={{ borderColor: "var(--gp-border)" }}
           >
             <p className="text-sm" style={{ color: "var(--gp-text-muted)" }}>
-              Don't have an account?{" "}
+              {t("Don't have an account?")}{" "}
               <Link
                 to={createAuthLink("/register", redirect)}
                 className="font-semibold"
                 style={{ color: "var(--gp-primary)" }}
               >
-                Create account
+                {t("Create account")}
               </Link>
             </p>
           </div>
@@ -361,7 +370,7 @@ export default function LoginPage() {
           style={{ color: "var(--gp-text-muted)" }}
         >
           <ShieldCheck size={15} />
-          Guest data never leaves this device.
+          {t("Guest data never leaves this device.")}
         </div>
 
         <Link
@@ -369,7 +378,7 @@ export default function LoginPage() {
           className="mt-5 block text-center text-xs font-semibold"
           style={{ color: "var(--gp-primary)" }}
         >
-          Continue as guest
+          {t("Continue as guest")}
         </Link>
       </div>
     </div>

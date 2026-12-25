@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { createAuthLink } from "../../lib/auth-redirect";
 import { trapTab } from "../../lib/focus-trap";
+import { useLanguage } from "../../hooks/useLanguage";
 
 export default function LoginPromptModal({
   open,
@@ -18,6 +19,7 @@ export default function LoginPromptModal({
   benefits = [],
   redirect = "/",
 }) {
+  const { t } = useLanguage();
   const closeButtonRef = useRef(null);
   const dialogRef = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -57,7 +59,7 @@ export default function LoginPromptModal({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close dialog"
+        aria-label={t("Close dialog")}
         className="absolute inset-0 bg-black/60 backdrop-blur-xs"
       />
 
@@ -77,7 +79,7 @@ export default function LoginPromptModal({
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          aria-label="Close dialog"
+          aria-label={t("Close dialog")}
           className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2)"
           style={{ color: "var(--gp-text-muted)" }}
         >
@@ -96,7 +98,7 @@ export default function LoginPromptModal({
 
         <span className="gp-badge gp-badge-primary mt-6">
           <ShieldCheck size={14} />
-          Free Account Feature
+          {t("Free Account Feature")}
         </span>
 
         <h2
@@ -104,7 +106,7 @@ export default function LoginPromptModal({
           className="mt-4 text-2xl font-semibold"
           style={{ color: "var(--gp-text)" }}
         >
-          {title}
+          {t(title)}
         </h2>
 
         <p
@@ -112,7 +114,7 @@ export default function LoginPromptModal({
           className="mt-3 text-sm leading-relaxed"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          {description}
+          {t(description)}
         </p>
 
         {benefits.length > 0 && (
@@ -135,7 +137,7 @@ export default function LoginPromptModal({
                   className="text-xs leading-relaxed"
                   style={{ color: "var(--gp-text-secondary)" }}
                 >
-                  {benefit}
+                  {t(benefit)}
                 </span>
               </div>
             ))}
@@ -147,7 +149,7 @@ export default function LoginPromptModal({
             to={createAuthLink("/login", redirect)}
             className="gp-btn gp-btn-primary w-full justify-center"
           >
-            Sign In to Continue
+            {t("Sign In to Continue")}
             <ArrowRight size={17} />
           </Link>
 
@@ -155,7 +157,7 @@ export default function LoginPromptModal({
             to={createAuthLink("/register", redirect)}
             className="gp-btn gp-btn-secondary w-full justify-center"
           >
-            Create Free Account
+            {t("Create Free Account")}
           </Link>
 
           <button
@@ -164,7 +166,7 @@ export default function LoginPromptModal({
             className="w-full py-2 text-xs font-medium transition-opacity hover:opacity-75"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Maybe Later
+            {t("Maybe Later")}
           </button>
         </div>
 
@@ -172,7 +174,7 @@ export default function LoginPromptModal({
           className="mt-4 text-center text-[11px] leading-relaxed"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          Your existing calculator data stays on this device.
+          {t("Your existing calculator data stays on this device.")}
         </p>
       </section>
     </div>

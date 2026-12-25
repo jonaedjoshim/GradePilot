@@ -17,12 +17,14 @@ import toast from "react-hot-toast";
 import { authClient, signUp, useSession } from "../lib/auth-client";
 import { createAuthLink, getAuthRedirect } from "../lib/auth-redirect";
 import { getAuthErrorMessage, getOAuthError } from "../lib/auth-errors";
+import { useLanguage } from "../hooks/useLanguage";
 
 const REGISTER_TOAST_ID = "gradepilot-register";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useLanguage();
 
   const { data: session, isPending } = useSession();
 
@@ -79,27 +81,27 @@ export default function RegisterPage() {
     const email = form.email.trim().toLowerCase();
 
     if (!name || !email || !form.password || !form.confirmPassword) {
-      showError("Please complete all fields");
+      showError(t("Please complete all fields"));
       return;
     }
 
     if (name.length < 2) {
-      showError("Please enter your full name");
+      showError(t("Please enter your full name"));
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showError("Please enter a valid email address");
+      showError(t("Please enter a valid email address"));
       return;
     }
 
     if (form.password.length < 8) {
-      showError("Password must contain at least 8 characters");
+      showError(t("Password must contain at least 8 characters"));
       return;
     }
 
     if (form.password !== form.confirmPassword) {
-      showError("Passwords do not match");
+      showError(t("Passwords do not match"));
       return;
     }
 
@@ -117,18 +119,20 @@ export default function RegisterPage() {
       });
 
       if (error) {
-        showError(getAuthErrorMessage(error, "Unable to create your account"));
+        showError(
+          getAuthErrorMessage(error, t("Unable to create your account")),
+        );
         return;
       }
 
-      toast.success("Account created", {
+      toast.success(t("Account created"), {
         id: REGISTER_TOAST_ID,
       });
 
       navigate(redirect, { replace: true });
     } catch {
       showError(
-        "Unable to connect to the authentication service. Please try again",
+        t("Unable to connect to the authentication service. Please try again"),
       );
     } finally {
       submittingRef.current = false;
@@ -153,14 +157,16 @@ export default function RegisterPage() {
       });
 
       if (error) {
-        showError(getAuthErrorMessage(error, "Unable to connect with Google"));
+        showError(
+          getAuthErrorMessage(error, t("Unable to connect with Google")),
+        );
       } else if (data?.url) {
         // Fallback in case the client's automatic redirect does not run.
         window.location.href = data.url;
       }
     } catch {
       showError(
-        "Google authentication could not be started. Please try again",
+        t("Google authentication could not be started. Please try again"),
       );
     } finally {
       submittingRef.current = false;
@@ -193,14 +199,14 @@ export default function RegisterPage() {
               className="text-2xl font-semibold"
               style={{ color: "var(--gp-text)" }}
             >
-              Create your account
+              {t("Create your account")}
             </h1>
 
             <p
               className="mt-2 text-sm"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Free forever — sync, PDF export, and predictions.
+              {t("Free forever — sync, PDF export, and predictions.")}
             </p>
 
             {redirect !== "/" && (
@@ -212,8 +218,9 @@ export default function RegisterPage() {
                   color: "var(--gp-primary)",
                 }}
               >
-                After registering, you'll be taken to the page you tried to
-                open.
+                {t(
+                  "After registering, you'll be taken to the page you tried to open.",
+                )}
               </div>
             )}
           </div>
@@ -249,7 +256,9 @@ export default function RegisterPage() {
               <FcGoogle size={21} />
             )}
 
-            {googleLoading ? "Connecting to Google..." : "Continue with Google"}
+            {googleLoading
+              ? t("Connecting to Google...")
+              : t("Continue with Google")}
           </button>
 
           <div className="my-6 flex items-center gap-4">
@@ -262,7 +271,7 @@ export default function RegisterPage() {
               className="shrink-0 text-xs"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              or continue with email
+              {t("or continue with email")}
             </span>
 
             <div
@@ -274,7 +283,7 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="register-name" className="gp-label">
-                Full name
+                {t("Full name")}
               </label>
 
               <div className="relative">
@@ -289,7 +298,7 @@ export default function RegisterPage() {
                   name="name"
                   type="text"
                   autoComplete="name"
-                  placeholder="Your full name"
+                  placeholder={t("Your full name")}
                   value={form.name}
                   onChange={updateField}
                   required
@@ -303,7 +312,7 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="register-email" className="gp-label">
-                Email address
+                {t("Email address")}
               </label>
 
               <div className="relative">
@@ -318,7 +327,7 @@ export default function RegisterPage() {
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder={t("you@example.com")}
                   value={form.email}
                   onChange={updateField}
                   required
@@ -331,7 +340,7 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="register-password" className="gp-label">
-                Password
+                {t("Password")}
               </label>
 
               <div className="relative">
@@ -346,7 +355,7 @@ export default function RegisterPage() {
                   name="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  placeholder="At least 8 characters"
+                  placeholder={t("At least 8 characters")}
                   value={form.password}
                   onChange={updateField}
                   required
@@ -358,7 +367,9 @@ export default function RegisterPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={
+                    showPassword ? t("Hide password") : t("Show password")
+                  }
                   aria-pressed={showPassword}
                   disabled={isBusy}
                   className="absolute right-3 top-3"
@@ -371,7 +382,7 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="register-confirm" className="gp-label">
-                Confirm password
+                {t("Confirm password")}
               </label>
 
               <div className="relative">
@@ -386,7 +397,7 @@ export default function RegisterPage() {
                   name="confirmPassword"
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  placeholder="Confirm your password"
+                  placeholder={t("Confirm your password")}
                   value={form.confirmPassword}
                   onChange={updateField}
                   required
@@ -398,7 +409,9 @@ export default function RegisterPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={
+                    showPassword ? t("Hide password") : t("Show password")
+                  }
                   aria-pressed={showPassword}
                   disabled={isBusy}
                   className="absolute right-3 top-3"
@@ -418,11 +431,11 @@ export default function RegisterPage() {
               {loading ? (
                 <>
                   <LoaderCircle size={17} className="animate-spin" />
-                  Creating account...
+                  {t("Creating account...")}
                 </>
               ) : (
                 <>
-                  Create Account
+                  {t("Create Account")}
                   <ArrowRight size={17} />
                 </>
               )}
@@ -434,13 +447,13 @@ export default function RegisterPage() {
             style={{ borderColor: "var(--gp-border)" }}
           >
             <p className="text-sm" style={{ color: "var(--gp-text-muted)" }}>
-              Already have an account?{" "}
+              {t("Already have an account?")}{" "}
               <Link
                 to={createAuthLink("/login", redirect)}
                 className="font-semibold"
                 style={{ color: "var(--gp-primary)" }}
               >
-                Sign in
+                {t("Sign in")}
               </Link>
             </p>
           </div>
@@ -451,7 +464,7 @@ export default function RegisterPage() {
           style={{ color: "var(--gp-text-muted)" }}
         >
           <ShieldCheck size={15} />
-          Guest data never leaves this device.
+          {t("Guest data never leaves this device.")}
         </div>
 
         <Link
@@ -459,7 +472,7 @@ export default function RegisterPage() {
           className="mt-5 block text-center text-xs font-semibold"
           style={{ color: "var(--gp-primary)" }}
         >
-          Continue as guest
+          {t("Continue as guest")}
         </Link>
       </div>
     </div>

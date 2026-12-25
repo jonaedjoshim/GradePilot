@@ -1,3 +1,5 @@
+import { getStoredLanguage, translate } from "./i18n.js";
+
 const AUTH_ERROR_MESSAGES = {
   invalid_credentials: "Incorrect email or password",
   invalid_email: "Please enter a valid email address",
@@ -23,22 +25,29 @@ function normalizeErrorCode(value) {
 }
 
 export function getAuthErrorMessage(error, fallback) {
-  if (!error) return fallback;
+  const language = getStoredLanguage();
+  const localizedFallback =
+    typeof fallback === "string" ? translate(language, fallback) : fallback;
+
+  if (!error) return localizedFallback;
 
   const code = normalizeErrorCode(
     typeof error === "string" ? error : error.code,
   );
 
   if (AUTH_ERROR_MESSAGES[code]) {
-    return AUTH_ERROR_MESSAGES[code];
+    return translate(language, AUTH_ERROR_MESSAGES[code]);
   }
 
   if (typeof error === "object" && error.status === 429) {
-    return AUTH_ERROR_MESSAGES.too_many_requests;
+    return translate(language, AUTH_ERROR_MESSAGES.too_many_requests);
   }
 
   if (typeof error === "object" && error.status >= 500) {
-    return "Authentication service is temporarily unavailable";
+    return translate(
+      language,
+      "Authentication service is temporarily unavailable",
+    );
   }
 
   if (
@@ -49,7 +58,7 @@ export function getAuthErrorMessage(error, fallback) {
     return error.message;
   }
 
-  return fallback;
+  return localizedFallback;
 }
 
 export function getOAuthError(search) {

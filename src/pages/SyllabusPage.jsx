@@ -24,6 +24,7 @@ import {
   getNuDepartment,
   loadNuSyllabus,
 } from "../data/nu";
+import { useLanguage } from "../hooks/useLanguage";
 
 /**
  * Same key the syllabus loader modal uses to remember the last selection
@@ -88,6 +89,7 @@ const DEPARTMENT_ICONS = {
 };
 
 function DepartmentCard({ department }) {
+  const { t } = useLanguage();
   const Icon = DEPARTMENT_ICONS[department.slug] ?? BookOpen;
   return (
     <Link
@@ -120,7 +122,7 @@ function DepartmentCard({ department }) {
       </h2>
 
       <p className="mt-1 text-xs" style={{ color: "var(--gp-text-muted)" }}>
-        {NU_PROGRAMME_LABELS[department.programme] ?? "Honours"}
+        {t(NU_PROGRAMME_LABELS[department.programme] ?? "Honours")}
       </p>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -139,13 +141,17 @@ function DepartmentCard({ department }) {
 }
 
 function SyllabusIndex() {
+  const { t } = useLanguage();
+
   return (
     <div className="min-w-0 space-y-6">
       <Helmet>
-        <title>NU Honours Syllabus & CGPA Calculator — GradePilot</title>
+        <title>{t("NU Honours Syllabus & CGPA Calculator — GradePilot")}</title>
         <meta
           name="description"
-          content="Official National University Honours course lists with codes and credits. Pick your department, load the syllabus and calculate your GPA/CGPA."
+          content={t(
+            "Official National University Honours course lists with codes and credits. Pick your department, load the syllabus and calculate your GPA/CGPA.",
+          )}
         />
       </Helmet>
 
@@ -154,16 +160,16 @@ function SyllabusIndex() {
           className="text-2xl font-semibold sm:text-[28px]"
           style={{ color: "var(--gp-text)" }}
         >
-          National University Honours syllabi
+          {t("National University Honours syllabi")}
         </h1>
 
         <p
           className="mt-2 max-w-2xl text-sm"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          Official course lists with codes and credits, taken from nu.ac.bd.
-          Pick your department to see the years available, then load it into
-          the calculator and just select your grades.
+          {t(
+            "Official course lists with codes and credits, taken from nu.ac.bd. Pick your department to see the years available, then load it into the calculator and just select your grades.",
+          )}
         </p>
 
         <p
@@ -171,7 +177,7 @@ function SyllabusIndex() {
           style={{ color: "var(--gp-text-muted)" }}
         >
           <ShieldCheck size={12} />
-          Unofficial tool — not affiliated with National University.
+          {t("Unofficial tool — not affiliated with National University.")}
         </p>
       </header>
 
@@ -186,6 +192,7 @@ function SyllabusIndex() {
 
 function SyllabusDetail({ department }) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [datasets, setDatasets] = useState(null);
 
   useEffect(() => {
@@ -227,17 +234,22 @@ function SyllabusDetail({ department }) {
     <div className="min-w-0 space-y-6">
       <Helmet>
         <title>
-          {department.title} NU Honours Syllabus
-          {NU_PROGRAMME_LABELS[department.programme]
-            ? ` (${NU_PROGRAMME_LABELS[department.programme]})`
-            : ""}{" "}
-          — GradePilot
+          {t("{title} NU Honours Syllabus{programme} — GradePilot", {
+            title: department.title,
+            programme: NU_PROGRAMME_LABELS[department.programme]
+              ? ` (${t(NU_PROGRAMME_LABELS[department.programme])})`
+              : "",
+          })}
         </title>
         <meta
           name="description"
-          content={`${department.title} Honours syllabus with official course codes and credits (sessions ${department.sessions.join(
-            " and ",
-          )}). Load it into the free CGPA calculator and just select your grades.`}
+          content={t(
+            "{title} Honours syllabus with official course codes and credits (sessions {sessions}). Load it into the free CGPA calculator and just select your grades.",
+            {
+              title: department.title,
+              sessions: department.sessions.join(` ${t("and")} `),
+            },
+          )}
         />
       </Helmet>
 
@@ -248,19 +260,25 @@ function SyllabusDetail({ department }) {
           style={{ color: "var(--gp-primary)" }}
         >
           <ArrowLeft size={14} />
-          All departments
+          {t("All departments")}
         </Link>
 
         <h1
           className="mt-3 text-2xl font-semibold sm:text-[28px]"
           style={{ color: "var(--gp-text)" }}
         >
-          {department.title} — NU Honours syllabus
+          {t("{title} — NU Honours syllabus", { title: department.title })}
         </h1>
 
         <p className="mt-2 text-sm" style={{ color: "var(--gp-text-muted)" }}>
-          {NU_PROGRAMME_LABELS[department.programme] ?? "Honours"} · Course
-          data from official nu.ac.bd syllabus files.
+          {t(
+            "{programme} · Course data from official nu.ac.bd syllabus files.",
+            {
+              programme: t(
+                NU_PROGRAMME_LABELS[department.programme] ?? "Honours",
+              ),
+            },
+          )}
         </p>
       </header>
 
@@ -271,7 +289,7 @@ function SyllabusDetail({ department }) {
           role="status"
         >
           <Loader2 size={16} className="animate-spin" />
-          Loading syllabus data…
+          {t("Loading syllabus data…")}
         </p>
       )}
 
@@ -287,8 +305,12 @@ function SyllabusDetail({ department }) {
                 className="text-base font-semibold"
                 style={{ color: "var(--gp-text)" }}
               >
-                Syllabus {session}
-                {session === "2024-2025" ? " (new)" : " (old)"}
+                {t(
+                  session === "2024-2025"
+                    ? "Syllabus {session} (new)"
+                    : "Syllabus {session} (old)",
+                  { session },
+                )}
               </h2>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -303,14 +325,16 @@ function SyllabusDetail({ department }) {
                           className="text-sm font-semibold"
                           style={{ color: "var(--gp-text)" }}
                         >
-                          {year}
+                          {t(year)}
                         </h3>
 
                         <span
                           className="gp-tabular-nums text-xs font-semibold"
                           style={{ color: "var(--gp-text-secondary)" }}
                         >
-                          {yearData.totalCredits} credits
+                          {t("{credits} credits", {
+                            credits: yearData.totalCredits,
+                          })}
                         </span>
                       </div>
 
@@ -318,11 +342,16 @@ function SyllabusDetail({ department }) {
                         className="mt-2 text-xs"
                         style={{ color: "var(--gp-text-muted)" }}
                       >
-                        {(yearData.courses ?? []).length} core courses
-                        {optionCount > 0
-                          ? ` · ${optionCount} optional courses to choose from`
-                          : ""}
-                        {` · ${yearData.totalMarks} marks`}
+                        {t(
+                          optionCount > 0
+                            ? "{courses} core courses · {options} optional courses to choose from · {marks} marks"
+                            : "{courses} core courses · {marks} marks",
+                          {
+                            courses: (yearData.courses ?? []).length,
+                            options: optionCount,
+                            marks: yearData.totalMarks,
+                          },
+                        )}
                       </p>
 
                       {publishedAt && (
@@ -331,7 +360,9 @@ function SyllabusDetail({ department }) {
                           style={{ color: "var(--gp-text-muted)" }}
                         >
                           <CalendarDays size={12} />
-                          nu.ac.bd · updated {publishedAt}
+                          {t("nu.ac.bd · updated {date}", {
+                            date: publishedAt,
+                          })}
                         </p>
                       )}
 
@@ -342,7 +373,7 @@ function SyllabusDetail({ department }) {
                           className="gp-btn gp-btn-primary px-3 py-2 text-xs"
                         >
                           <BookOpen size={14} />
-                          Load in calculator
+                          {t("Load in calculator")}
                         </button>
 
                         {yearData.sourceUrl && (
@@ -353,7 +384,7 @@ function SyllabusDetail({ department }) {
                             className="inline-flex items-center gap-1 text-xs font-semibold"
                             style={{ color: "var(--gp-primary)" }}
                           >
-                            Official source
+                            {t("Official source")}
                             <ExternalLink size={13} />
                           </a>
                         )}
@@ -371,8 +402,9 @@ function SyllabusDetail({ department }) {
         style={{ color: "var(--gp-text-muted)" }}
       >
         <ShieldCheck size={12} />
-        Unofficial calculation tool — always confirm your result through your
-        college / NU official notice.
+        {t(
+          "Unofficial calculation tool — always confirm your result through your college / NU official notice.",
+        )}
       </p>
     </div>
   );
@@ -380,6 +412,7 @@ function SyllabusDetail({ department }) {
 
 export default function SyllabusPage() {
   const { department: slug } = useParams();
+  const { t } = useLanguage();
 
   if (!slug) {
     return <SyllabusIndex />;
@@ -394,11 +427,13 @@ export default function SyllabusPage() {
           className="text-2xl font-semibold"
           style={{ color: "var(--gp-text)" }}
         >
-          Department not found
+          {t("Department not found")}
         </h1>
 
         <p className="text-sm" style={{ color: "var(--gp-text-muted)" }}>
-          “{slug}” is not one of the supported NU departments yet.
+          {t("“{slug}” is not one of the supported NU departments yet.", {
+            slug,
+          })}
         </p>
 
         <Link
@@ -406,7 +441,7 @@ export default function SyllabusPage() {
           className="gp-btn gp-btn-primary inline-flex"
         >
           <ArrowLeft size={15} />
-          Browse departments
+          {t("Browse departments")}
         </Link>
       </div>
     );

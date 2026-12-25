@@ -1,3 +1,5 @@
+import { useLanguage } from "../hooks/useLanguage";
+
 function Block({ className = "", style = {} }) {
   return (
     <div
@@ -13,9 +15,11 @@ function Block({ className = "", style = {} }) {
  * so first paint is a content-shaped skeleton instead of a spinner.
  */
 export default function PageSkeleton() {
+  const { t } = useLanguage();
+
   return (
-    <div role="status" aria-label="Loading page" className="space-y-6">
-      <span className="sr-only">Loading…</span>
+    <div role="status" aria-label={t("Loading page")} className="space-y-6">
+      <span className="sr-only">{t("Loading…")}</span>
 
       <div className="space-y-3">
         <Block style={{ height: 28, width: "min(320px, 60%)" }} />

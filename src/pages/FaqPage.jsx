@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, ChevronDown, ExternalLink, ShieldCheck } from "lucide-react";
 import { GRADE_LIST, GRADE_MARKS, GRADE_POINTS } from "../data/gradeData";
+import { useLanguage } from "../hooks/useLanguage";
 
 const FAQS = [
   {
@@ -37,13 +38,15 @@ const FAQS = [
 ];
 
 function FaqItem({ question, answer, open = false }) {
+  const { t } = useLanguage();
+
   return (
     <details className="gp-card group p-5" open={open}>
       <summary
         className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold sm:text-base"
         style={{ color: "var(--gp-text)" }}
       >
-        <span>{question}</span>
+        <span>{t(question)}</span>
         <ChevronDown
           size={17}
           className="shrink-0 transition-transform group-open:rotate-180"
@@ -55,20 +58,24 @@ function FaqItem({ question, answer, open = false }) {
         className="mt-3 text-sm leading-relaxed"
         style={{ color: "var(--gp-text-secondary)" }}
       >
-        {answer}
+        {t(answer)}
       </p>
     </details>
   );
 }
 
 export default function FaqPage() {
+  const { t } = useLanguage();
+
   return (
     <div className="min-w-0 space-y-6">
       <Helmet>
-        <title>FAQ & NU Grading Scale — GradePilot</title>
+        <title>{t("FAQ & NU Grading Scale — GradePilot")}</title>
         <meta
           name="description"
-          content="How NU CGPA is calculated, the official grading scale (marks to grade point), how to load your Honours syllabus, and where official results are published."
+          content={t(
+            "How NU CGPA is calculated, the official grading scale (marks to grade point), how to load your Honours syllabus, and where official results are published.",
+          )}
         />
       </Helmet>
 
@@ -77,12 +84,13 @@ export default function FaqPage() {
           className="text-2xl font-semibold sm:text-[28px]"
           style={{ color: "var(--gp-text)" }}
         >
-          Frequently asked questions
+          {t("Frequently asked questions")}
         </h1>
 
         <p className="mt-2 text-sm" style={{ color: "var(--gp-text-muted)" }}>
-          How grading works, how to load your syllabus, and where your data
-          goes.
+          {t(
+            "How grading works, how to load your syllabus, and where your data goes.",
+          )}
         </p>
       </header>
 
@@ -94,21 +102,22 @@ export default function FaqPage() {
 
       <section className="gp-card p-5 sm:p-6">
         <h2 className="text-base font-semibold" style={{ color: "var(--gp-text)" }}>
-          NU grading scale
+          {t("NU grading scale")}
         </h2>
 
         <p className="mt-1 text-xs" style={{ color: "var(--gp-text-muted)" }}>
-          Marks you obtained (out of 100) convert to these letter grades and
-          grade points.
+          {t(
+            "Marks you obtained (out of 100) convert to these letter grades and grade points.",
+          )}
         </p>
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-96 text-left text-sm">
             <thead>
               <tr style={{ color: "var(--gp-text-muted)" }}>
-                <th className="pb-2 pr-4 font-medium">Grade</th>
-                <th className="pb-2 pr-4 font-medium">Marks</th>
-                <th className="pb-2 font-medium">Grade point</th>
+                <th className="pb-2 pr-4 font-medium">{t("Grade")}</th>
+                <th className="pb-2 pr-4 font-medium">{t("Marks")}</th>
+                <th className="pb-2 font-medium">{t("Grade point")}</th>
               </tr>
             </thead>
 
@@ -146,13 +155,13 @@ export default function FaqPage() {
 
       <section className="gp-card p-5 sm:p-6">
         <h2 className="text-base font-semibold" style={{ color: "var(--gp-text)" }}>
-          Official results & notices
+          {t("Official results & notices")}
         </h2>
 
         <p className="mt-1 text-sm" style={{ color: "var(--gp-text-secondary)" }}>
-          Exam results and syllabus files are published by National University
-          on its official website. GradePilot links there only — it never
-          publishes official results itself.
+          {t(
+            "Exam results and syllabus files are published by National University on its official website. GradePilot links there only — it never publishes official results itself.",
+          )}
         </p>
 
         <div className="mt-4 flex flex-wrap gap-3">
@@ -167,7 +176,7 @@ export default function FaqPage() {
           </a>
 
           <Link to="/syllabus" className="gp-btn gp-btn-primary">
-            Browse syllabi
+            {t("Browse syllabi")}
             <ArrowRight size={15} />
           </Link>
         </div>
@@ -177,7 +186,7 @@ export default function FaqPage() {
           style={{ color: "var(--gp-text-muted)" }}
         >
           <ShieldCheck size={12} />
-          Unofficial tool — not affiliated with National University.
+          {t("Unofficial tool — not affiliated with National University.")}
         </p>
       </section>
     </div>

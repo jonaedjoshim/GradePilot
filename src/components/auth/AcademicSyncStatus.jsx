@@ -7,6 +7,7 @@ import {
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
+import { useLanguage } from "../../hooks/useLanguage";
 
 const STATUS_CONFIG = {
   checking: {
@@ -45,6 +46,8 @@ const STATUS_CONFIG = {
 };
 
 export default function AcademicSyncStatus({ status, onAction }) {
+  const { t } = useLanguage();
+
   // "Saved" is a success confirmation, not permanent chrome: show it briefly
   // after each save, then hide. Saving/checking and the actionable
   // offline/error/pending states stay until they resolve.
@@ -76,7 +79,7 @@ export default function AcademicSyncStatus({ status, onAction }) {
     <>
       <Icon size={14} className={busy ? "animate-spin" : ""} />
 
-      {config.label}
+      {t(config.label)}
 
       {actionable && <RefreshCw size={11} />}
     </>
@@ -96,7 +99,7 @@ export default function AcademicSyncStatus({ status, onAction }) {
       <button
         type="button"
         onClick={onAction}
-        title="Open cloud sync options"
+        title={t("Open cloud sync options")}
         className={`${className} cursor-pointer transition-opacity hover:opacity-80`}
         style={style}
       >

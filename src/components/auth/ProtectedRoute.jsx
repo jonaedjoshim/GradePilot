@@ -7,6 +7,7 @@ import {
   X,
 } from "lucide-react";
 import { useSession } from "../../lib/auth-client";
+import { useLanguage } from "../../hooks/useLanguage";
 
 const PROTECTED_FEATURES = {
   "/prediction": {
@@ -57,6 +58,8 @@ function getFeature(pathname) {
 }
 
 function AuthLoading() {
+  const { t } = useLanguage();
+
   return (
     <div
       role="status"
@@ -69,7 +72,7 @@ function AuthLoading() {
           borderTopColor: "var(--gp-primary)",
         }}
       />
-      <span className="sr-only">Checking your account...</span>
+      <span className="sr-only">{t("Checking your account...")}</span>
     </div>
   );
 }
@@ -77,6 +80,7 @@ function AuthLoading() {
 export default function ProtectedRoute({ children }) {
   const { data: session, isPending } = useSession();
   const location = useLocation();
+  const { t } = useLanguage();
 
   const [dismissedPath, setDismissedPath] = useState(null);
 
@@ -103,7 +107,7 @@ export default function ProtectedRoute({ children }) {
       <button
         type="button"
         onClick={() => setDismissedPath(location.pathname)}
-        aria-label="Close login dialog"
+        aria-label={t("Close login dialog")}
         className="absolute inset-0 h-full w-full cursor-default"
       />
 
@@ -121,7 +125,7 @@ export default function ProtectedRoute({ children }) {
         <button
           type="button"
           onClick={() => setDismissedPath(location.pathname)}
-          aria-label="Close dialog"
+          aria-label={t("Close dialog")}
           className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2)"
           style={{ color: "var(--gp-text-muted)" }}
         >
@@ -141,7 +145,7 @@ export default function ProtectedRoute({ children }) {
 
           <div className="mt-6">
             <span className="gp-badge gp-badge-primary">
-              Free Account Feature
+              {t("Free Account Feature")}
             </span>
 
             <h2
@@ -149,7 +153,7 @@ export default function ProtectedRoute({ children }) {
               className="mt-4 text-2xl font-semibold"
               style={{ color: "var(--gp-text)" }}
             >
-              {feature.title}
+              {t(feature.title)}
             </h2>
 
             <p
@@ -157,7 +161,7 @@ export default function ProtectedRoute({ children }) {
               className="mt-3 text-sm leading-relaxed"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              {feature.description}
+              {t(feature.description)}
             </p>
           </div>
 
@@ -172,7 +176,7 @@ export default function ProtectedRoute({ children }) {
               className="text-xs font-semibold"
               style={{ color: "var(--gp-text)" }}
             >
-              What you can do
+              {t("What you can do")}
             </p>
 
             <div className="mt-4 space-y-3">
@@ -188,7 +192,7 @@ export default function ProtectedRoute({ children }) {
                     className="text-xs leading-relaxed"
                     style={{ color: "var(--gp-text-secondary)" }}
                   >
-                    {benefit}
+                    {t(benefit)}
                   </span>
                 </div>
               ))}
@@ -201,7 +205,7 @@ export default function ProtectedRoute({ children }) {
               state={{ from: returnTo }}
               className="gp-btn gp-btn-primary w-full justify-center"
             >
-              Sign In to Continue
+              {t("Sign In to Continue")}
               <ArrowRight size={17} />
             </Link>
 
@@ -210,7 +214,7 @@ export default function ProtectedRoute({ children }) {
               state={{ from: returnTo }}
               className="gp-btn gp-btn-secondary w-full justify-center"
             >
-              Create Free Account
+              {t("Create Free Account")}
             </Link>
 
             <button
@@ -219,7 +223,7 @@ export default function ProtectedRoute({ children }) {
               className="flex w-full items-center justify-center py-2 text-xs font-medium transition-colors hover:opacity-75"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Continue as Guest
+              {t("Continue as Guest")}
             </button>
           </div>
 
@@ -227,7 +231,7 @@ export default function ProtectedRoute({ children }) {
             className="mt-4 text-center text-[11px] leading-relaxed"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Your existing calculator data stays on this device.
+            {t("Your existing calculator data stays on this device.")}
           </p>
         </div>
       </section>

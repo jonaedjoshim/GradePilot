@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useLanguage } from "../hooks/useLanguage";
 
 // Lazy: lottie-web is large, and the page text should not wait for it.
 
@@ -70,6 +71,8 @@ const FEATURES = [
 ];
 
 export default function AboutPage() {
+  const { t } = useLanguage();
+
   // Lottie's autoplay loop ignores the CSS reduced-motion rule, so stop
   // it ourselves and leave the first frame standing in.
   const [reduceMotion, setReduceMotion] = useState(() =>
@@ -97,12 +100,13 @@ export default function AboutPage() {
             color: "var(--gp-text)",
           }}
         >
-          About GradePilot
+          {t("About GradePilot")}
         </h1>
 
         <p className="text-sm mt-1" style={{ color: "var(--gp-text-muted)" }}>
-          Load your NU syllabus, enter grades, and know exactly where your
-          CGPA stands.
+          {t(
+            "Load your NU syllabus, enter grades, and know exactly where your CGPA stands.",
+          )}
         </p>
       </motion.div>
 
@@ -130,7 +134,7 @@ export default function AboutPage() {
               color: "var(--gp-text)",
             }}
           >
-            Our Mission
+            {t("Our Mission")}
           </h2>
         </div>
 
@@ -138,12 +142,9 @@ export default function AboutPage() {
           className="text-sm leading-relaxed"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          GradePilot is designed to help university students — especially those
-          at National University — take control of their academic journey. By
-          combining real-time CGPA calculation, predictive analytics, and
-          practical academic insights, we help students make informed decisions
-          about their studies, identify weaknesses early, and plan for academic
-          success.
+          {t(
+            "GradePilot is designed to help university students — especially those at National University — take control of their academic journey. By combining real-time CGPA calculation, predictive analytics, and practical academic insights, we help students make informed decisions about their studies, identify weaknesses early, and plan for academic success.",
+          )}
         </p>
       </motion.div>
 
@@ -152,7 +153,7 @@ export default function AboutPage() {
           className="font-semibold text-base mb-4"
           style={{ color: "var(--gp-text)" }}
         >
-          Key Features
+          {t("Key Features")}
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -182,14 +183,14 @@ export default function AboutPage() {
                 className="font-semibold text-sm mb-1"
                 style={{ color: "var(--gp-text)" }}
               >
-                {title}
+                {t(title)}
               </h3>
 
               <p
                 className="text-xs leading-relaxed"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                {desc}
+                {t(desc)}
               </p>
             </motion.div>
           ))}
@@ -206,7 +207,7 @@ export default function AboutPage() {
           className="font-semibold text-base mb-5"
           style={{ color: "var(--gp-text)" }}
         >
-          Developer
+          {t("Developer")}
         </h2>
 
         <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
@@ -239,7 +240,7 @@ export default function AboutPage() {
                 color: "var(--gp-text)",
               }}
             >
-              Hi, I'm Jonaed Joshim
+              {t("Hi, I'm Jonaed Joshim")}
             </h3>
 
             <div className="flex flex-wrap gap-2 mt-2 mb-3">
@@ -251,7 +252,7 @@ export default function AboutPage() {
                 }}
               >
                 <Code size={12} />
-                Web Developer
+                {t("Web Developer")}
               </div>
 
               <div
@@ -263,7 +264,7 @@ export default function AboutPage() {
                 }}
               >
                 <Lightbulb size={12} />
-                Problem Solving Enthusiast
+                {t("Problem Solving Enthusiast")}
               </div>
             </div>
 
@@ -271,11 +272,9 @@ export default function AboutPage() {
               className="text-sm leading-relaxed mb-4"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              I built GradePilot after one too many evenings doing CGPA math
-              by hand and wondering what a single F would do to my result.
-              It's the tool I wished existed as a student — load your
-              syllabus, tap your grades, and see exactly where you stand. No
-              spreadsheets, no guesswork.
+              {t(
+                "I built GradePilot after one too many evenings doing CGPA math by hand and wondering what a single F would do to my result. It's the tool I wished existed as a student — load your syllabus, tap your grades, and see exactly where you stand. No spreadsheets, no guesswork.",
+              )}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
