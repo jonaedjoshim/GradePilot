@@ -1,6 +1,7 @@
 import { GraduationCap } from "lucide-react";
 import { FaGithub, FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import { Link } from "react-router";
+import { useLanguage } from "../../hooks/useLanguage";
 
 const SOCIAL_LINKS = [
   {
@@ -21,6 +22,8 @@ const SOCIAL_LINKS = [
 ];
 
 export default function Footer() {
+  const { t } = useLanguage();
+
   return (
     <footer
       className="shrink-0 border-t"
@@ -33,7 +36,7 @@ export default function Footer() {
         <div className="flex min-w-0 items-center gap-3">
           <Link
             to="/"
-            aria-label="GradePilot Dashboard"
+            aria-label={t("GradePilot Dashboard")}
             className="flex size-9 shrink-0 items-center justify-center rounded-lg"
             style={{
               background: "var(--gp-primary-bg)",
@@ -55,7 +58,7 @@ export default function Footer() {
               className="mt-0.5 text-[11px]"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Academic analytics, made simple.
+              {t("Academic analytics, made simple.")}
             </p>
           </div>
         </div>
@@ -66,7 +69,7 @@ export default function Footer() {
             className="text-xs transition-colors hover:text-(--gp-text)"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            About
+            {t("About")}
           </Link>
 
           <Link
@@ -74,7 +77,7 @@ export default function Footer() {
             className="text-xs transition-colors hover:text-(--gp-text)"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Calculator
+            {t("Calculator")}
           </Link>
 
           <Link
@@ -82,7 +85,7 @@ export default function Footer() {
             className="text-xs transition-colors hover:text-(--gp-text)"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Syllabus
+            {t("Syllabus")}
           </Link>
 
           <Link
@@ -90,7 +93,7 @@ export default function Footer() {
             className="text-xs transition-colors hover:text-(--gp-text)"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            FAQ
+            {t("FAQ")}
           </Link>
 
           <span
@@ -106,7 +109,7 @@ export default function Footer() {
             className="mr-1 text-[11px]"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Built by Md Jonaed Joshim
+            {t("Built by Md Jonaed Joshim")}
           </span>
 
           {SOCIAL_LINKS.map(({ href, label, icon: Icon }) => (

@@ -6,9 +6,11 @@ import {
   PanelLeftClose,
 } from "lucide-react";
 import { useAcademic } from "../../hooks/useAcademic";
+import { useLanguage } from "../../hooks/useLanguage";
 import { NAV_ITEMS } from "./navigation";
 
 export default function Sidebar() {
+  const { t } = useLanguage();
   const { state, dispatch } = useAcademic();
   const collapsed = state.sidebarCollapsed;
 
@@ -28,7 +30,7 @@ export default function Sidebar() {
       <div className="flex h-17 shrink-0 items-center gap-3 px-4">
         <NavLink
           to="/"
-          title={collapsed ? "GradePilot Dashboard" : undefined}
+          title={collapsed ? t("GradePilot Dashboard") : undefined}
           className="flex min-w-0 items-center gap-3"
         >
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--gp-primary) text-(--gp-on-primary) shadow-sm">
@@ -47,7 +49,7 @@ export default function Sidebar() {
                 className="block text-[11px] font-medium"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Academic Workspace
+                {t("Academic Workspace")}
               </span>
             </div>
           )}
@@ -65,17 +67,17 @@ export default function Sidebar() {
             className="mb-3 px-3 text-[11px] font-semibold"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Workspace
+            {t("Workspace")}
           </p>
         )}
 
-        <nav aria-label="Main navigation" className="space-y-1">
+        <nav aria-label={t("Main navigation")} className="space-y-1">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               end={to === "/"}
-              title={collapsed ? label : undefined}
+              title={collapsed ? t(label) : undefined}
               className={({ isActive }) =>
                 `group relative flex h-11 items-center gap-3 rounded-xl text-[13px] font-medium transition-colors ${
                   collapsed ? "justify-center px-2" : "px-3"
@@ -102,7 +104,7 @@ export default function Sidebar() {
                   />
 
                   {!collapsed && (
-                    <span className="min-w-0 truncate">{label}</span>
+                    <span className="min-w-0 truncate">{t(label)}</span>
                   )}
                 </>
               )}
@@ -118,8 +120,8 @@ export default function Sidebar() {
         <button
           type="button"
           onClick={toggleSidebar}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={t(collapsed ? "Expand sidebar" : "Collapse sidebar")}
+          title={t(collapsed ? "Expand sidebar" : "Collapse sidebar")}
           className={`flex h-10 w-full items-center rounded-xl text-xs font-medium transition-colors hover:bg-(--gp-surface-2) ${
             collapsed ? "justify-center" : "justify-between px-3"
           }`}
@@ -128,7 +130,7 @@ export default function Sidebar() {
           {!collapsed && (
             <span className="flex items-center gap-2">
               <PanelLeftClose size={17} />
-              Collapse sidebar
+              {t("Collapse sidebar")}
             </span>
           )}
 

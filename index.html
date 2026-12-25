@@ -54,11 +54,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
     <title>GradePilot — Academic Performance Analytics</title>
+
+    <script>
+      try {
+        document.documentElement.lang =
+          localStorage.getItem("gradepilot_language") === "bn" ? "bn-BD" : "en";
+      } catch {}
+    </script>
 
     <style>
       @keyframes gp-boot-pulse {
