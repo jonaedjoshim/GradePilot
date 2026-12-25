@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Loader2, X } from "lucide-react";
 import { expandPreset, listDepartments, loadSyllabus } from "../../lib/syllabus";
-import { NU_PROGRAMME_LABELS } from "../../data/nu";
+import { NU_FACULTIES, NU_PROGRAMME_LABELS } from "../../data/nu";
 import { trapTab } from "../../lib/focus-trap";
 import { useLanguage } from "../../hooks/useLanguage";
 import { translate } from "../../lib/i18n.js";
@@ -404,14 +404,26 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
               aria-label={t("Department")}
             >
               <option value="">{t("Select department")}</option>
-              {departments.map((item) => (
-                <option key={item.slug} value={item.slug}>
-                  {item.title}
-                  {NU_PROGRAMME_LABELS[item.programme]
-                    ? ` · ${NU_PROGRAMME_LABELS[item.programme]}`
-                    : ""}
-                </option>
-              ))}
+              {NU_FACULTIES.map((faculty) => {
+                const facultyDepartments = departments.filter(
+                  (item) => item.faculty === faculty.id,
+                );
+
+                if (facultyDepartments.length === 0) return null;
+
+                return (
+                  <optgroup key={faculty.id} label={t(faculty.title)}>
+                    {facultyDepartments.map((item) => (
+                      <option key={item.slug} value={item.slug}>
+                        {item.title}
+                        {NU_PROGRAMME_LABELS[item.programme]
+                          ? ` · ${NU_PROGRAMME_LABELS[item.programme]}`
+                          : ""}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
             </select>
             {department && (
               <p className="mt-2 text-[11px]" style={{ color: "var(--gp-text-muted)" }}>

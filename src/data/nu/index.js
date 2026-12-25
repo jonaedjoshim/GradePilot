@@ -12,53 +12,71 @@ export const NU_PROGRAMME_LABELS = {
   "ba-honours": "BA Honours",
 };
 
+// Official NU faculties (nu.ac.bd). Departments below carry one of these
+// ids in their `faculty` field; the syllabus UI groups by faculty.
+export const NU_FACULTIES = [
+  { id: "arts", title: "Faculty of Arts" },
+  { id: "social-science", title: "Faculty of Social Science" },
+  { id: "science", title: "Faculty of Science" },
+  { id: "business", title: "Faculty of Business Studies" },
+  { id: "life-earth", title: "Faculty of Life & Earth Science" },
+];
+
 export const NU_DEPARTMENTS = [
   {
     slug: "physics",
     title: "Physics",
     programme: "bsc-honours",
+    faculty: "science",
     sessions: ["2024-2025", "2013-2014"],
   },
   {
     slug: "chemistry",
     title: "Chemistry",
     programme: "bsc-honours",
+    faculty: "science",
     sessions: ["2024-2025", "2013-2014"],
   },
   {
     slug: "bangla",
     title: "Bangla",
     programme: "ba-honours",
+    faculty: "arts",
     sessions: ["2024-2025", "2013-2014"],
   },
   {
     slug: "english",
     title: "English",
     programme: "ba-honours",
+    faculty: "arts",
     sessions: ["2024-2025", "2013-2014"],
   },
   {
     slug: "accounting",
     title: "Accounting",
     programme: "bba-honours",
+    faculty: "business",
     sessions: ["2024-2025", "2013-2014"],
   },
   {
     slug: "management",
     title: "Management",
     programme: "bba-honours",
+    faculty: "business",
     sessions: ["2024-2025", "2013-2014"],
   },
   {
     slug: "finance-and-banking",
     title: "Finance & Banking",
     programme: "bba-honours",
+    faculty: "business",
     sessions: ["2024-2025", "2013-2014"],
   },
   {
     slug: "marketing",
     title: "Marketing",
     programme: "bba-honours",
+    faculty: "business",
     sessions: ["2024-2025", "2013-2014"],
   },
 ];
@@ -90,6 +108,19 @@ export function isValidNuDepartment(slug) {
 
 export function getNuDepartment(slug) {
   return NU_DEPARTMENTS.find((department) => department.slug === slug) ?? null;
+}
+
+export function getNuFaculty(id) {
+  return NU_FACULTIES.find((faculty) => faculty.id === id) ?? null;
+}
+
+export function listDepartmentsByFaculty() {
+  return NU_FACULTIES.map((faculty) => ({
+    ...faculty,
+    departments: NU_DEPARTMENTS.filter(
+      (department) => department.faculty === faculty.id,
+    ),
+  })).filter((group) => group.departments.length > 0);
 }
 
 export async function loadNuSyllabus(slug, session) {

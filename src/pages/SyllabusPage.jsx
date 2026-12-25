@@ -19,9 +19,9 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import {
-  NU_DEPARTMENTS,
   NU_PROGRAMME_LABELS,
   getNuDepartment,
+  listDepartmentsByFaculty,
   loadNuSyllabus,
 } from "../data/nu";
 import { useLanguage } from "../hooks/useLanguage";
@@ -181,11 +181,22 @@ function SyllabusIndex() {
         </p>
       </header>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {NU_DEPARTMENTS.map((department) => (
-          <DepartmentCard key={department.slug} department={department} />
-        ))}
-      </section>
+      {listDepartmentsByFaculty().map((group) => (
+        <section key={group.id} className="space-y-3">
+          <h2
+            className="text-base font-semibold"
+            style={{ color: "var(--gp-text)" }}
+          >
+            {t(group.title)}
+          </h2>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {group.departments.map((department) => (
+              <DepartmentCard key={department.slug} department={department} />
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

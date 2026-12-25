@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 
 import {
   NU_DEPARTMENTS,
+  NU_FACULTIES,
   getNuDepartment,
+  getNuFaculty,
   isValidNuDepartment,
+  listDepartmentsByFaculty,
   loadNuSyllabus,
 } from "../data/nu/index.js";
 
@@ -129,9 +132,17 @@ test("NU registry lists departments with valid slugs and sessions", () => {
     assert.ok(isValidNuDepartment(department.slug));
     assert.equal(getNuDepartment(department.slug), department);
     assert.ok(department.sessions.length > 0);
+    assert.ok(getNuFaculty(department.faculty), `unknown faculty ${department.faculty}`);
   }
   assert.equal(getNuDepartment("not-a-department"), null);
   assert.equal(isValidNuDepartment("not-a-department"), false);
+  assert.equal(NU_FACULTIES.length, 5);
+  assert.equal(getNuFaculty("not-a-faculty"), null);
+
+  const groupedSlugs = listDepartmentsByFaculty().flatMap((group) =>
+    group.departments.map((department) => department.slug),
+  );
+  assert.deepEqual(new Set(groupedSlugs), slugs);
 });
 
 test("NU loader rejects unknown department/session", async () => {
