@@ -128,6 +128,13 @@ export const NU_DEPARTMENTS = [
     faculty: "arts",
     sessions: ["2024-2025"],
   },
+  {
+    slug: "economics",
+    title: "Economics",
+    programme: "bss-honours",
+    faculty: "social-science",
+    sessions: ["2024-2025", "2013-2014"],
+  },
 ];
 
 const LOADERS = {
@@ -166,6 +173,8 @@ const LOADERS = {
   "sanskrit/2024-2025": () => import("./departments/sanskrit/2024-2025.js"),
   "sanskrit/2013-2014": () => import("./departments/sanskrit/2013-2014.js"),
   "pali/2024-2025": () => import("./departments/pali/2024-2025.js"),
+  "economics/2024-2025": () => import("./departments/economics/2024-2025.js"),
+  "economics/2013-2014": () => import("./departments/economics/2013-2014.js"),
 };
 
 export function isValidNuDepartment(slug) {
