@@ -20,14 +20,15 @@ export default function Sidebar() {
 
   return (
     <aside
-      className="sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r transition-[width] duration-300 lg:flex"
+      className="relative hidden shrink-0 border-r transition-[width] duration-300 lg:block"
       style={{
         width: collapsed ? 72 : 260,
         background: "var(--gp-surface)",
         borderColor: "var(--gp-border)",
       }}
     >
-      <div className="flex h-17 shrink-0 items-center gap-3 px-4">
+      <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
+        <div className="flex h-17 shrink-0 items-center gap-3 px-4">
         <NavLink
           to="/"
           title={collapsed ? t("GradePilot Dashboard") : undefined}
@@ -135,7 +136,8 @@ export default function Sidebar() {
           )}
 
           {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={17} />}
-        </button>
+          </button>
+        </div>
       </div>
     </aside>
   );
