@@ -14,6 +14,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useLanguage } from "../../hooks/useLanguage";
 import { GRADE_POINTS } from "../../data/gradeData";
 
 // Grade-ordered steps: strong grades carry the accent, weaker grades fall
@@ -60,6 +61,8 @@ function shortenLabel(value, length = 12) {
 function EmptyChart({
   message = "Add subjects with grades to view analytics.",
 }) {
+  const { t } = useLanguage();
+
   return (
     <div
       className="flex h-65 items-center justify-center rounded-xl border border-dashed px-5 text-center text-xs sm:text-sm"
@@ -68,7 +71,7 @@ function EmptyChart({
         color: "var(--gp-text-muted)",
       }}
     >
-      {message}
+      {t(message)}
     </div>
   );
 }
@@ -130,6 +133,7 @@ function ChartContainer({ children, label }) {
 }
 
 export function GradeDistributionChart({ subjects }) {
+  const { t } = useLanguage();
   const validSubjects = getValidSubjects(subjects);
 
   const gradeCount = validSubjects.reduce((result, subject) => {
@@ -154,9 +158,16 @@ export function GradeDistributionChart({ subjects }) {
 
   return (
     <ChartContainer
-      label={`Grade distribution chart. ${data
-        .map((entry) => `${entry.grade}: ${entry.count} subject(s)`)
-        .join(", ")}.`}
+      label={t("Grade distribution chart. {details}.", {
+        details: data
+          .map((entry) =>
+            t("{grade}: {count} subject(s)", {
+              grade: entry.grade,
+              count: entry.count,
+            }),
+          )
+          .join(", "),
+      })}
     >
       {(width, height) => (
         <PieChart width={width} height={height}>
@@ -188,7 +199,10 @@ export function GradeDistributionChart({ subjects }) {
 
           <Tooltip
             contentStyle={tooltipStyle}
-            formatter={(value) => [`${value} subjects`, "Count"]}
+            formatter={(value) => [
+              t("{count} subjects", { count: value }),
+              t("Count"),
+            ]}
           />
 
           <Legend
@@ -207,6 +221,7 @@ export function GradeDistributionChart({ subjects }) {
 }
 
 export function GPATrendChart({ subjects }) {
+  const { t } = useLanguage();
   const validSubjects = getValidSubjects(subjects);
 
   const data = validSubjects.reduce(
@@ -244,9 +259,13 @@ export function GPATrendChart({ subjects }) {
 
   return (
     <ChartContainer
-      label={`GPA trend chart for ${data.length} subject(s). Latest running GPA is ${
-        data[data.length - 1]?.runningGpa ?? 0
-      }.`}
+      label={t(
+        "GPA trend chart for {count} subject(s). Latest running GPA is {gpa}.",
+        {
+          count: data.length,
+          gpa: data[data.length - 1]?.runningGpa ?? 0,
+        },
+      )}
     >
       {(width, height) => (
         <LineChart
@@ -299,7 +318,7 @@ export function GPATrendChart({ subjects }) {
           <Line
             type="monotone"
             dataKey="gpa"
-            name="Subject GPA"
+            name={t("Subject GPA")}
             stroke="var(--gp-primary)"
             strokeWidth={2}
             dot={{ r: 3 }}
@@ -308,7 +327,7 @@ export function GPATrendChart({ subjects }) {
           <Line
             type="monotone"
             dataKey="runningGpa"
-            name="Running GPA"
+            name={t("Running GPA")}
             stroke="var(--gp-success)"
             strokeWidth={2}
             strokeDasharray="5 4"
@@ -321,6 +340,7 @@ export function GPATrendChart({ subjects }) {
 }
 
 export function CreditAnalysisChart({ subjects }) {
+  const { t } = useLanguage();
   const validSubjects = getValidSubjects(subjects);
 
   const data = validSubjects.map((subject) => ({
@@ -335,10 +355,13 @@ export function CreditAnalysisChart({ subjects }) {
 
   return (
     <ChartContainer
-      label={`Credits per subject chart. ${data.length} subject(s), ${data.reduce(
-        (sum, entry) => sum + entry.credits,
-        0,
-      )} total credits.`}
+      label={t(
+        "Credits per subject chart. {count} subject(s), {credits} total credits.",
+        {
+          count: data.length,
+          credits: data.reduce((sum, entry) => sum + entry.credits, 0),
+        },
+      )}
     >
       {(width, height) => (
         <BarChart
@@ -387,7 +410,7 @@ export function CreditAnalysisChart({ subjects }) {
 
           <Bar
             dataKey="credits"
-            name="Credits"
+            name={t("Credits")}
             fill="var(--gp-primary)"
             radius={[5, 5, 0, 0]}
             maxBarSize={44}
@@ -399,6 +422,7 @@ export function CreditAnalysisChart({ subjects }) {
 }
 
 export function YearSemesterChart({ subjects }) {
+  const { t } = useLanguage();
   const validSubjects = getValidSubjects(subjects);
 
   const groups = validSubjects.reduce((result, subject) => {
@@ -435,9 +459,11 @@ export function YearSemesterChart({ subjects }) {
 
   return (
     <ChartContainer
-      label={`GPA by academic period chart. ${data
-        .map((entry) => `${entry.fullName}: ${entry.gpa.toFixed(2)} GPA`)
-        .join(", ")}.`}
+      label={t("GPA by academic period chart. {details}.", {
+        details: data
+          .map((entry) => `${t(entry.fullName)}: ${entry.gpa.toFixed(2)} GPA`)
+          .join(", "),
+      })}
     >
       {(width, height) => (
         <BarChart
@@ -459,6 +485,7 @@ export function YearSemesterChart({ subjects }) {
 
           <XAxis
             dataKey="name"
+            tickFormatter={(value) => t(value)}
             tick={{
               fontSize: 11,
               fill: "var(--gp-text-muted)",
@@ -481,17 +508,20 @@ export function YearSemesterChart({ subjects }) {
           <Tooltip
             contentStyle={tooltipStyle}
             labelFormatter={(label, payload) =>
-              payload?.[0]?.payload?.fullName || label
+              t(payload?.[0]?.payload?.fullName || label)
             }
             formatter={(value, name, item) => [
-              `${Number(value).toFixed(2)} / 4.00 (${item.payload.credits} credits)`,
+              t("{gpa} / 4.00 ({credits} credits)", {
+                gpa: Number(value).toFixed(2),
+                credits: item.payload.credits,
+              }),
               name,
             ]}
           />
 
           <Bar
             dataKey="gpa"
-            name="Period GPA"
+            name={t("Period GPA")}
             fill="var(--gp-primary)"
             radius={[5, 5, 0, 0]}
             maxBarSize={52}

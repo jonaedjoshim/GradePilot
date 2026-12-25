@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAcademic } from "../hooks/useAcademic";
+import { useLanguage } from "../hooks/useLanguage";
 import { GRADE_POINTS } from "../data/gradeData";
 import { UNIVERSITY_TYPES } from "../data/universityData";
 import SyllabusLoaderModal from "../components/syllabus/SyllabusLoaderModal";
@@ -52,6 +53,8 @@ function formatNumber(value, digits = 2) {
 const SYLLABUS_CARD_DISMISSED_KEY = "gradepilot_syllabus_card_dismissed";
 
 function SectionHeader({ title, description, action }) {
+  const { t } = useLanguage();
+
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
@@ -59,14 +62,14 @@ function SectionHeader({ title, description, action }) {
           className="text-base font-semibold sm:text-lg"
           style={{ color: "var(--gp-text)" }}
         >
-          {title}
+          {t(title)}
         </h2>
 
         <p
           className="mt-1 text-xs leading-5 sm:text-sm"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          {description}
+          {description ? t(description) : null}
         </p>
       </div>
 
@@ -76,7 +79,7 @@ function SectionHeader({ title, description, action }) {
           className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold transition-opacity hover:opacity-70"
           style={{ color: "var(--gp-primary)" }}
         >
-          {action.label}
+          {t(action.label)}
           <ArrowRight size={14} />
         </Link>
       )}
@@ -192,6 +195,8 @@ function QuickAction({ to, icon: Icon, title, description }) {
 }
 
 function EmptyChart({ title }) {
+  const { t } = useLanguage();
+
   return (
     <div
       className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed px-5 py-8 text-center"
@@ -214,15 +219,16 @@ function EmptyChart({ title }) {
         className="mt-4 text-sm font-semibold"
         style={{ color: "var(--gp-text)" }}
       >
-        {title}
+        {t(title)}
       </h4>
 
       <p
         className="mt-2 max-w-xs text-xs leading-6"
         style={{ color: "var(--gp-text-muted)" }}
       >
-        Add subjects with valid grades and credits to see your academic
-        performance here.
+        {t(
+          "Add subjects with valid grades and credits to see your academic performance here.",
+        )}
       </p>
 
       <Link
@@ -230,7 +236,7 @@ function EmptyChart({ title }) {
         className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold"
         style={{ color: "var(--gp-primary)" }}
       >
-        Open Calculator
+        {t("Open Calculator")}
         <ArrowRight size={14} />
       </Link>
     </div>
@@ -238,6 +244,8 @@ function EmptyChart({ title }) {
 }
 
 function AcademicStatus({ failedSubjects, subjectCount }) {
+  const { t } = useLanguage();
+
   if (subjectCount === 0) return null;
 
   const hasFailures = failedSubjects > 0;
@@ -266,8 +274,8 @@ function AcademicStatus({ failedSubjects, subjectCount }) {
           style={{ color: "var(--gp-text)" }}
         >
           {hasFailures
-            ? "Subjects that need attention"
-            : "Your recorded subjects are on track"}
+            ? t("Subjects that need attention")
+            : t("Your recorded subjects are on track")}
         </h3>
 
         <p
@@ -275,10 +283,18 @@ function AcademicStatus({ failedSubjects, subjectCount }) {
           style={{ color: "var(--gp-text-muted)" }}
         >
           {hasFailures
-            ? `${failedSubjects} ${
-                failedSubjects === 1 ? "subject has" : "subjects have"
-              } a failing grade. Review your results and explore possible improvement scenarios.`
-            : "No failing grades were found in your recorded subjects. Keep tracking your results to monitor your progress."}
+            ? failedSubjects === 1
+              ? t(
+                  "{count} subject has a failing grade. Review your results and explore possible improvement scenarios.",
+                  { count: failedSubjects },
+                )
+              : t(
+                  "{count} subjects have a failing grade. Review your results and explore possible improvement scenarios.",
+                  { count: failedSubjects },
+                )
+            : t(
+                "No failing grades were found in your recorded subjects. Keep tracking your results to monitor your progress.",
+              )}
         </p>
 
         {hasFailures && (
@@ -287,7 +303,7 @@ function AcademicStatus({ failedSubjects, subjectCount }) {
             className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold"
             style={{ color: "var(--gp-primary)" }}
           >
-            Explore improvement scenarios
+            {t("Explore improvement scenarios")}
             <ArrowRight size={14} />
           </Link>
         )}
@@ -297,6 +313,7 @@ function AcademicStatus({ failedSubjects, subjectCount }) {
 }
 
 export default function Dashboard() {
+  const { t } = useLanguage();
   const { state, dispatch, computed } = useAcademic();
   const { subjects } = state;
   const { cgpa, totalCredits } = computed;
@@ -344,9 +361,14 @@ export default function Dashboard() {
       payload: nextSubjects,
     });
 
-    toast.success(`${rows.length} courses loaded — open the calculator to select grades`, {
-      id: "gradepilot-syllabus-load",
-    });
+    toast.success(
+      t("{count} courses loaded — open the calculator to select grades", {
+        count: rows.length,
+      }),
+      {
+        id: "gradepilot-syllabus-load",
+      },
+    );
   };
 
   const validSubjects = Array.isArray(subjects)
@@ -385,29 +407,32 @@ export default function Dashboard() {
   const stats = [
     {
       icon: GraduationCap,
-      label: "Current CGPA",
+      label: t("Current CGPA"),
       value: hasAcademicData ? formatNumber(cgpa) : "—",
-      detail: "Out of 4.00",
+      detail: t("Out of 4.00"),
     },
     {
       icon: BookOpen,
-      label: "Total Credits",
+      label: t("Total Credits"),
       value: hasAcademicData ? formatNumber(totalCredits, 0) : "0",
-      detail: `${formatNumber(completedCredits, 0)} credits from listed subjects`,
+      detail: t("{count} credits from listed subjects", {
+        count: formatNumber(completedCredits, 0),
+      }),
     },
     {
       icon: Target,
-      label: "Recorded Subjects",
+      label: t("Recorded Subjects"),
       value: subjectCount,
-      detail: `${failedSubjects} failed ${
-        failedSubjects === 1 ? "subject" : "subjects"
-      }`,
+      detail:
+        failedSubjects === 1
+          ? t("{count} failed subject", { count: failedSubjects })
+          : t("{count} failed subjects", { count: failedSubjects }),
     },
     {
       icon: TrendingUp,
-      label: "Average Grade Point",
+      label: t("Average Grade Point"),
       value: subjectCount > 0 ? formatNumber(averageGradePoint) : "—",
-      detail: "Simple average of subject grade points",
+      detail: t("Simple average of subject grade points"),
     },
   ];
 
@@ -419,15 +444,16 @@ export default function Dashboard() {
             className="text-2xl font-semibold sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
           >
-            Your academic journey, at a glance.
+            {t("Your academic journey, at a glance.")}
           </h2>
 
           <p
             className="mt-2 max-w-2xl text-sm leading-relaxed"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Track your results, understand your performance, and plan your next
-            academic milestone.
+            {t(
+              "Track your results, understand your performance, and plan your next academic milestone.",
+            )}
           </p>
         </div>
 
@@ -436,7 +462,7 @@ export default function Dashboard() {
           className="gp-btn gp-btn-primary shrink-0 self-start sm:self-auto"
         >
           <Calculator size={17} />
-          Open Calculator
+          {t("Open Calculator")}
           <ArrowRight size={16} />
         </Link>
       </section>
@@ -452,7 +478,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={dismissSyllabusCard}
-            aria-label="Dismiss syllabus setup card"
+            aria-label={t("Dismiss syllabus setup card")}
             className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-(--gp-surface)"
             style={{ color: "var(--gp-text-muted)" }}
           >
@@ -472,16 +498,16 @@ export default function Dashboard() {
                 className="text-base font-semibold sm:text-lg"
                 style={{ color: "var(--gp-text)" }}
               >
-                Load your NU syllabus courses
+                {t("Load your NU syllabus courses")}
               </h3>
 
               <p
                 className="mt-1.5 text-sm leading-6"
                 style={{ color: "var(--gp-text-secondary)" }}
               >
-                Pick your department and session — your courses will appear with
-                codes and credits already filled in. You only need to select
-                grades.
+                {t(
+                  "Pick your department and session — your courses will appear with codes and credits already filled in. You only need to select grades.",
+                )}
               </p>
 
               <button
@@ -490,7 +516,7 @@ export default function Dashboard() {
                 className="gp-btn gp-btn-primary mt-4"
               >
                 <BookOpen size={16} />
-                Load my syllabus
+                {t("Load my syllabus")}
                 <ArrowRight size={15} />
               </button>
             </div>
@@ -503,7 +529,7 @@ export default function Dashboard() {
         syllabusCardDismissed && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span style={{ color: "var(--gp-text-muted)" }}>
-              Syllabus setup tip hidden.
+              {t("Syllabus setup tip hidden.")}
             </span>
             <button
               type="button"
@@ -511,7 +537,7 @@ export default function Dashboard() {
               className="font-semibold underline-offset-2 hover:underline"
               style={{ color: "var(--gp-primary)" }}
             >
-              Show it again
+              {t("Show it again")}
             </button>
             <span style={{ color: "var(--gp-text-muted)" }}>·</span>
             <button
@@ -520,7 +546,7 @@ export default function Dashboard() {
               className="font-semibold underline-offset-2 hover:underline"
               style={{ color: "var(--gp-primary)" }}
             >
-              Load my syllabus now
+              {t("Load my syllabus now")}
             </button>
           </div>
         )}
