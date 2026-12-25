@@ -86,6 +86,11 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
   const [departmentSlug, setDepartmentSlug] = useState(
     () => readLastSelection()?.departmentSlug ?? "",
   );
+  const [selectedFacultyId, setSelectedFacultyId] = useState(() => {
+    const slug = readLastSelection()?.departmentSlug ?? "";
+
+    return departments.find((item) => item.slug === slug)?.faculty ?? "";
+  });
   const [baseSession, setBaseSession] = useState(
     () => readLastSelection()?.baseSession ?? "2024-2025",
   );
@@ -239,10 +244,30 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
     groupsReady;
 
   const handleDepartmentChange = (event) => {
-    setDepartmentSlug(event.target.value);
+    const slug = event.target.value;
+
+    setDepartmentSlug(slug);
+    setSelectedFacultyId(
+      departments.find((item) => item.slug === slug)?.faculty ?? "",
+    );
     setSelectedYears([]);
     setSessionByYear({});
     setSelectedPackages({});
+  };
+
+  const handleFacultyChange = (facultyId) => {
+    setSelectedFacultyId(facultyId);
+
+    const currentDepartment = departments.find(
+      (item) => item.slug === departmentSlug,
+    );
+
+    if (currentDepartment?.faculty !== facultyId) {
+      setDepartmentSlug("");
+      setSelectedYears([]);
+      setSessionByYear({});
+      setSelectedPackages({});
+    }
   };
 
   const handleBaseSessionChange = (session) => {
@@ -395,35 +420,74 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
           <div>
             <h3 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
-              {t("1. Your department")}
+              {t("1. Faculty & department")}
             </h3>
+
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {NU_FACULTIES.map((faculty) => {
+                const departmentCount = departments.filter(
+                  (item) => item.faculty === faculty.id,
+                ).length;
+                const active = selectedFacultyId === faculty.id;
+
+                return (
+                  <button
+                    key={faculty.id}
+                    type="button"
+                    disabled={departmentCount === 0}
+                    aria-pressed={active}
+                    onClick={() => handleFacultyChange(faculty.id)}
+                    className="rounded-xl border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                    style={{
+                      borderColor: active
+                        ? "var(--gp-primary)"
+                        : "var(--gp-border)",
+                      background: active
+                        ? "var(--gp-primary-bg)"
+                        : "var(--gp-surface)",
+                    }}
+                  >
+                    <span
+                      className="block text-xs font-semibold"
+                      style={{ color: "var(--gp-text)" }}
+                    >
+                      {t(faculty.title)}
+                    </span>
+                    <span
+                      className="mt-0.5 block text-[11px]"
+                      style={{ color: "var(--gp-text-muted)" }}
+                    >
+                      {departmentCount > 0
+                        ? t("{count} departments", { count: departmentCount })
+                        : t("Coming soon")}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
             <select
               value={departmentSlug}
               onChange={handleDepartmentChange}
-              className="gp-input mt-2 cursor-pointer"
+              disabled={!selectedFacultyId}
+              className="gp-input mt-3 cursor-pointer disabled:opacity-50"
               aria-label={t("Department")}
             >
-              <option value="">{t("Select department")}</option>
-              {NU_FACULTIES.map((faculty) => {
-                const facultyDepartments = departments.filter(
-                  (item) => item.faculty === faculty.id,
-                );
-
-                if (facultyDepartments.length === 0) return null;
-
-                return (
-                  <optgroup key={faculty.id} label={t(faculty.title)}>
-                    {facultyDepartments.map((item) => (
-                      <option key={item.slug} value={item.slug}>
-                        {item.title}
-                        {NU_PROGRAMME_LABELS[item.programme]
-                          ? ` · ${NU_PROGRAMME_LABELS[item.programme]}`
-                          : ""}
-                      </option>
-                    ))}
-                  </optgroup>
-                );
-              })}
+              <option value="">
+                {selectedFacultyId
+                  ? t("Select department")
+                  : t("Select faculty first")}
+              </option>
+              {departments
+                .filter((item) => item.faculty === selectedFacultyId)
+                .map((item) => (
+                  <option key={item.slug} value={item.slug}>
+                    {item.title}
+                    {NU_PROGRAMME_LABELS[item.programme]
+                      ? ` · ${NU_PROGRAMME_LABELS[item.programme]}`
+                      : ""}
+                  </option>
+                ))}
             </select>
             {department && (
               <p className="mt-2 text-[11px]" style={{ color: "var(--gp-text-muted)" }}>

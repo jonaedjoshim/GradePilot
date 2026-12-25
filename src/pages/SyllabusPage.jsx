@@ -13,15 +13,17 @@ import {
   FlaskConical,
   Landmark,
   Languages,
+  Leaf,
   Loader2,
   Megaphone,
   ScrollText,
   ShieldCheck,
 } from "lucide-react";
 import {
+  NU_DEPARTMENTS,
+  NU_FACULTIES,
   NU_PROGRAMME_LABELS,
   getNuDepartment,
-  listDepartmentsByFaculty,
   loadNuSyllabus,
 } from "../data/nu";
 import { useLanguage } from "../hooks/useLanguage";
@@ -88,6 +90,14 @@ const DEPARTMENT_ICONS = {
   marketing: Megaphone,
 };
 
+const FACULTY_ICONS = {
+  arts: ScrollText,
+  "social-science": Landmark,
+  science: FlaskConical,
+  business: Briefcase,
+  "life-earth": Leaf,
+};
+
 function DepartmentCard({ department }) {
   const { t } = useLanguage();
   const Icon = DEPARTMENT_ICONS[department.slug] ?? BookOpen;
@@ -142,6 +152,14 @@ function DepartmentCard({ department }) {
 
 function SyllabusIndex() {
   const { t } = useLanguage();
+  const [selectedFacultyId, setSelectedFacultyId] = useState(null);
+
+  const selectedFaculty = NU_FACULTIES.find(
+    (faculty) => faculty.id === selectedFacultyId,
+  );
+  const selectedDepartments = NU_DEPARTMENTS.filter(
+    (department) => department.faculty === selectedFacultyId,
+  );
 
   return (
     <div className="min-w-0 space-y-6">
@@ -181,22 +199,88 @@ function SyllabusIndex() {
         </p>
       </header>
 
-      {listDepartmentsByFaculty().map((group) => (
-        <section key={group.id} className="space-y-3">
+      {selectedFaculty ? (
+        <section className="space-y-3">
+          <button
+            type="button"
+            onClick={() => setSelectedFacultyId(null)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold"
+            style={{ color: "var(--gp-primary)" }}
+          >
+            <ArrowLeft size={14} />
+            {t("All faculties")}
+          </button>
+
           <h2
             className="text-base font-semibold"
             style={{ color: "var(--gp-text)" }}
           >
-            {t(group.title)}
+            {t(selectedFaculty.title)}
           </h2>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {group.departments.map((department) => (
+            {selectedDepartments.map((department) => (
               <DepartmentCard key={department.slug} department={department} />
             ))}
           </div>
         </section>
-      ))}
+      ) : (
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {NU_FACULTIES.map((faculty) => {
+            const Icon = FACULTY_ICONS[faculty.id] ?? BookOpen;
+            const departmentCount = NU_DEPARTMENTS.filter(
+              (department) => department.faculty === faculty.id,
+            ).length;
+
+            return (
+              <button
+                key={faculty.id}
+                type="button"
+                disabled={departmentCount === 0}
+                onClick={() => setSelectedFacultyId(faculty.id)}
+                aria-pressed={false}
+                className="gp-card group block p-5 text-left transition-shadow hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+                    style={{
+                      background: "var(--gp-primary-bg)",
+                      color: "var(--gp-primary)",
+                    }}
+                  >
+                    <Icon size={19} />
+                  </div>
+
+                  {departmentCount > 0 && (
+                    <ArrowRight
+                      size={16}
+                      className="mt-1 shrink-0 transition-transform group-hover:translate-x-0.5"
+                      style={{ color: "var(--gp-text-muted)" }}
+                    />
+                  )}
+                </div>
+
+                <h2
+                  className="mt-3 text-base font-semibold"
+                  style={{ color: "var(--gp-text)" }}
+                >
+                  {t(faculty.title)}
+                </h2>
+
+                <p
+                  className="mt-1 text-xs"
+                  style={{ color: "var(--gp-text-muted)" }}
+                >
+                  {departmentCount > 0
+                    ? t("{count} departments", { count: departmentCount })
+                    : t("Coming soon")}
+                </p>
+              </button>
+            );
+          })}
+        </section>
+      )}
     </div>
   );
 }
