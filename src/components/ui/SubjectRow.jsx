@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Trash2 } from "lucide-react";
 import { GRADE_LIST, GRADE_POINTS } from "../../data/gradeData";
 import { getAcademicPeriods } from "../../data/universityData";
+import { useLanguage } from "../../hooks/useLanguage";
 
 function ReadOnlyField({ label, value, title }) {
   return (
@@ -27,6 +28,7 @@ function SubjectRow({
   onRemove,
   canRemove = true,
 }) {
+  const { t } = useLanguage();
   const periods = getAcademicPeriods(university);
   const inputId = `subject-${subject.id}`;
   const isPreset = Boolean(subject.courseCode);
@@ -75,10 +77,10 @@ function SubjectRow({
                 {subject.name}
               </span>
               {subject.nonCredit && (
-                <span className="gp-badge gp-badge-warning">Non-credit</span>
+                <span className="gp-badge gp-badge-warning">{t("Non-credit")}</span>
               )}
               {isUngraded && (
-                <span className="gp-badge gp-badge-warning">Not graded</span>
+                <span className="gp-badge gp-badge-warning">{t("Not graded")}</span>
               )}
             </span>
           ) : (
@@ -86,7 +88,7 @@ function SubjectRow({
               className="text-xs font-semibold"
               style={{ color: "var(--gp-text-secondary)" }}
             >
-              Subject {index + 1}
+              {t("Subject {index}", { index: index + 1 })}
             </span>
           )}
         </div>
@@ -95,8 +97,8 @@ function SubjectRow({
           type="button"
           onClick={() => onRemove(subject.id)}
           disabled={!canRemove}
-          aria-label={`Remove subject ${index + 1}`}
-          title="Remove subject"
+          aria-label={t("Remove subject {index}", { index: index + 1 })}
+          title={t("Remove subject")}
           className="flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-(--gp-danger-bg) disabled:opacity-30"
           style={{ color: "var(--gp-danger)" }}
         >
@@ -106,11 +108,11 @@ function SubjectRow({
 
       <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_90px_140px_minmax(0,1fr)]">
         {isPreset ? (
-          <ReadOnlyField label="Course" value={subject.name ?? ""} />
+          <ReadOnlyField label={t("Course")} value={subject.name ?? ""} />
         ) : (
           <div className="min-w-0">
             <label htmlFor={`${inputId}-name`} className="gp-label">
-              Subject Name
+              {t("Subject Name")}
             </label>
 
             <input
@@ -118,7 +120,7 @@ function SubjectRow({
               type="text"
               value={subject.name ?? ""}
               onChange={handleChange("name")}
-              placeholder="e.g. Mathematics"
+              placeholder={t("e.g. Mathematics")}
               autoComplete="off"
               maxLength={150}
               className="gp-input"
@@ -128,13 +130,15 @@ function SubjectRow({
 
         {isPreset ? (
           <ReadOnlyField
-            label="Credits"
-            value={`${Number(subject.credit) || 0} credits`}
+            label={t("Credits")}
+            value={t("{credit} credits", {
+              credit: Number(subject.credit) || 0,
+            })}
           />
         ) : (
           <div className="min-w-0">
             <label htmlFor={`${inputId}-credit`} className="gp-label">
-              Credits
+              {t("Credits")}
             </label>
 
             <input
@@ -152,7 +156,7 @@ function SubjectRow({
 
         <div className="min-w-0">
           <label htmlFor={`${inputId}-grade`} className="gp-label">
-            Grade
+            {t("Grade")}
           </label>
 
           <select
@@ -161,7 +165,7 @@ function SubjectRow({
             onChange={handleChange("grade")}
             className="gp-input cursor-pointer"
           >
-            <option value="">Select grade</option>
+            <option value="">{t("Select grade")}</option>
             {GRADE_LIST.map((grade) => (
               <option key={grade} value={grade}>
                 {grade} · {GRADE_POINTS[grade].toFixed(2)}
@@ -172,13 +176,13 @@ function SubjectRow({
 
         {isPreset ? (
           <ReadOnlyField
-            label={university === "national" ? "Academic Year" : "Semester"}
-            value={subject.yearSemester}
+            label={t(university === "national" ? "Academic Year" : "Semester")}
+            value={t(subject.yearSemester)}
           />
         ) : (
           <div className="min-w-0">
             <label htmlFor={`${inputId}-period`} className="gp-label">
-              {university === "national" ? "Academic Year" : "Semester"}
+              {t(university === "national" ? "Academic Year" : "Semester")}
             </label>
 
             <select
@@ -189,7 +193,7 @@ function SubjectRow({
             >
               {periods.map((period) => (
                 <option key={period} value={period}>
-                  {period}
+                  {t(period)}
                 </option>
               ))}
             </select>
@@ -202,13 +206,13 @@ function SubjectRow({
           className="mt-2 text-[11px]"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          Non-credit course — not counted in your GPA.
+          {t("Non-credit course — not counted in your GPA.")}
         </p>
       )}
 
       {!isPreset && Number(subject.credit) === 0 && (
         <p className="mt-2 text-[11px]" style={{ color: "var(--gp-warning)" }}>
-          0 credits — this subject is not counted in your GPA.
+          {t("0 credits — this subject is not counted in your GPA.")}
         </p>
       )}
     </div>

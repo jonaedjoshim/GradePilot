@@ -3,6 +3,8 @@ import { BookOpen, Loader2, X } from "lucide-react";
 import { expandPreset, listDepartments, loadSyllabus } from "../../lib/syllabus";
 import { NU_PROGRAMME_LABELS } from "../../data/nu";
 import { trapTab } from "../../lib/focus-trap";
+import { useLanguage } from "../../hooks/useLanguage";
+import { translate } from "../../lib/i18n.js";
 
 const YEAR_ORDER = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
 
@@ -67,6 +69,7 @@ function formatSourceDate(value) {
 }
 
 export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
+  const { t, language } = useLanguage();
   const departments = useMemo(() => listDepartments(), []);
   const closeButtonRef = useRef(null);
   const dialogRef = useRef(null);
@@ -154,7 +157,10 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
           setLoadedData({
             slug: departmentSlug,
             bySession: {},
-            error: "Could not load syllabus data. Please try again.",
+            error: translate(
+              language,
+              "Could not load syllabus data. Please try again.",
+            ),
           });
         }
       });
@@ -162,7 +168,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
     return () => {
       cancelled = true;
     };
-  }, [open, departmentSlug, departments]);
+  }, [open, departmentSlug, departments, language]);
 
   const datasetsBySession = useMemo(
     () => (loadedData.slug === departmentSlug ? loadedData.bySession : {}),
@@ -341,7 +347,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close syllabus loader"
+        aria-label={t("Close syllabus loader")}
         className="absolute inset-0 bg-black/60 backdrop-blur-xs"
       />
 
@@ -366,10 +372,10 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
             </div>
             <div>
               <h2 id="syllabus-loader-title" className="text-lg font-semibold" style={{ color: "var(--gp-text)" }}>
-                Load my syllabus
+                {t("Load my syllabus")}
               </h2>
               <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>
-                Pick your department and years — courses will be added ungraded, you only select grades.
+                {t("Pick your department and years — courses will be added ungraded, you only select grades.")}
               </p>
             </div>
           </div>
@@ -378,7 +384,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-(--gp-surface-2)"
             style={{ color: "var(--gp-text-muted)" }}
           >
@@ -389,15 +395,15 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
           <div>
             <h3 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
-              1. Your department
+              {t("1. Your department")}
             </h3>
             <select
               value={departmentSlug}
               onChange={handleDepartmentChange}
               className="gp-input mt-2 cursor-pointer"
-              aria-label="Department"
+              aria-label={t("Department")}
             >
-              <option value="">Select department</option>
+              <option value="">{t("Select department")}</option>
               {departments.map((item) => (
                 <option key={item.slug} value={item.slug}>
                   {item.title}
@@ -409,19 +415,19 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
             </select>
             {department && (
               <p className="mt-2 text-[11px]" style={{ color: "var(--gp-text-muted)" }}>
-                Showing the National University Honours syllabus for{" "}
-                {department.title}
-                {NU_PROGRAMME_LABELS[department.programme]
-                  ? ` (${NU_PROGRAMME_LABELS[department.programme]})`
-                  : ""}
-                .
+                {t("Showing the National University Honours syllabus for {title}{programme}.", {
+                  title: department.title,
+                  programme: NU_PROGRAMME_LABELS[department.programme]
+                    ? ` (${NU_PROGRAMME_LABELS[department.programme]})`
+                    : "",
+                })}
               </p>
             )}
           </div>
 
           <div>
             <h3 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
-              2. Admission session / syllabus
+              {t("2. Admission session / syllabus")}
             </h3>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {SESSION_OPTIONS.map((option) => {
@@ -442,24 +448,24 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
                     }}
                   >
                     <span className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
-                      {option.title}
+                      {t(option.title)}
                     </span>
                     <span className="mt-1 block text-[11px] leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>
-                      {option.description}
+                      {t(option.description)}
                     </span>
                   </button>
                 );
               })}
             </div>
             <p className="mt-2 text-[11px] leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>
-              Not sure? Check your registration card for your session, or ask your college office. You can use a different session for an individual year below.
+              {t("Not sure? Check your registration card for your session, or ask your college office. You can use a different session for an individual year below.")}
             </p>
           </div>
 
           {loading && (
             <p className="flex items-center gap-2 text-sm" style={{ color: "var(--gp-text-muted)" }}>
               <Loader2 size={16} className="animate-spin" />
-              Loading syllabus data…
+              {t("Loading syllabus data…")}
             </p>
           )}
 
@@ -472,7 +478,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
           {departmentSlug && !loading && availableYears.length > 0 && (
             <div>
               <h3 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
-                3. Years to load
+                {t("3. Years to load")}
               </h3>
               <div className="mt-2 space-y-2">
                 {availableYears.map((year) => {
@@ -497,13 +503,15 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
                           className="size-4 accent-(--gp-primary)"
                         />
                         <span>
-                          {year}
+                          {t(year)}
                           {publishedAt && (
                             <span
                               className="block text-[11px] font-normal"
                               style={{ color: "var(--gp-text-muted)" }}
                             >
-                              nu.ac.bd · updated {publishedAt}
+                              {t("nu.ac.bd · updated {date}", {
+                                date: publishedAt,
+                              })}
                             </span>
                           )}
                         </span>
@@ -513,12 +521,18 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
                         value={resolved ?? ""}
                         onChange={(event) => handleYearSessionChange(year, event.target.value)}
                         disabled={!checked || sessions.length < 2}
-                        aria-label={`Syllabus session for ${year}`}
+                        aria-label={t("Syllabus session for {year}", {
+                          year: t(year),
+                        })}
                         className="gp-input w-auto cursor-pointer text-xs disabled:opacity-50"
                       >
                         {sessions.map((session) => (
                           <option key={session} value={session}>
-                            {session === "2024-2025" ? "New (2024-2025)" : "Old (2013-2014)"}
+                            {t(
+                              session === "2024-2025"
+                                ? "New (2024-2025)"
+                                : "Old (2013-2014)",
+                            )}
                           </option>
                         ))}
                       </select>
@@ -534,7 +548,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
             .map((item) => (
               <div key={item.year}>
                 <h3 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
-                  4. Optional papers — {item.year}
+                  {t("4. Optional papers — {year}", { year: t(item.year) })}
                 </h3>
                 <div className="mt-2 space-y-3">
                   {(item.yearData.optionGroups ?? []).map((group) => {
@@ -543,17 +557,23 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
                     return (
                       <div key={group.id} className="rounded-xl border p-3" style={{ borderColor: "var(--gp-border)" }}>
                         <p className="text-xs font-semibold" style={{ color: "var(--gp-text-secondary)" }}>
-                          {group.label}
+                          {t(group.label)}
                           <span style={{ color: "var(--gp-text-muted)" }}>
                             {" "}
-                            — choose {group.choose} ({selected.length}/{group.choose} selected)
+                            {t("— choose {choose} ({selected}/{choose} selected)", {
+                              choose: group.choose,
+                              selected: selected.length,
+                            })}
                           </span>
                         </p>
                         <div className="mt-2 space-y-1.5">
                           {group.packages.map((pkg) => {
                             const checked = selected.includes(pkg.id);
                             const details = pkg.courses
-                              .map((course) => `${course.code} · ${course.title} (${course.credits} cr)`)
+                              .map(
+                                (course) =>
+                                  `${course.code} · ${course.title} (${t("{credit} cr", { credit: course.credits })})`,
+                              )
                               .join("; ");
                             return (
                               <label key={pkg.id} className="flex cursor-pointer items-start gap-2.5 text-sm" style={{ color: "var(--gp-text)" }}>
@@ -564,7 +584,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
                                   className="mt-0.5 size-4 shrink-0 accent-(--gp-primary)"
                                 />
                                 <span>
-                                  <span className="font-medium">{pkg.label ?? pkg.id}</span>
+                                  <span className="font-medium">{t(pkg.label ?? pkg.id)}</span>
                                   <span className="block text-[11px] leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>
                                     {details}
                                   </span>
@@ -585,11 +605,15 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
           <p className="mb-3 text-xs" style={{ color: "var(--gp-text-muted)" }} aria-live="polite">
             {selectedYearData.length > 0 ? (
               <>
-                {preview.count} courses · {preview.credits} credits will be loaded ungraded.{" "}
-                {!groupsReady && "Select the required optional papers above to continue."}
+                {t("{count} courses · {credits} credits will be loaded ungraded.", {
+                  count: preview.count,
+                  credits: preview.credits,
+                })}{" "}
+                {!groupsReady &&
+                  t("Select the required optional papers above to continue.")}
               </>
             ) : (
-              "Select a department and at least one year."
+              t("Select a department and at least one year.")
             )}
           </p>
 
@@ -597,8 +621,9 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
             className="mb-3 text-[11px]"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Course data is taken from official nu.ac.bd syllabus files. GradePilot is
-            unofficial and not affiliated with National University.
+            {t(
+              "Course data is taken from official nu.ac.bd syllabus files. GradePilot is unofficial and not affiliated with National University.",
+            )}
           </p>
 
           <div className="flex flex-wrap gap-3">
@@ -608,10 +633,10 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
               disabled={!canLoad}
               className="gp-btn gp-btn-primary flex-1 justify-center"
             >
-              Load syllabus
+              {t("Load syllabus")}
             </button>
             <button type="button" onClick={onClose} className="gp-btn gp-btn-secondary justify-center">
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </div>

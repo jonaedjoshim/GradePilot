@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion';
+import { useLanguage } from "../../hooks/useLanguage";
 
 export default function StatCard({
   icon, label, value = 0, suffix = '',
   decimals = 0, color = 'var(--gp-primary)', bg = 'var(--gp-primary-bg)', delay = 0,
 }) {
+  const { t } = useLanguage();
   const safeValue = Number.isFinite(value) ? value : 0;
   const formatted = decimals > 0 ? safeValue.toFixed(decimals) : Math.round(safeValue);
 
@@ -18,7 +20,7 @@ export default function StatCard({
         {icon}
       </div>
       <div>
-        <p className="text-xs font-medium mb-0.5" style={{ color: 'var(--gp-text-muted)' }}>{label}</p>
+        <p className="text-xs font-medium mb-0.5" style={{ color: 'var(--gp-text-muted)' }}>{t(label)}</p>
         <p className="gp-tabular-nums text-2xl font-semibold" style={{ fontFamily: 'var(--font-display)', color: 'var(--gp-text)' }}>
           {formatted}{suffix}
         </p>

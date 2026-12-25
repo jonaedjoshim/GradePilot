@@ -4,8 +4,10 @@ import {
   UNIVERSITY_TYPES,
 } from "../../data/universityData";
 import { useAcademic } from "../../hooks/useAcademic";
+import { useLanguage } from "../../hooks/useLanguage";
 
 export default function UniversitySelector() {
+  const { t } = useLanguage();
   const { state, dispatch } = useAcademic();
 
   const handleSelect = (university) => {
@@ -22,14 +24,14 @@ export default function UniversitySelector() {
           className="text-base font-semibold"
           style={{ color: "var(--gp-text)" }}
         >
-          Choose Your University
+          {t("Choose Your University")}
         </h2>
 
         <p
           className="mt-1 text-xs sm:text-sm"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          Select your academic system to organize your results correctly.
+          {t("Select your academic system to organize your results correctly.")}
         </p>
       </div>
 
@@ -81,7 +83,7 @@ export default function UniversitySelector() {
                     color: "var(--gp-text)",
                   }}
                 >
-                  {option.label}
+                  {t(option.label)}
                 </p>
 
                 <p
@@ -90,7 +92,7 @@ export default function UniversitySelector() {
                     color: "var(--gp-text-muted)",
                   }}
                 >
-                  {option.description}
+                  {t(option.description)}
                 </p>
               </div>
 
@@ -109,7 +111,7 @@ export default function UniversitySelector() {
       </div>
 
       <p className="mt-4 text-xs" style={{ color: "var(--gp-text-muted)" }}>
-        Your results are saved separately for each university system.
+        {t("Your results are saved separately for each university system.")}
       </p>
     </section>
   );

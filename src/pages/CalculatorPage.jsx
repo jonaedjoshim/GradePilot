@@ -20,6 +20,7 @@ import {
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { useAcademic } from "../hooks/useAcademic";
+import { useLanguage } from "../hooks/useLanguage";
 import { useSession } from "../lib/auth-client";
 import { createAuthLink } from "../lib/auth-redirect";
 import LoginPromptModal from "../components/auth/LoginPromptModal";
@@ -98,6 +99,7 @@ function SectionHeading({ icon: Icon, title, description }) {
 }
 
 function ResultCard({ cgpa, totalCredits }) {
+  const { t } = useLanguage();
   const value = Number.isFinite(Number(cgpa)) ? Number(cgpa) : 0;
 
   const progress = Math.max(0, Math.min(100, (value / 4) * 100));
@@ -110,14 +112,14 @@ function ResultCard({ cgpa, totalCredits }) {
             className="text-xs font-semibold"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Academic Result
+            {t("Academic Result")}
           </p>
 
           <h2
             className="mt-1 text-base font-semibold"
             style={{ color: "var(--gp-text)" }}
           >
-            Current CGPA
+            {t("Current CGPA")}
           </h2>
         </div>
 
@@ -141,7 +143,7 @@ function ResultCard({ cgpa, totalCredits }) {
         </span>
 
         <p className="mt-2 text-xs" style={{ color: "var(--gp-text-muted)" }}>
-          Out of 4.00
+          {t("Out of 4.00")}
         </p>
       </div>
 
@@ -162,7 +164,7 @@ function ResultCard({ cgpa, totalCredits }) {
         className="mt-5 flex justify-between border-t pt-4 text-xs"
         style={{ borderColor: "var(--gp-border)" }}
       >
-        <span style={{ color: "var(--gp-text-muted)" }}>Total Credits</span>
+        <span style={{ color: "var(--gp-text-muted)" }}>{t("Total Credits")}</span>
 
         <strong style={{ color: "var(--gp-text)" }}>{totalCredits}</strong>
       </div>
@@ -171,6 +173,7 @@ function ResultCard({ cgpa, totalCredits }) {
 }
 
 function SummaryCard({ subjects, totalCredits }) {
+  const { t } = useLanguage();
   const valid = subjects.filter(
     (subject) =>
       subject.name?.trim() &&
@@ -195,7 +198,7 @@ function SummaryCard({ subjects, totalCredits }) {
   return (
     <section className="gp-card p-5">
       <h2 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
-        Result Summary
+        {t("Result Summary")}
       </h2>
 
       <div className="mt-5 space-y-4">
@@ -204,7 +207,7 @@ function SummaryCard({ subjects, totalCredits }) {
             key={label}
             className="flex items-center justify-between gap-3 text-sm"
           >
-            <span style={{ color: "var(--gp-text-muted)" }}>{label}</span>
+            <span style={{ color: "var(--gp-text-muted)" }}>{t(label)}</span>
 
             <strong
               style={{
@@ -228,7 +231,7 @@ function SummaryCard({ subjects, totalCredits }) {
           className="cursor-pointer font-semibold"
           style={{ color: "var(--gp-text-secondary)" }}
         >
-          NU grading scale
+          {t("NU grading scale")}
         </summary>
 
         <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5">
@@ -247,6 +250,7 @@ function SummaryCard({ subjects, totalCredits }) {
 }
 
 function GuestSuggestionCard({ cgpa }) {
+  const { t } = useLanguage();
   return (
     <section
       className="relative overflow-hidden rounded-xl border p-5 sm:p-6"
@@ -257,26 +261,25 @@ function GuestSuggestionCard({ cgpa }) {
     >
       <div className="relative z-10">
         <span className="gp-badge gp-badge-primary">
-          Your Next Step
+          {t("Your Next Step")}
         </span>
 
         <h2
           className="mt-4 text-lg font-semibold"
           style={{ color: "var(--gp-text)" }}
         >
-          Want to improve your CGPA?
+          {t("Want to improve your CGPA?")}
         </h2>
 
         <p
           className="mt-3 text-xs leading-relaxed"
           style={{ color: "var(--gp-text-secondary)" }}
         >
-          Your current calculated CGPA is{" "}
+          {t("Your current calculated CGPA is")}{" "}
           <strong style={{ color: "var(--gp-primary)" }}>
             {cgpa.toFixed(2)}
           </strong>
-          . Create a free account to use predictions, improvement
-          simulations, and academic insights.
+          {t(". Create a free account to use predictions, improvement simulations, and academic insights.")}
         </p>
 
         <div className="mt-5 space-y-3">
@@ -296,7 +299,7 @@ function GuestSuggestionCard({ cgpa }) {
                 className="text-xs"
                 style={{ color: "var(--gp-text-secondary)" }}
               >
-                {benefit}
+                {t(benefit)}
               </span>
             </div>
           ))}
@@ -307,7 +310,7 @@ function GuestSuggestionCard({ cgpa }) {
             to={createAuthLink("/register", "/prediction")}
             className="gp-btn gp-btn-primary"
           >
-            See predictions
+            {t("See predictions")}
             <ArrowRight size={16} />
           </Link>
 
@@ -315,7 +318,7 @@ function GuestSuggestionCard({ cgpa }) {
             to={createAuthLink("/login", "/prediction")}
             className="gp-btn gp-btn-secondary"
           >
-            Sign In
+            {t("Sign In")}
           </Link>
         </div>
 
@@ -323,7 +326,7 @@ function GuestSuggestionCard({ cgpa }) {
           className="mt-4 text-[11px]"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          Free to get started. Your current data remains on this device.
+          {t("Free to get started. Your current data remains on this device.")}
         </p>
       </div>
     </section>
@@ -331,6 +334,7 @@ function GuestSuggestionCard({ cgpa }) {
 }
 
 export default function CalculatorPage() {
+  const { t } = useLanguage();
   const { state, dispatch, computed } = useAcademic();
   const { data: session, isPending } = useSession();
 
@@ -356,7 +360,9 @@ export default function CalculatorPage() {
   const universityConfig = getUniversityConfig(university);
 
   const periodLabel =
-    university === UNIVERSITY_TYPES.NATIONAL ? "Year-wise" : "Semester-wise";
+    university === UNIVERSITY_TYPES.NATIONAL
+      ? t("Year-wise")
+      : t("Semester-wise");
 
   const validSubjects = subjects.filter(
     (subject) =>
@@ -415,13 +421,16 @@ export default function CalculatorPage() {
 
     if (subject?.courseCode && subject.grade) {
       const result = await Swal.fire({
-        title: "Remove this graded course?",
-        text: `"${subject.name}" has grade ${subject.grade}. Removing it loses that grade; reloading the syllabus adds it back ungraded.`,
+        title: t("Remove this graded course?"),
+        text: t(
+          '"{name}" has grade {grade}. Removing it loses that grade; reloading the syllabus adds it back ungraded.',
+          { name: subject.name, grade: subject.grade },
+        ),
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#dc2626",
         cancelButtonColor: "#6b6b6b",
-        confirmButtonText: "Remove",
+        confirmButtonText: t("Remove"),
       });
 
       if (!result.isConfirmed) return;
@@ -442,7 +451,7 @@ export default function CalculatorPage() {
       },
     });
 
-    toast.success("Subject added", {
+    toast.success(t("Subject added"), {
       id: "gradepilot-subject",
     });
   };
@@ -462,7 +471,11 @@ export default function CalculatorPage() {
       department: meta?.department ?? "unknown",
     });
 
-    toast.success(`${rows.length} courses loaded — now select your grades`, {
+    toast.success(
+      t("{count} courses loaded — now select your grades", {
+        count: rows.length,
+      }),
+      {
       id: "gradepilot-syllabus-load",
     });
   };
@@ -477,15 +490,15 @@ export default function CalculatorPage() {
     const gradedCount = presetInPeriod.filter((subject) => subject.grade).length;
 
     const result = await Swal.fire({
-      title: `Clear ${period} syllabus courses?`,
-      text: `This removes ${presetInPeriod.length} preset course(s)${
-        gradedCount > 0 ? `, including ${gradedCount} graded course(s)` : ""
-      }. Your custom subjects in this year will stay.`,
+      title: t("Clear {period} syllabus courses?", { period }),
+      text: `${t("This removes {count} preset course(s)", {
+        count: presetInPeriod.length,
+      })}${gradedCount > 0 ? t(", including {count} graded course(s)", { count: gradedCount }) : ""}${t(". Your custom subjects in this year will stay.")}`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc2626",
       cancelButtonColor: "#6b6b6b",
-      confirmButtonText: "Clear courses",
+      confirmButtonText: t("Clear courses"),
     });
 
     if (!result.isConfirmed) return;
@@ -497,26 +510,28 @@ export default function CalculatorPage() {
       ),
     });
 
-    toast.success(`${period} preset courses cleared`, {
+    toast.success(t("{period} preset courses cleared", { period }), {
       id: "gradepilot-clear-year",
     });
   };
 
   const handleReset = async () => {
     const result = await Swal.fire({
-      title: "Reset academic results?",
-      text: `This will clear your ${universityConfig.label} results.`,
+      title: t("Reset academic results?"),
+      text: t("This will clear your {university} results.", {
+          university: universityConfig.label,
+        }),
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#171717",
       cancelButtonColor: "#6b6b6b",
-      confirmButtonText: "Reset results",
+      confirmButtonText: t("Reset results"),
     });
 
     if (result.isConfirmed) {
       dispatch({ type: "RESET" });
 
-      toast.success("Academic results reset", {
+      toast.success(t("Academic results reset"), {
         id: "gradepilot-reset",
       });
     }
@@ -543,9 +558,9 @@ export default function CalculatorPage() {
         })
         .then(() => track("export_pdf")),
       {
-        loading: "Generating PDF...",
-        success: "PDF exported successfully",
-        error: "Could not export PDF",
+        loading: t("Generating PDF..."),
+        success: t("PDF exported successfully"),
+        error: t("Could not export PDF"),
       },
       {
         id: "gradepilot-export",
@@ -568,9 +583,9 @@ export default function CalculatorPage() {
         })
         .then(() => track("export_png")),
       {
-        loading: "Generating image...",
-        success: "Image exported successfully",
-        error: "Could not export image",
+        loading: t("Generating image..."),
+        success: t("Image exported successfully"),
+        error: t("Could not export image"),
       },
       {
         id: "gradepilot-export",
@@ -597,14 +612,14 @@ export default function CalculatorPage() {
               className="text-2xl font-semibold sm:text-[28px]"
               style={{ color: "var(--gp-text)" }}
             >
-              GPA & CGPA Calculator
+              {t("GPA & CGPA Calculator")}
             </h1>
 
             <p
               className="mt-2 text-sm"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Calculate your results using a credit-weighted 4.00 grading scale.
+              {t("Calculate your results using a credit-weighted 4.00 grading scale.")}
             </p>
           </div>
         </header>
@@ -615,14 +630,16 @@ export default function CalculatorPage() {
               <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                 <SectionHeading
                   icon={Layers}
-                  title={`${periodLabel} Results`}
-                  description={`Manage your ${universityConfig.shortLabel} academic results.`}
+                  title={t("{periodLabel} Results", { periodLabel })}
+                  description={t("Manage your {university} academic results.", {
+                    university: universityConfig.shortLabel,
+                  })}
                 />
 
                 <div className="flex flex-wrap items-center gap-2">
                   {hasContent && (
                     <label className="relative">
-                      <span className="sr-only">Search courses by name or code</span>
+                      <span className="sr-only">{t("Search courses by name or code")}</span>
                       <Search
                         size={14}
                         aria-hidden="true"
@@ -633,7 +650,7 @@ export default function CalculatorPage() {
                         type="search"
                         value={searchQuery}
                         onChange={(event) => setSearchQuery(event.target.value)}
-                        placeholder="Search course or code"
+                        placeholder={t("Search course or code")}
                         className="gp-input w-full py-2 pl-8 text-xs sm:w-56"
                       />
                     </label>
@@ -644,7 +661,10 @@ export default function CalculatorPage() {
                       className="gp-tabular-nums text-xs font-semibold"
                       style={{ color: "var(--gp-text-muted)" }}
                     >
-                      {validSubjects.length}/{subjects.length} graded
+                      {t("{graded}/{total} graded", {
+                        graded: validSubjects.length,
+                        total: subjects.length,
+                      })}
                     </span>
                   )}
 
@@ -655,7 +675,7 @@ export default function CalculatorPage() {
                       className="gp-btn gp-btn-secondary"
                     >
                       <BookOpen size={16} />
-                      Change syllabus
+                      {t("Change syllabus")}
                     </button>
                   )}
                 </div>
@@ -667,8 +687,7 @@ export default function CalculatorPage() {
                   style={{ color: "var(--gp-text-muted)" }}
                 >
                   <ShieldCheck size={12} />
-                  Official nu.ac.bd course data · Unofficial, not affiliated with
-                  NU
+                  {t("Official nu.ac.bd course data · Unofficial, not affiliated with NU")}
                 </p>
               )}
 
@@ -692,8 +711,8 @@ export default function CalculatorPage() {
                     style={{ color: "var(--gp-text)" }}
                   >
                     {university === UNIVERSITY_TYPES.NATIONAL
-                      ? "Load your NU syllabus and start grading"
-                      : "Add your first subject"}
+                      ? t("Load your NU syllabus and start grading")
+                      : t("Add your first subject")}
                   </h2>
 
                   <p
@@ -701,8 +720,8 @@ export default function CalculatorPage() {
                     style={{ color: "var(--gp-text-muted)" }}
                   >
                     {university === UNIVERSITY_TYPES.NATIONAL
-                      ? "Pick your department and session — every Honours course loads with its official credits, so all you do is choose grades."
-                      : "Enter your course name, credit and grade. You can add as many subjects per semester as you need."}
+                      ? t("Pick your department and session — every Honours course loads with its official credits, so all you do is choose grades.")
+                      : t("Enter your course name, credit and grade. You can add as many subjects per semester as you need.")}
                   </p>
 
                   {university === UNIVERSITY_TYPES.NATIONAL && (
@@ -723,7 +742,7 @@ export default function CalculatorPage() {
                         className="gp-btn gp-btn-primary w-full sm:w-auto"
                       >
                         <BookOpen size={17} />
-                        Load my syllabus
+                        {t("Load my syllabus")}
                       </button>
                     )}
 
@@ -733,7 +752,7 @@ export default function CalculatorPage() {
                       className="gp-btn gp-btn-secondary w-full sm:w-auto"
                     >
                       <Plus size={17} />
-                      Add subject manually
+                      {t("Add subject manually")}
                     </button>
                   </div>
 
@@ -742,8 +761,7 @@ export default function CalculatorPage() {
                     style={{ color: "var(--gp-text-muted)" }}
                   >
                     <ShieldCheck size={13} />
-                    Official nu.ac.bd course data · Unofficial, not affiliated
-                    with NU
+                    {t("Official nu.ac.bd course data · Unofficial, not affiliated with NU")}
                   </p>
                 </div>
               ) : (
@@ -793,7 +811,7 @@ export default function CalculatorPage() {
                               className="truncate text-sm font-semibold"
                               style={{ color: "var(--gp-text)" }}
                             >
-                              {period}
+                              {t(period)}
                             </span>
 
                             <span
@@ -812,8 +830,15 @@ export default function CalculatorPage() {
                                     : "var(--gp-warning)",
                                 }}
                               >
-                                {progress.graded}/{progress.total} graded ·{" "}
-                                {progress.gradedCredits}/{progress.totalCredits} cr
+                                {t(
+                                  "{graded}/{total} graded · {gradedCredits}/{totalCredits} cr",
+                                  {
+                                    graded: progress.graded,
+                                    total: progress.total,
+                                    gradedCredits: progress.gradedCredits,
+                                    totalCredits: progress.totalCredits,
+                                  },
+                                )}
                               </span>
                             )}
                           </div>
@@ -830,7 +855,7 @@ export default function CalculatorPage() {
                               className="text-[11px]"
                               style={{ color: "var(--gp-text-muted)" }}
                             >
-                              {stats.credits} credits
+                              {t("{credits} credits", { credits: stats.credits })}
                             </p>
                           </div>
                         </button>
@@ -867,7 +892,7 @@ export default function CalculatorPage() {
                                 className="py-4 text-center text-xs"
                                 style={{ color: "var(--gp-text-muted)" }}
                               >
-                                No subjects added to this period.
+                                {t("No subjects added to this period.")}
                               </p>
                             )}
 
@@ -878,7 +903,7 @@ export default function CalculatorPage() {
                                 className="gp-btn gp-btn-secondary w-full sm:w-auto"
                               >
                                 <Plus size={16} />
-                                Add Subject
+                                {t("Add Subject")}
                               </button>
 
                               {progress.total > 0 && (
@@ -889,7 +914,7 @@ export default function CalculatorPage() {
                                     className="gp-btn gp-btn-secondary w-full sm:w-auto"
                                   >
                                     <BookOpen size={16} />
-                                    Change syllabus
+                                    {t("Change syllabus")}
                                   </button>
 
                                   <button
@@ -898,7 +923,7 @@ export default function CalculatorPage() {
                                     className="gp-btn gp-btn-ghost w-full sm:w-auto"
                                     style={{ color: "var(--gp-danger)" }}
                                   >
-                                    Clear this year
+                                    {t("Clear this year")}
                                   </button>
                                 </>
                               )}
@@ -921,8 +946,10 @@ export default function CalculatorPage() {
                         className="py-6 text-center text-sm"
                         style={{ color: "var(--gp-text-muted)" }}
                       >
-                        No course matches “{searchQuery}”. Try a name or a
-                        course code.
+                        {t(
+                          "No course matches “{query}”. Try a name or a course code.",
+                          { query: searchQuery },
+                        )}
                       </p>
                     )}
 
@@ -932,7 +959,7 @@ export default function CalculatorPage() {
                     className="gp-btn gp-btn-secondary"
                   >
                     <RotateCcw size={16} />
-                    Reset All
+                    {t("Reset All")}
                   </button>
                 </div>
               )}
@@ -954,7 +981,7 @@ export default function CalculatorPage() {
                   className="text-sm font-semibold"
                   style={{ color: "var(--gp-text)" }}
                 >
-                  {periodLabel} GPA
+                  {t("{periodLabel} GPA", { periodLabel })}
                 </h2>
 
                 <div className="mt-5 space-y-4">
@@ -971,7 +998,7 @@ export default function CalculatorPage() {
                       <div key={period}>
                         <div className="mb-1.5 flex justify-between text-xs">
                           <span style={{ color: "var(--gp-text-muted)" }}>
-                            {period}
+                            {t(period)}
                           </span>
 
                           <strong style={{ color: getGpaColor(stats.gpa) }}>
@@ -1004,7 +1031,7 @@ export default function CalculatorPage() {
                   className="text-sm font-semibold"
                   style={{ color: "var(--gp-text)" }}
                 >
-                  Export Your Result
+                  {t("Export Your Result")}
                 </h2>
               </div>
 
@@ -1013,8 +1040,8 @@ export default function CalculatorPage() {
                 style={{ color: "var(--gp-text-muted)" }}
               >
                 {isAuthenticated
-                  ? "Download your academic summary."
-                  : "PNG is free. A PDF report needs a free account."}
+                  ? t("Download your academic summary.")
+                  : t("PNG is free. A PDF report needs a free account.")}
               </p>
 
               <div className="mt-5 space-y-3">
@@ -1026,7 +1053,7 @@ export default function CalculatorPage() {
                 >
                   {!isAuthenticated && <LockKeyhole size={16} />}
                   {isAuthenticated && <Download size={17} />}
-                  Export PDF Report
+                  {t("Export PDF Report")}
                 </button>
 
                 <button
@@ -1036,7 +1063,7 @@ export default function CalculatorPage() {
                   className="gp-btn gp-btn-secondary w-full"
                 >
                   <Image size={17} />
-                  Export as PNG
+                  {t("Export as PNG")}
                 </button>
               </div>
 
@@ -1045,7 +1072,7 @@ export default function CalculatorPage() {
                   className="mt-4 text-center text-[11px]"
                   style={{ color: "var(--gp-text-muted)" }}
                 >
-                  Add a free account for PDF reports and cloud sync
+                  {t("Add a free account for PDF reports and cloud sync")}
                 </p>
               )}
             </section>
@@ -1064,7 +1091,7 @@ export default function CalculatorPage() {
                   className="text-sm font-semibold"
                   style={{ color: "var(--gp-text)" }}
                 >
-                  Plan Your Next Result
+                  {t("Plan Your Next Result")}
                 </h3>
               </div>
 
@@ -1072,8 +1099,7 @@ export default function CalculatorPage() {
                 className="mt-3 text-xs leading-relaxed"
                 style={{ color: "var(--gp-text-secondary)" }}
               >
-                Explore how future grades could influence your academic
-                performance.
+                {t("Explore how future grades could influence your academic performance.")}
               </p>
 
               <Link
@@ -1081,7 +1107,7 @@ export default function CalculatorPage() {
                 className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold"
                 style={{ color: "var(--gp-primary)" }}
               >
-                Explore Prediction
+                {t("Explore Prediction")}
                 <ArrowRight size={15} />
               </Link>
             </div>
@@ -1103,7 +1129,7 @@ export default function CalculatorPage() {
                 className="text-[11px]"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Your CGPA
+                {t("Your CGPA")}
               </p>
 
               <p
@@ -1115,7 +1141,7 @@ export default function CalculatorPage() {
                   className="ml-1.5 text-[11px] font-medium"
                   style={{ color: "var(--gp-text-muted)" }}
                 >
-                  · {totalCredits} cr
+                  {t("· {totalCredits} cr", { totalCredits })}
                 </span>
               </p>
             </div>
@@ -1128,7 +1154,7 @@ export default function CalculatorPage() {
                 className="gp-btn gp-btn-secondary px-3 py-2 text-xs"
               >
                 <Image size={15} />
-                PNG
+                {t("PNG")}
               </button>
 
               <button
@@ -1142,7 +1168,7 @@ export default function CalculatorPage() {
                 ) : (
                   <LockKeyhole size={15} />
                 )}
-                PDF
+                {t("PDF")}
               </button>
             </div>
           </div>
@@ -1158,12 +1184,12 @@ export default function CalculatorPage() {
       <LoginPromptModal
         open={Boolean(exportPrompt) && !isAuthenticated}
         onClose={() => setExportPrompt(null)}
-        title="Want to download your PDF result?"
-        description="Sign in to download PDF reports, use CGPA predictions and cloud sync. PNG export stays free."
+        title={t("Want to download your PDF result?")}
+        description={t("Sign in to download PDF reports, use CGPA predictions and cloud sync. PNG export stays free.")}
         benefits={[
-          "Download PDF academic reports",
-          "Keep your data synced across devices",
-          "Access CGPA predictions and simulations",
+          t("Download PDF academic reports"),
+          t("Keep your data synced across devices"),
+          t("Access CGPA predictions and simulations"),
         ]}
         redirect="/calculator"
       />
