@@ -16,6 +16,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useAcademic } from "../hooks/useAcademic";
+import { useLanguage } from "../hooks/useLanguage";
 import { calculateCGPA } from "../lib/calculations";
 import { GRADE_LIST, GRADE_POINTS } from "../data/gradeData";
 import { getUniversityConfig } from "../data/universityData";
@@ -157,6 +158,7 @@ function SubjectCard({
   onToggle,
   onGradeChange,
 }) {
+  const { t } = useLanguage();
   const currentPoints = GRADE_POINTS[subject.grade];
 
   const impact = getSubjectImpact(subject, targetGrade);
@@ -174,7 +176,7 @@ function SubjectCard({
           type="button"
           onClick={() => onToggle(subject.id)}
           aria-pressed={selected}
-          aria-label={`${selected ? "Deselect" : "Select"} ${subject.name}`}
+          aria-label={t(selected ? "Deselect {name}" : "Select {name}", { name: subject.name })}
           className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg border transition-colors"
           style={{
             background: selected ? "var(--gp-primary)" : "var(--gp-surface)",
@@ -201,7 +203,7 @@ function SubjectCard({
                 className="mt-1 text-xs"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                {subject.yearSemester || "Academic subject"}
+                {subject.yearSemester || t("Academic subject")}
               </p>
             </div>
 
@@ -209,7 +211,7 @@ function SubjectCard({
               className="gp-tabular-nums shrink-0 text-xs font-medium"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              {subject.credit} credits
+              {t("{credit} credits", { credit: subject.credit })}
             </span>
           </div>
 
@@ -225,7 +227,7 @@ function SubjectCard({
                 className="text-[11px]"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Current Grade
+                {t("Current Grade")}
               </p>
 
               <p
@@ -242,7 +244,7 @@ function SubjectCard({
                 className="mb-1.5 block text-[11px] font-medium"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Simulated Grade
+                {t("Simulated Grade")}
               </label>
 
               <select
@@ -271,7 +273,7 @@ function SubjectCard({
                   className="mt-1.5 text-[11px]"
                   style={{ color: "var(--gp-text-muted)" }}
                 >
-                  From F, improvement is capped at B.
+                  {t("From F, improvement is capped at B.")}
                 </p>
               )}
             </div>
@@ -283,7 +285,7 @@ function SubjectCard({
                 className="text-xs"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Weighted grade-point gain
+                {t("Weighted grade-point gain")}
               </span>
 
               <span
@@ -301,6 +303,7 @@ function SubjectCard({
 }
 
 function ResultCard({ currentCGPA, improvedCGPA, selectedCount }) {
+  const { t } = useLanguage();
   const difference = improvedCGPA - currentCGPA;
 
   return (
@@ -311,14 +314,14 @@ function ResultCard({ currentCGPA, improvedCGPA, selectedCount }) {
             className="text-xs font-semibold"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Simulation Result
+            {t("Simulation Result")}
           </p>
 
           <h2
             className="mt-1 text-base font-semibold"
             style={{ color: "var(--gp-text)" }}
           >
-            Projected CGPA
+            {t("Projected CGPA")}
           </h2>
         </div>
 
@@ -342,7 +345,7 @@ function ResultCard({ currentCGPA, improvedCGPA, selectedCount }) {
         </p>
 
         <p className="mt-2 text-xs" style={{ color: "var(--gp-text-muted)" }}>
-          Out of 4.00
+          {t("Out of 4.00")}
         </p>
 
         <div
@@ -353,8 +356,9 @@ function ResultCard({ currentCGPA, improvedCGPA, selectedCount }) {
           }}
         >
           <TrendingUp size={14} />
-          {difference > 0 ? "+" : ""}
-          {formatGPA(difference)} CGPA change
+          {t("{change} CGPA change", {
+            change: `${difference > 0 ? "+" : ""}${formatGPA(difference)}`,
+          })}
         </div>
       </div>
 
@@ -384,7 +388,7 @@ function ResultCard({ currentCGPA, improvedCGPA, selectedCount }) {
             key={label}
             className="flex items-center justify-between gap-3 text-xs"
           >
-            <span style={{ color: "var(--gp-text-muted)" }}>{label}</span>
+            <span style={{ color: "var(--gp-text-muted)" }}>{t(label)}</span>
 
             <strong style={{ color: "var(--gp-text)" }}>{value}</strong>
           </div>
@@ -395,6 +399,7 @@ function ResultCard({ currentCGPA, improvedCGPA, selectedCount }) {
 }
 
 export default function ImprovementPage() {
+  const { t } = useLanguage();
   const { state, computed } = useAcademic();
 
   const { subjects, university } = state;
@@ -498,20 +503,20 @@ export default function ImprovementPage() {
             className="text-2xl font-semibold sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
           >
-            Grade Improvement Simulator
+            {t("Grade Improvement Simulator")}
           </h1>
 
           <p
             className="mt-2 max-w-2xl text-sm leading-relaxed"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Explore how better subject grades could influence your overall CGPA.
+            {t("Explore how better subject grades could influence your overall CGPA.")}
           </p>
         </div>
 
         <Link to="/calculator" className="gp-btn gp-btn-secondary self-start">
           <Calculator size={17} />
-          Manage Subjects
+          {t("Manage Subjects")}
         </Link>
       </header>
 
@@ -533,18 +538,14 @@ export default function ImprovementPage() {
             className="text-sm font-semibold"
             style={{ color: "var(--gp-warning)" }}
           >
-            Important: Simulation Only
+            {t("Important: Simulation Only")}
           </h2>
 
           <p
             className="mt-1 text-xs leading-relaxed"
             style={{ color: "var(--gp-text-secondary)" }}
           >
-            This simulator demonstrates mathematical CGPA changes. It does not
-            determine official exam eligibility or guarantee that a grade
-            replacement will be accepted by {universityConfig.label}. Check your
-            institution's current improvement regulations before making academic
-            decisions.
+            {t("This simulator demonstrates mathematical CGPA changes. It does not determine official exam eligibility or guarantee that a grade replacement will be accepted by {university}. Check your institution's current improvement regulations before making academic decisions.", { university: universityConfig.label })}
           </p>
         </div>
       </section>
@@ -552,30 +553,30 @@ export default function ImprovementPage() {
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           icon={GraduationCap}
-          label="Current CGPA"
+          label={t("Current CGPA")}
           value={formatGPA(cgpa)}
-          description="Your recorded academic average"
+          description={t("Your recorded academic average")}
         />
 
         <MetricCard
           icon={BookOpen}
-          label="Recorded Subjects"
+          label={t("Recorded Subjects")}
           value={validSubjects.length}
-          description="Subjects with valid grades"
+          description={t("Subjects with valid grades")}
         />
 
         <MetricCard
           icon={Target}
-          label="Improvable Subjects"
+          label={t("Improvable Subjects")}
           value={improvableSubjects.length}
-          description="Available for hypothetical simulation"
+          description={t("Available for hypothetical simulation")}
         />
 
         <MetricCard
           icon={TrendingUp}
-          label="Weighted Point Gain"
+          label={t("Weighted Point Gain")}
           value={`+${formatGPA(totalImpact)}`}
-          description="Based on selected grade changes"
+          description={t("Based on selected grade changes")}
           color="var(--gp-success)"
         />
       </section>
@@ -593,19 +594,19 @@ export default function ImprovementPage() {
               className="text-sm font-semibold"
               style={{ color: "var(--gp-text)" }}
             >
-              Add your academic results first
+              {t("Add your academic results first")}
             </h2>
 
             <p
               className="mt-1 text-xs"
               style={{ color: "var(--gp-text-muted)" }}
             >
-              Enter your subjects and grades to simulate improvements.
+              {t("Enter your subjects and grades to simulate improvements.")}
             </p>
           </div>
 
           <Link to="/calculator" className="gp-btn gp-btn-primary shrink-0">
-            Open Calculator
+            {t("Open Calculator")}
             <ArrowRight size={16} />
           </Link>
         </section>
@@ -615,8 +616,8 @@ export default function ImprovementPage() {
         <section className="gp-card min-w-0 p-4 sm:p-6">
           <SectionHeading
             icon={SlidersHorizontal}
-            title="Subject Improvement Scenarios"
-            description="Select subjects and assign hypothetical improved grades."
+            title={t("Subject Improvement Scenarios")}
+            description={t("Select subjects and assign hypothetical improved grades.")}
             action={
               <div className="flex flex-wrap gap-2">
                 <button
@@ -626,7 +627,7 @@ export default function ImprovementPage() {
                   className="gp-btn gp-btn-secondary min-h-9 px-3 text-xs"
                 >
                   <CheckCircle2 size={15} />
-                  Select All
+                  {t("Select All")}
                 </button>
 
                 <button
@@ -639,7 +640,7 @@ export default function ImprovementPage() {
                   className="gp-btn gp-btn-ghost min-h-9 px-3 text-xs"
                 >
                   <RotateCcw size={15} />
-                  Clear
+                  {t("Clear")}
                 </button>
               </div>
             }
@@ -656,20 +657,19 @@ export default function ImprovementPage() {
                 className="mt-4 text-sm font-semibold"
                 style={{ color: "var(--gp-text)" }}
               >
-                No improvement scenarios available
+                {t("No improvement scenarios available")}
               </h3>
 
               <p
                 className="mt-2 max-w-sm text-xs leading-relaxed"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Add graded subjects below A+ to explore hypothetical grade
-                improvements.
+                {t("Add graded subjects below A+ to explore hypothetical grade improvements.")}
               </p>
 
               <Link to="/calculator" className="gp-btn gp-btn-secondary mt-5">
                 <Calculator size={16} />
-                Open Calculator
+                {t("Open Calculator")}
               </Link>
             </div>
           ) : (
@@ -698,8 +698,8 @@ export default function ImprovementPage() {
           <section className="gp-card p-5">
             <SectionHeading
               icon={Lightbulb}
-              title="Impact Analysis"
-              description="Understand your simulated improvement."
+              title={t("Impact Analysis")}
+              description={t("Understand your simulated improvement.")}
             />
 
             <div className="mt-5 space-y-4">
@@ -719,7 +719,7 @@ export default function ImprovementPage() {
                   key={label}
                   className="flex items-center justify-between gap-3 text-xs sm:text-sm"
                 >
-                  <span style={{ color: "var(--gp-text-muted)" }}>{label}</span>
+                  <span style={{ color: "var(--gp-text-muted)" }}>{t(label)}</span>
 
                   <strong
                     className="gp-tabular-nums"
@@ -746,7 +746,7 @@ export default function ImprovementPage() {
                 className="text-sm font-semibold"
                 style={{ color: "var(--gp-text)" }}
               >
-                Planning Your Target?
+                {t("Planning Your Target?")}
               </h3>
             </div>
 
@@ -754,8 +754,7 @@ export default function ImprovementPage() {
               className="mt-3 text-xs leading-relaxed"
               style={{ color: "var(--gp-text-secondary)" }}
             >
-              Calculate the GPA required to reach your target CGPA using your
-              remaining credits.
+              {t("Calculate the GPA required to reach your target CGPA using your remaining credits.")}
             </p>
 
             <Link
@@ -763,7 +762,7 @@ export default function ImprovementPage() {
               className="mt-4 inline-flex items-center gap-2 text-xs font-semibold"
               style={{ color: "var(--gp-primary)" }}
             >
-              Explore Predictions
+              {t("Explore Predictions")}
               <ArrowRight size={15} />
             </Link>
           </section>
@@ -787,11 +786,7 @@ export default function ImprovementPage() {
           className="text-xs leading-relaxed"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          Simulated improvements replace the selected subject grades for
-          calculation purposes only. Your original academic records remain
-          unchanged. Actual improvement policies, eligible subjects, grade
-          limits, and transcript treatment depend on your university's official
-          regulations.
+          {t("Simulated improvements replace the selected subject grades for calculation purposes only. Your original academic records remain unchanged. Actual improvement policies, eligible subjects, grade limits, and transcript treatment depend on your university's official regulations.")}
         </p>
       </div>
     </div>

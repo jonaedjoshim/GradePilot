@@ -14,6 +14,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useAcademic } from "../hooks/useAcademic";
+import { useLanguage } from "../hooks/useLanguage";
 import { GRADE_POINTS } from "../data/gradeData";
 import {
   GPATrendChart,
@@ -116,6 +117,7 @@ function SubjectAnalysisCard({
   tone,
   emptyMessage,
 }) {
+  const { t } = useLanguage();
   const colors = {
     success: {
       text: "var(--gp-success)",
@@ -186,8 +188,10 @@ function SubjectAnalysisCard({
                   className="mt-1 text-[11px]"
                   style={{ color: "var(--gp-text-muted)" }}
                 >
-                  {subject.credit} credits ·{" "}
-                  {formatGPA(GRADE_POINTS[subject.grade])} GPA
+                  {t("{credit} credits · {gpa} GPA", {
+                    credit: subject.credit,
+                    gpa: formatGPA(GRADE_POINTS[subject.grade]),
+                  })}
                 </p>
               </div>
 
@@ -280,6 +284,7 @@ function SuggestionCard({ icon: Icon, title, description, tone = "primary" }) {
 }
 
 export default function InsightsPage() {
+  const { t } = useLanguage();
   const { state, computed } = useAcademic();
 
   const { subjects, university } = state;
@@ -315,24 +320,30 @@ export default function InsightsPage() {
       validSubjects.reduce((sum, subject) => sum + Number(subject.credit), 0)
     : 0;
 
-  const periodLabel = university === "national" ? "Year-wise" : "Semester-wise";
+  const periodLabel =
+    university === "national" ? t("Year-wise") : t("Semester-wise");
 
   const suggestions = [];
 
   if (validSubjects.length === 0) {
     suggestions.push({
       icon: BookOpen,
-      title: "Start tracking your subjects",
+      title: t("Start tracking your subjects"),
       description:
+        t(
         "Add your subjects, credits, and grades to see your academic performance insights.",
+      ),
       tone: "primary",
     });
   } else {
     if (failedSubjects.length > 0) {
       suggestions.push({
         icon: AlertTriangle,
-        title: "Prioritize failed subjects",
-        description: `You have ${failedSubjects.length} failed subject(s). Review your university's retake policies and prioritize these courses.`,
+        title: t("Prioritize failed subjects"),
+        description: t(
+          "You have {count} failed subject(s). Review your university's retake policies and prioritize these courses.",
+          { count: failedSubjects.length },
+        ),
         tone: "warning",
       });
     }
@@ -340,8 +351,11 @@ export default function InsightsPage() {
     if (weakSubjects.length > 0) {
       suggestions.push({
         icon: Target,
-        title: "Focus on lower-performing subjects",
-        description: `${weakSubjects.length} subject(s) have grade points below 2.75. Improving performance in higher-credit subjects can have a greater impact on your CGPA.`,
+        title: t("Focus on lower-performing subjects"),
+        description: t(
+          "{count} subject(s) have grade points below 2.75. Improving performance in higher-credit subjects can have a greater impact on your CGPA.",
+          { count: weakSubjects.length },
+        ),
         tone: "warning",
       });
     }
@@ -349,8 +363,11 @@ export default function InsightsPage() {
     if (strongSubjects.length > 0) {
       suggestions.push({
         icon: Award,
-        title: "Maintain your strong performance",
-        description: `You have ${strongSubjects.length} subject(s) with A- or higher. Maintain these strengths while improving weaker areas.`,
+        title: t("Maintain your strong performance"),
+        description: t(
+          "You have {count} subject(s) with A- or higher. Maintain these strengths while improving weaker areas.",
+          { count: strongSubjects.length },
+        ),
         tone: "success",
       });
     }
@@ -358,9 +375,11 @@ export default function InsightsPage() {
     if (weightedGpa < averageGpa) {
       suggestions.push({
         icon: TrendingUp,
-        title: "Pay attention to course credits",
+        title: t("Pay attention to course credits"),
         description:
+          t(
           "Your credit-weighted GPA is lower than your simple average grade point. Higher-credit courses may need additional attention.",
+        ),
         tone: "primary",
       });
     }
@@ -368,9 +387,11 @@ export default function InsightsPage() {
     if (cgpa >= 3.5 && failedSubjects.length === 0) {
       suggestions.push({
         icon: CheckCircle2,
-        title: "Strong overall academic standing",
+        title: t("Strong overall academic standing"),
         description:
+          t(
           "Your current CGPA is at least 3.50. Continue tracking results and planning future academic goals.",
+        ),
         tone: "success",
       });
     }
@@ -378,9 +399,11 @@ export default function InsightsPage() {
     if (suggestions.length === 0) {
       suggestions.push({
         icon: Lightbulb,
-        title: "Keep building consistent results",
+        title: t("Keep building consistent results"),
         description:
+          t(
           "Your academic records show a foundation to build on. Review your course performance regularly and set achievable GPA targets.",
+        ),
         tone: "primary",
       });
     }
@@ -394,115 +417,114 @@ export default function InsightsPage() {
             className="text-2xl font-semibold sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
           >
-            Academic Insights
+            {t("Academic Insights")}
           </h1>
 
           <p
             className="mt-2 max-w-2xl text-sm leading-relaxed"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Understand your academic strengths, identify areas for improvement,
-            and make informed decisions.
+            {t("Understand your academic strengths, identify areas for improvement, and make informed decisions.")}
           </p>
         </div>
 
         <Link to="/calculator" className="gp-btn gp-btn-secondary self-start">
           <Calculator size={17} />
-          Manage Results
+          {t("Manage Results")}
         </Link>
       </header>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           icon={GraduationCap}
-          label="Current CGPA"
+          label={t("Current CGPA")}
           value={formatGPA(cgpa)}
-          description={`${totalCredits} completed credits`}
+          description={t("{credits} completed credits", { credits: totalCredits })}
         />
 
         <MetricCard
           icon={Award}
-          label="Strong Subjects"
+          label={t("Strong Subjects")}
           value={strongSubjects.length}
-          description="A- or higher grades"
+          description={t("A- or higher grades")}
           color="var(--gp-success)"
         />
 
         <MetricCard
           icon={AlertTriangle}
-          label="Needs Attention"
+          label={t("Needs Attention")}
           value={weakSubjects.length}
-          description="Grade point under 2.75"
+          description={t("Grade point under 2.75")}
           color="var(--gp-warning)"
         />
 
         <MetricCard
           icon={Activity}
-          label="Failed Subjects"
+          label={t("Failed Subjects")}
           value={failedSubjects.length}
-          description="Subjects with F grades"
+          description={t("Subjects with F grades")}
           color="var(--gp-danger)"
         />
       </section>
 
       <section className="space-y-5">
         <SectionHeading
-          title="Subject Performance"
-          description="Identify your strongest subjects and areas that need attention."
+          title={t("Subject Performance")}
+          description={t("Identify your strongest subjects and areas that need attention.")}
         />
 
         <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           <SubjectAnalysisCard
             icon={Award}
-            title="Strong Subjects"
-            description="Subjects with A- or higher."
+            title={t("Strong Subjects")}
+            description={t("Subjects with A- or higher.")}
             subjects={strongSubjects}
             tone="success"
-            emptyMessage="No subjects with A- or higher recorded yet."
+            emptyMessage={t("No subjects with A- or higher recorded yet.")}
           />
 
           <SubjectAnalysisCard
             icon={AlertTriangle}
-            title="Needs Attention"
-            description="Subjects with grade points below 2.75."
+            title={t("Needs Attention")}
+            description={t("Subjects with grade points below 2.75.")}
             subjects={weakSubjects}
             tone="warning"
-            emptyMessage="No lower-performing subjects identified."
+            emptyMessage={t("No lower-performing subjects identified.")}
           />
         </div>
       </section>
 
       <section className="space-y-5">
         <SectionHeading
-          title="Academic Visualizations"
-          description="Explore your grades, credits, and academic periods."
+          title={t("Academic Visualizations")}
+          description={t("Explore your grades, credits, and academic periods.")}
         />
 
         <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
           <ChartCard
-            title="Grade Distribution"
-            description="Distribution of grades across recorded subjects."
+            title={t("Grade Distribution")}
+            description={t("Distribution of grades across recorded subjects.")}
           >
             <GradeDistributionChart subjects={validSubjects} />
           </ChartCard>
 
           <ChartCard
-            title={`${periodLabel} Performance`}
-            description="Credit-weighted GPA for each academic period."
+            title={t("{period} Performance", { period: periodLabel })}
+            description={t("Credit-weighted GPA for each academic period.")}
           >
             <YearSemesterChart subjects={validSubjects} />
           </ChartCard>
 
           <ChartCard
-            title="Subject GPA Comparison"
-            description="Subject grade points and running weighted GPA in entry order."
+            title={t("Subject GPA Comparison")}
+            description={t("Subject grade points and running weighted GPA in entry order.")}
           >
             <GPATrendChart subjects={validSubjects} />
           </ChartCard>
 
           <ChartCard
-            title="Credit Distribution"
-            description="Compare credits assigned to individual subjects."
+            title={t("Credit Distribution")}
+            description={t("Compare credits assigned to individual subjects.")}
           >
             <CreditAnalysisChart subjects={validSubjects} />
           </ChartCard>
@@ -511,11 +533,11 @@ export default function InsightsPage() {
 
       <section className="space-y-5">
         <SectionHeading
-          title="Academic Suggestions"
-          description="Personalized recommendations based on your recorded results."
+          title={t("Academic Suggestions")}
+          description={t("Personalized recommendations based on your recorded results.")}
           action={{
             to: "/prediction",
-            label: "Plan Your Target",
+            label: t("Plan Your Target"),
           }}
         />
 
@@ -536,8 +558,7 @@ export default function InsightsPage() {
               className="text-xs leading-relaxed"
               style={{ color: "var(--gp-text-secondary)" }}
             >
-              These suggestions are generated locally using academic calculation
-              rules. They do not require an AI API or Internet connection.
+              {t("These suggestions are generated locally using academic calculation rules. They do not require an AI API or Internet connection.")}
             </p>
           </div>
 
@@ -561,15 +582,14 @@ export default function InsightsPage() {
             className="text-base font-semibold"
             style={{ color: "var(--gp-text)" }}
           >
-            Ready to improve your academic performance?
+            {t("Ready to improve your academic performance?")}
           </h2>
 
           <p
             className="mt-2 text-xs sm:text-sm"
             style={{ color: "var(--gp-text-secondary)" }}
           >
-            Explore hypothetical grade improvements and understand their
-            potential CGPA impact.
+            {t("Explore hypothetical grade improvements and understand their potential CGPA impact.")}
           </p>
         </div>
 
@@ -577,7 +597,7 @@ export default function InsightsPage() {
           to="/improvement"
           className="gp-btn gp-btn-primary shrink-0 self-start sm:self-auto"
         >
-          Explore Improvement
+          {t("Explore Improvement")}
           <ArrowRight size={16} />
         </Link>
       </section>

@@ -1,4 +1,6 @@
 import { useAcademic } from "./useAcademic";
+import { useLanguage } from "./useLanguage";
+import { translate } from "../lib/i18n.js";
 import { GRADE_POINTS } from "../data/gradeData";
 import toast from "react-hot-toast";
 
@@ -7,6 +9,7 @@ import toast from "react-hot-toast";
 // (or the request fails), the local rule-based engine below takes over.
 
 export function useGeminiAI() {
+  const { t, language } = useLanguage();
   const { state, dispatch, computed } = useAcademic();
 
   async function analyzeAcademics() {
@@ -19,7 +22,7 @@ export function useGeminiAI() {
     );
 
     if (validSubjects.length === 0) {
-      toast.error("Add at least one subject before analyzing");
+      toast.error(t("Add at least one subject before analyzing"));
       return;
     }
 
@@ -57,12 +60,12 @@ export function useGeminiAI() {
       }
 
       dispatch({ type: "SET_AI_INSIGHTS", payload: data.result });
-      toast.success("AI analysis complete!");
+      toast.success(t("AI analysis complete!"));
     } catch {
       // Fallback to local engine
-      const result = localAIEngine(payload);
+      const result = localAIEngine(payload, language);
       dispatch({ type: "SET_AI_INSIGHTS", payload: result });
-      toast.success("Analysis complete (local engine)!");
+      toast.success(t("Analysis complete (local engine)!"));
     }
   }
 
@@ -70,13 +73,10 @@ export function useGeminiAI() {
 }
 
 // Local academic intelligence engine (no API required)
-function localAIEngine({
-  currentCGPA,
-  targetCGPA,
-  completedCredits,
-  remainingCredits,
-  subjects,
-}) {
+function localAIEngine(
+  { currentCGPA, targetCGPA, completedCredits, remainingCredits, subjects },
+  language,
+) {
   const weakAreas = subjects.filter((s) => s.gpa < 2.75).map((s) => s.name);
   const strongSubjects = subjects
     .filter((s) => s.gpa >= 3.5)
@@ -108,32 +108,36 @@ function localAIEngine({
   const suggestions = [];
   if (hasF)
     suggestions.push(
-      "Retake failed subjects to recover GPA points immediately.",
+      translate(language, "Retake failed subjects to recover GPA points immediately."),
     );
   if (weakAreas.length > 0)
     suggestions.push(
-      `Focus study time on: ${weakAreas.slice(0, 3).join(", ")}.`,
+      translate(language, "Focus study time on: {subjects}.", {
+        subjects: weakAreas.slice(0, 3).join(", "),
+      }),
     );
   if (gap > 0.5)
-    suggestions.push("Consider enrolling in extra credit hours this semester.");
+    suggestions.push(translate(language, "Consider enrolling in extra credit hours this semester."));
   if (strongSubjects.length > 0)
     suggestions.push(
-      `Maintain performance in: ${strongSubjects.slice(0, 2).join(", ")}.`,
+      translate(language, "Maintain performance in: {subjects}.", {
+        subjects: strongSubjects.slice(0, 2).join(", "),
+      }),
     );
   if (avgGpa < 3.0)
     suggestions.push(
-      "Seek academic counseling for a personalized improvement plan.",
+      translate(language, "Seek academic counseling for a personalized improvement plan."),
     );
-  suggestions.push("Set weekly study goals and track progress consistently.");
+  suggestions.push(translate(language, "Set weekly study goals and track progress consistently."));
 
   const verdict =
     gap <= 0
-      ? "You have already achieved your target CGPA. Maintain consistency."
+      ? translate(language, "You have already achieved your target CGPA. Maintain consistency.")
       : status === "Very Hard"
-        ? "Target is very ambitious. Significant improvement needed in remaining semesters."
+        ? translate(language, "Target is very ambitious. Significant improvement needed in remaining semesters.")
         : status === "Hard"
-          ? "Target is achievable with consistent high performance."
-          : `Target is realistic. Stay focused and maintain discipline.`;
+          ? translate(language, "Target is achievable with consistent high performance.")
+          : translate(language, "Target is realistic. Stay focused and maintain discipline.");
 
   return {
     status,

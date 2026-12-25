@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, CheckCircle, TrendingUp, Lightbulb, Activity } from 'lucide-react';
+import { useLanguage } from '../../hooks/useLanguage';
 
 const RISK_CONFIG = {
   Low:    { color: 'var(--gp-success)', bg: 'var(--gp-success-bg)', border: 'color-mix(in srgb, var(--gp-success) 45%, transparent)', icon: CheckCircle,   label: 'Low Risk' },
@@ -8,6 +9,8 @@ const RISK_CONFIG = {
 };
 
 export default function AIInsightCard({ insights, loading }) {
+  const { t } = useLanguage();
+
   if (loading) {
     return (
       <div className="gp-card p-8">
@@ -20,7 +23,7 @@ export default function AIInsightCard({ insights, loading }) {
               <div key={i} className="h-3 rounded-full animate-pulse" style={{ width: `${w}%`, background: 'var(--gp-surface-2)' }} />
             ))}
           </div>
-          <p className="text-sm font-medium" style={{ color: 'var(--gp-text-muted)' }}>Analyzing your academic profile…</p>
+          <p className="text-sm font-medium" style={{ color: 'var(--gp-text-muted)' }}>{t("Analyzing your academic profile…")}</p>
         </div>
       </div>
     );
@@ -32,9 +35,9 @@ export default function AIInsightCard({ insights, loading }) {
         <div className="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ background: 'var(--gp-primary-bg)' }}>
           <TrendingUp size={28} color="var(--gp-primary)" />
         </div>
-        <p className="font-semibold text-sm mb-1" style={{ color: 'var(--gp-text)' }}>No Analysis Yet</p>
+        <p className="font-semibold text-sm mb-1" style={{ color: 'var(--gp-text)' }}>{t("No Analysis Yet")}</p>
         <p className="text-xs" style={{ color: 'var(--gp-text-muted)' }}>
-          Run AI Analysis to get personalized academic insights and recommendations.
+          {t("Run AI Analysis to get personalized academic insights and recommendations.")}
         </p>
       </div>
     );
@@ -59,14 +62,14 @@ export default function AIInsightCard({ insights, loading }) {
               <TrendingUp size={20} color="var(--gp-on-primary)" />
             </div>
             <div>
-              <p className="font-semibold text-sm" style={{ color: 'var(--gp-on-primary)' }}>AI Academic Analysis</p>
-              <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--gp-on-primary) 70%, transparent)' }}>Powered by Academic Intelligence Engine</p>
+              <p className="font-semibold text-sm" style={{ color: 'var(--gp-on-primary)' }}>{t("AI Academic Analysis")}</p>
+              <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--gp-on-primary) 70%, transparent)' }}>{t("Powered by Academic Intelligence Engine")}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold self-start sm:self-auto"
             style={{ background: risk.bg, color: risk.color, border: `1px solid ${risk.border}` }}>
             <RiskIcon size={12} />
-            {risk.label}
+            {t(risk.label)}
           </div>
         </div>
 
@@ -74,9 +77,9 @@ export default function AIInsightCard({ insights, loading }) {
           {/* Stats Row - BUG FIX: grid-cols-3 was too cramped on small mobile */}
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {[
-              { label: 'Status', value: insights.status, icon: Activity, color: 'var(--gp-primary)', bg: 'var(--gp-primary-bg)' },
-              { label: 'Required GPA', value: insights.requiredGPA?.toFixed(2) || '—', icon: TrendingUp, color: 'var(--gp-success)', bg: 'var(--gp-success-bg)' },
-              { label: 'Risk Level', value: insights.riskLevel, icon: RiskIcon, color: risk.color, bg: risk.bg },
+              { label: t('Status'), value: insights.status ? t(insights.status) : insights.status, icon: Activity, color: 'var(--gp-primary)', bg: 'var(--gp-primary-bg)' },
+              { label: t('Required GPA'), value: insights.requiredGPA?.toFixed(2) || '—', icon: TrendingUp, color: 'var(--gp-success)', bg: 'var(--gp-success-bg)' },
+              { label: t('Risk Level'), value: insights.riskLevel ? t(insights.riskLevel) : insights.riskLevel, icon: RiskIcon, color: risk.color, bg: risk.bg },
             ].map(({ label, value, icon: Icon, color, bg }) => (
               <div key={label} className="rounded-xl p-2 sm:p-3 text-center" style={{ background: bg }}>
                 <Icon size={14} color={color} className="mx-auto mb-1" />
@@ -89,7 +92,7 @@ export default function AIInsightCard({ insights, loading }) {
           {/* Verdict */}
           <div className="rounded-xl p-4" style={{ background: 'var(--gp-surface-2)' }}>
             <p className="text-xs font-semibold mb-1.5 flex items-center gap-1.5" style={{ color: 'var(--gp-text)' }}>
-              <CheckCircle size={13} color="var(--gp-primary)" /> Verdict
+              <CheckCircle size={13} color="var(--gp-primary)" /> {t('Verdict')}
             </p>
             <p className="text-sm leading-relaxed" style={{ color: 'var(--gp-text)' }}>{insights.verdict}</p>
           </div>
@@ -98,7 +101,7 @@ export default function AIInsightCard({ insights, loading }) {
           {insights.weakAreas?.length > 0 && (
             <div>
               <p className="text-xs font-semibold mb-2 flex items-center gap-1.5" style={{ color: 'var(--gp-text)' }}>
-                <AlertTriangle size={13} color="var(--gp-warning)" /> Weak Areas
+                <AlertTriangle size={13} color="var(--gp-warning)" /> {t('Weak Areas')}
               </p>
               <div className="flex flex-wrap gap-2">
                 {insights.weakAreas.map((area, i) => (
@@ -114,7 +117,7 @@ export default function AIInsightCard({ insights, loading }) {
           {insights.suggestions?.length > 0 && (
             <div>
               <p className="text-xs font-semibold mb-2 flex items-center gap-1.5" style={{ color: 'var(--gp-text)' }}>
-                <Lightbulb size={13} color="var(--gp-primary)" /> Recommendations
+                <Lightbulb size={13} color="var(--gp-primary)" /> {t('Recommendations')}
               </p>
               <div className="space-y-2">
                 {insights.suggestions.map((s, i) => (

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { useAcademic } from "../hooks/useAcademic";
+import { useLanguage } from "../hooks/useLanguage";
 import {
   calculateRequiredGPA,
   getPredictionDifficulty,
@@ -80,6 +81,7 @@ function MetricCard({ label, value, description, icon: Icon }) {
 }
 
 export default function PredictionPage() {
+  const { t } = useLanguage();
   const { state, dispatch, computed } = useAcademic();
 
   const { cgpa, totalCredits } = computed;
@@ -173,21 +175,20 @@ export default function PredictionPage() {
             className="text-2xl font-semibold sm:text-[28px]"
             style={{ color: "var(--gp-text)" }}
           >
-            CGPA Prediction Engine
+            {t("CGPA Prediction Engine")}
           </h1>
 
           <p
             className="mt-2 max-w-2xl text-sm leading-relaxed"
             style={{ color: "var(--gp-text-muted)" }}
           >
-            Explore future academic outcomes and calculate the GPA required to
-            reach your target.
+            {t("Explore future academic outcomes and calculate the GPA required to reach your target.")}
           </p>
         </div>
 
         <Link to="/calculator" className="gp-btn gp-btn-secondary self-start">
           <Calculator size={17} />
-          Edit Academic Data
+          {t("Edit Academic Data")}
         </Link>
       </header>
 
@@ -211,21 +212,20 @@ export default function PredictionPage() {
                 className="text-sm font-semibold"
                 style={{ color: "var(--gp-text)" }}
               >
-                Start with your academic results
+                {t("Start with your academic results")}
               </h2>
 
               <p
                 className="mt-1 text-xs leading-relaxed"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Add your completed credits and grades for a meaningful
-                prediction.
+                {t("Add your completed credits and grades for a meaningful prediction.")}
               </p>
             </div>
           </div>
 
           <Link to="/calculator" className="gp-btn gp-btn-primary shrink-0">
-            Open Calculator
+            {t("Open Calculator")}
             <ArrowRight size={16} />
           </Link>
         </div>
@@ -233,29 +233,35 @@ export default function PredictionPage() {
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricCard
-          label="Current CGPA"
+          label={t("Current CGPA")}
           value={formatGPA(cgpa)}
           description={
             failedSubjects.length > 0
               ? fImprovementGrade === "F"
-                ? "Based on your actual grades (F subjects unchanged)"
-                : `Prediction assumes F subjects improve to ${fImprovementGrade} (max): ${formatGPA(baseCGPA)}`
-              : "Your existing academic average"
+                ? t("Based on your actual grades (F subjects unchanged)")
+                : t("Prediction assumes F subjects improve to {grade} (max): {value}", {
+                    grade: fImprovementGrade,
+                    value: formatGPA(baseCGPA),
+                  })
+              : t("Your existing academic average")
           }
           icon={GraduationCap}
         />
 
         <MetricCard
-          label="Completed Credits"
+          label={t("Completed Credits")}
           value={totalCredits}
-          description="Credits included in your CGPA"
+          description={t("Credits included in your CGPA")}
           icon={BookOpen}
         />
 
         <MetricCard
-          label="Remaining Credits"
+          label={t("Remaining Credits")}
           value={autoRemainingCredits}
-          description={`${loadedTotalCredits} loaded − ${totalCredits} completed`}
+          description={t("{loaded} loaded − {completed} completed", {
+            loaded: loadedTotalCredits,
+            completed: totalCredits,
+          })}
           icon={Target}
         />
       </section>
@@ -264,8 +270,8 @@ export default function PredictionPage() {
         <div className="gp-card min-w-0 p-5 sm:p-6">
           <SectionHeading
             icon={TrendingUp}
-            title="What-If Simulator"
-            description="See how upcoming results may change your CGPA."
+            title={t("What-If Simulator")}
+            description={t("See how upcoming results may change your CGPA.")}
           />
 
           <div className="mt-7 space-y-7">
@@ -276,7 +282,7 @@ export default function PredictionPage() {
                   className="text-xs font-medium"
                   style={{ color: "var(--gp-text-secondary)" }}
                 >
-                  Expected GPA
+                  {t("Expected GPA")}
                 </label>
 
                 <span
@@ -314,7 +320,7 @@ export default function PredictionPage() {
                   className="text-xs font-medium"
                   style={{ color: "var(--gp-text-secondary)" }}
                 >
-                  Upcoming Credits
+                  {t("Upcoming Credits")}
                 </label>
 
                 <span
@@ -342,8 +348,8 @@ export default function PredictionPage() {
                 className="mt-2 flex justify-between text-[11px]"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                <span>1 credit</span>
-                <span>40 credits</span>
+                <span>{t("1 credit")}</span>
+                <span>{t("40 credits")}</span>
               </div>
             </div>
 
@@ -354,7 +360,7 @@ export default function PredictionPage() {
                   className="text-xs font-medium"
                   style={{ color: "var(--gp-text-secondary)" }}
                 >
-                  If F subjects improve to
+                  {t("If F subjects improve to")}
                 </label>
 
                 <select
@@ -366,7 +372,7 @@ export default function PredictionPage() {
                   {F_IMPROVEMENT_OPTIONS.map((grade) => (
                     <option key={grade} value={grade}>
                       {grade === "F"
-                        ? "F — no improvement"
+                        ? t("F — no improvement")
                         : `${grade} · ${GRADE_POINTS[grade].toFixed(2)}`}
                     </option>
                   ))}
@@ -376,7 +382,7 @@ export default function PredictionPage() {
                   className="mt-1.5 text-[11px]"
                   style={{ color: "var(--gp-text-muted)" }}
                 >
-                  NU caps improvement from F at B.
+                  {t("NU caps improvement from F at B.")}
                 </p>
               </div>
             )}
@@ -392,7 +398,7 @@ export default function PredictionPage() {
                 className="text-xs font-semibold"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Predicted CGPA
+                {t("Predicted CGPA")}
               </p>
 
               <p
@@ -412,8 +418,9 @@ export default function PredictionPage() {
                         : "var(--gp-danger)",
                   }}
                 >
-                  {prediction.change > 0 ? "+" : ""}
-                  {prediction.change.toFixed(2)} CGPA change
+                  {t("{change} CGPA change", {
+                    change: `${prediction.change > 0 ? "+" : ""}${prediction.change.toFixed(2)}`,
+                  })}
                 </p>
               )}
 
@@ -421,7 +428,7 @@ export default function PredictionPage() {
                 className="mt-2 text-[11px]"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Based on {prediction?.totalCredits ?? 0} total credits
+                {t("Based on {credits} total credits", { credits: prediction?.totalCredits ?? 0 })}
               </p>
 
               {failedSubjects.length > 0 &&
@@ -430,8 +437,10 @@ export default function PredictionPage() {
                     className="mt-1 text-[11px]"
                     style={{ color: "var(--gp-text-muted)" }}
                   >
-                    Assumes {failedSubjects.length} F subject(s) improve to{" "}
-                    {fImprovementGrade} (the NU maximum from F is B).
+                    {t("Assumes {count} F subject(s) improve to {grade} (the NU maximum from F is B).", {
+                      count: failedSubjects.length,
+                      grade: fImprovementGrade,
+                    })}
                   </p>
                 )}
             </div>
@@ -441,14 +450,14 @@ export default function PredictionPage() {
         <div className="gp-card min-w-0 p-5 sm:p-6">
           <SectionHeading
             icon={Target}
-            title="Target CGPA Analysis"
-            description="Calculate the average GPA required for your goal."
+            title={t("Target CGPA Analysis")}
+            description={t("Calculate the average GPA required for your goal.")}
           />
 
           <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="target-cgpa" className="gp-label">
-                Target CGPA
+                {t("Target CGPA")}
               </label>
 
               <input
@@ -457,7 +466,7 @@ export default function PredictionPage() {
                 min="0"
                 max="4"
                 step="0.01"
-                placeholder="e.g. 3.50"
+                placeholder={t("e.g. 3.50")}
                 value={targetCGPA}
                 onChange={(event) =>
                   dispatch({
@@ -471,7 +480,7 @@ export default function PredictionPage() {
 
             <div>
               <label htmlFor="remaining-credits" className="gp-label">
-                Remaining Credits
+                {t("Remaining Credits")}
               </label>
 
               <input
@@ -481,8 +490,8 @@ export default function PredictionPage() {
                 step="1"
                 placeholder={
                   autoRemainingCredits > 0
-                    ? `Auto: ${autoRemainingCredits}`
-                    : "e.g. 60"
+                    ? t("Auto: {credits}", { credits: autoRemainingCredits })
+                    : t("e.g. 60")
                 }
                 value={remainingCredits}
                 onChange={(event) =>
@@ -499,8 +508,10 @@ export default function PredictionPage() {
                   className="mt-1.5 text-[11px]"
                   style={{ color: "var(--gp-text-muted)" }}
                 >
-                  Auto from loaded courses: {loadedTotalCredits} total −{" "}
-                  {totalCredits} completed. Type to override.
+                  {t("Auto from loaded courses: {loaded} total − {completed} completed. Type to override.", {
+                    loaded: loadedTotalCredits,
+                    completed: totalCredits,
+                  })}
                 </p>
               )}
             </div>
@@ -520,7 +531,7 @@ export default function PredictionPage() {
                     className="text-sm font-medium"
                     style={{ color: "var(--gp-text-muted)" }}
                   >
-                    Required Average GPA
+                    {t("Required Average GPA")}
                   </span>
 
                   <span
@@ -561,7 +572,7 @@ export default function PredictionPage() {
                       color: toneColors[difficulty.tone],
                     }}
                   >
-                    {difficulty.label}
+                    {t(difficulty.label)}
                   </span>
                 </div>
               </div>
@@ -577,7 +588,7 @@ export default function PredictionPage() {
                     className="text-[11px]"
                     style={{ color: "var(--gp-text-muted)" }}
                   >
-                    Maximum Possible CGPA
+                    {t("Maximum Possible CGPA")}
                   </p>
 
                   <p
@@ -598,7 +609,7 @@ export default function PredictionPage() {
                     className="text-[11px]"
                     style={{ color: "var(--gp-text-muted)" }}
                   >
-                    Minimum Possible CGPA
+                    {t("Minimum Possible CGPA")}
                   </p>
 
                   <p
@@ -621,9 +632,7 @@ export default function PredictionPage() {
                   <TriangleAlert size={17} className="shrink-0" />
 
                   <p>
-                    Your target cannot be reached with the remaining credits on
-                    a 4.00 scale. Consider adjusting your target or reviewing
-                    your academic improvement options.
+                    {t("Your target cannot be reached with the remaining credits on a 4.00 scale. Consider adjusting your target or reviewing your academic improvement options.")}
                   </p>
                 </div>
               )}
@@ -639,9 +648,7 @@ export default function PredictionPage() {
                   <CheckCircle2 size={17} className="shrink-0" />
 
                   <p>
-                    Your target is mathematically achievable based on the
-                    remaining credits. Actual results will depend on your
-                    grades.
+                    {t("Your target is mathematically achievable based on the remaining credits. Actual results will depend on your grades.")}
                   </p>
                 </div>
               )}
@@ -659,15 +666,14 @@ export default function PredictionPage() {
                 className="mt-3 text-sm font-semibold"
                 style={{ color: "var(--gp-text)" }}
               >
-                Set your academic goal
+                {t("Set your academic goal")}
               </p>
 
               <p
                 className="mt-2 max-w-xs text-xs"
                 style={{ color: "var(--gp-text-muted)" }}
               >
-                Enter a target CGPA — remaining credits auto-fill from your
-                loaded courses.
+                {t("Enter a target CGPA — remaining credits auto-fill from your loaded courses.")}
               </p>
             </div>
           )}
@@ -691,9 +697,7 @@ export default function PredictionPage() {
           className="text-xs leading-relaxed"
           style={{ color: "var(--gp-text-muted)" }}
         >
-          Predictions are mathematical estimates based on completed credits,
-          expected grades, and the 4.00 grading scale. They are not guaranteed
-          academic outcomes.
+          {t("Predictions are mathematical estimates based on completed credits, expected grades, and the 4.00 grading scale. They are not guaranteed academic outcomes.")}
         </p>
       </div>
     </div>
