@@ -163,6 +163,13 @@ export const NU_DEPARTMENTS = [
     faculty: "social-science",
     sessions: ["2024-2025", "2013-2014"],
   },
+  {
+    slug: "library-and-information-science",
+    title: "Library & Information Science",
+    programme: "bss-honours",
+    faculty: "social-science",
+    sessions: ["2024-2025", "2013-2014"],
+  },
 ];
 
 const LOADERS = {
@@ -215,6 +222,10 @@ const LOADERS = {
     import("./departments/anthropology/2024-2025.js"),
   "anthropology/2013-2014": () =>
     import("./departments/anthropology/2013-2014.js"),
+  "library-and-information-science/2024-2025": () =>
+    import("./departments/library-and-information-science/2024-2025.js"),
+  "library-and-information-science/2013-2014": () =>
+    import("./departments/library-and-information-science/2013-2014.js"),
 };
 
 export function isValidNuDepartment(slug) {
