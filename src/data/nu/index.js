@@ -135,6 +135,13 @@ export const NU_DEPARTMENTS = [
     faculty: "social-science",
     sessions: ["2024-2025", "2013-2014"],
   },
+  {
+    slug: "political-science",
+    title: "Political Science",
+    programme: "bss-honours",
+    faculty: "social-science",
+    sessions: ["2024-2025", "2013-2014"],
+  },
 ];
 
 const LOADERS = {
@@ -175,6 +182,10 @@ const LOADERS = {
   "pali/2024-2025": () => import("./departments/pali/2024-2025.js"),
   "economics/2024-2025": () => import("./departments/economics/2024-2025.js"),
   "economics/2013-2014": () => import("./departments/economics/2013-2014.js"),
+  "political-science/2024-2025": () =>
+    import("./departments/political-science/2024-2025.js"),
+  "political-science/2013-2014": () =>
+    import("./departments/political-science/2013-2014.js"),
 };
 
 export function isValidNuDepartment(slug) {
