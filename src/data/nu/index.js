@@ -156,6 +156,13 @@ export const NU_DEPARTMENTS = [
     faculty: "social-science",
     sessions: ["2024-2025", "2013-2014"],
   },
+  {
+    slug: "anthropology",
+    title: "Anthropology",
+    programme: "bss-honours",
+    faculty: "social-science",
+    sessions: ["2024-2025", "2013-2014"],
+  },
 ];
 
 const LOADERS = {
@@ -204,6 +211,10 @@ const LOADERS = {
   "sociology/2013-2014": () => import("./departments/sociology/2013-2014.js"),
   "social-work/2024-2025": () => import("./departments/social-work/2024-2025.js"),
   "social-work/2013-2014": () => import("./departments/social-work/2013-2014.js"),
+  "anthropology/2024-2025": () =>
+    import("./departments/anthropology/2024-2025.js"),
+  "anthropology/2013-2014": () =>
+    import("./departments/anthropology/2013-2014.js"),
 };
 
 export function isValidNuDepartment(slug) {
