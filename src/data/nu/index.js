@@ -226,6 +226,13 @@ export const NU_DEPARTMENTS = [
     faculty: "life-earth",
     sessions: ["2024-2025"],
   },
+  {
+    slug: "geography-and-environmental-studies",
+    title: "Geography & Environmental Studies",
+    programme: "bsc-honours",
+    faculty: "life-earth",
+    sessions: ["2024-2025", "2013-2014"],
+  },
 ];
 
 const LOADERS = {
@@ -303,6 +310,10 @@ const LOADERS = {
   "zoology/2024-2025": () => import("./departments/zoology/2024-2025.js"),
   "zoology/2013-2014": () => import("./departments/zoology/2013-2014.js"),
   "psychology/2024-2025": () => import("./departments/psychology/2024-2025.js"),
+  "geography-and-environmental-studies/2024-2025": () =>
+    import("./departments/geography-and-environmental-studies/2024-2025.js"),
+  "geography-and-environmental-studies/2013-2014": () =>
+    import("./departments/geography-and-environmental-studies/2013-2014.js"),
 };
 
 export function isValidNuDepartment(slug) {
