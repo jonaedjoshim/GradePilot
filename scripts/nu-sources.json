@@ -1041,6 +1041,38 @@
           }
         }
       }
+    },
+    "computer-science": {
+      "title": "Computer Science",
+      "programme": "bsc-honours",
+      "sessions": {
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Computer Science-1st Year.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Computer Science-2nd Year.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Computer Science-3rd Year.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Computer Science-4th Year.doc"
+          }
+        }
+      }
     }
   }
 }

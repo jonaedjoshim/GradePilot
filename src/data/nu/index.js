@@ -198,6 +198,13 @@ export const NU_DEPARTMENTS = [
     faculty: "science",
     sessions: ["2024-2025", "2013-2014"],
   },
+  {
+    slug: "computer-science",
+    title: "Computer Science",
+    programme: "bsc-honours",
+    faculty: "science",
+    sessions: ["2013-2014"],
+  },
 ];
 
 const LOADERS = {
@@ -268,6 +275,8 @@ const LOADERS = {
     import("./departments/biochemistry/2024-2025.js"),
   "biochemistry/2013-2014": () =>
     import("./departments/biochemistry/2013-2014.js"),
+  "computer-science/2013-2014": () =>
+    import("./departments/computer-science/2013-2014.js"),
 };
 
 export function isValidNuDepartment(slug) {
