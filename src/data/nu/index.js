@@ -170,6 +170,13 @@ export const NU_DEPARTMENTS = [
     faculty: "social-science",
     sessions: ["2024-2025", "2013-2014"],
   },
+  {
+    slug: "home-economics",
+    title: "Home Economics",
+    programme: "bsc-honours",
+    faculty: "life-earth",
+    sessions: ["2024-2025", "2013-2014"],
+  },
 ];
 
 const LOADERS = {
@@ -226,6 +233,10 @@ const LOADERS = {
     import("./departments/library-and-information-science/2024-2025.js"),
   "library-and-information-science/2013-2014": () =>
     import("./departments/library-and-information-science/2013-2014.js"),
+  "home-economics/2024-2025": () =>
+    import("./departments/home-economics/2024-2025.js"),
+  "home-economics/2013-2014": () =>
+    import("./departments/home-economics/2013-2014.js"),
 };
 
 export function isValidNuDepartment(slug) {
