@@ -141,6 +141,73 @@ test("expandPreset rejects unknown years, packages, and over-selection", async (
   assert.throws(() => expandPreset(null), /requires a syllabus dataset/);
 });
 
+test("expandPreset expands only the chosen exclusive group", () => {
+  const course = (code) => ({
+    code,
+    title: `Course ${code}`,
+    credits: 4,
+    type: "core",
+  });
+  const dataset = {
+    department: "test-dept",
+    session: "2024-2025",
+    years: {
+      "1st Year": {
+        courses: [course("100001")],
+        optionGroups: [],
+        exclusiveOptionGroups: [
+          {
+            id: "group-a",
+            label: "Group-A (Any Two)",
+            choose: 2,
+            packages: [
+              { id: "a1", label: "A1", courses: [course("100101")] },
+              { id: "a2", label: "A2", courses: [course("100102")] },
+            ],
+          },
+          {
+            id: "group-b",
+            label: "Group-B (Any One)",
+            choose: 1,
+            packages: [
+              { id: "b1", label: "B1", courses: [course("100201")] },
+              { id: "b2", label: "B2", courses: [course("100202")] },
+            ],
+          },
+        ],
+      },
+    },
+  };
+
+  const rows = expandPreset(
+    dataset,
+    {
+      years: ["1st Year"],
+      selectedPackages: { "group-b": ["b2"] },
+      selectedExclusiveGroups: ["group-b"],
+    },
+    createIdFactory(),
+  );
+  assert.deepEqual(
+    rows.map((row) => row.courseCode),
+    ["100001", "100202"],
+  );
+
+  assert.throws(
+    () =>
+      expandPreset(
+        dataset,
+        {
+          years: ["1st Year"],
+          selectedPackages: { "group-b": ["b2"] },
+          selectedExclusiveGroups: ["group-a", "group-b"],
+        },
+        createIdFactory(),
+      ),
+    /At most one exclusive group/,
+  );
+});
+
 test("mergePreset preserves grades by courseCode and keeps custom subjects", async () => {
   const dataset = await loadSyllabus("physics", "2024-2025");
   const incoming = expandPreset(

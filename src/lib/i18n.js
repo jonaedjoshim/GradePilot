@@ -557,6 +557,8 @@ const BN_TRANSLATIONS = {
   "Coming soon": "শীঘ্রই আসছে",
   "1. Faculty & department": "1. অনুষদ ও ডিপার্টমেন্ট",
   "Select faculty first": "আগে অনুষদ সিলেক্ট করো",
+  "Use this group": "এই গ্রুপটি নাও",
+  "Selected group": "নির্বাচিত গ্রুপ",
   "Close syllabus loader": "সিলেবাস লোডার বন্ধ করো",
   "Pick your department and years — courses will be added ungraded, you only select grades.": "তোমার ডিপার্টমেন্ট আর বছর বেছে নাও — কোর্স গ্রেড ছাড়াই যোগ হবে, তুমি শুধু গ্রেড সিলেক্ট করবে।",
   Close: "বন্ধ করো",

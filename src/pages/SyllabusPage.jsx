@@ -66,7 +66,10 @@ function formatDate(value) {
 }
 
 function countOptionCourses(yearData) {
-  return (yearData.optionGroups ?? []).reduce(
+  return [
+    ...(yearData.optionGroups ?? []),
+    ...(yearData.exclusiveOptionGroups ?? []),
+  ].reduce(
     (sum, group) =>
       sum +
       group.packages.reduce(

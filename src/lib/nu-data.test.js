@@ -78,7 +78,8 @@ function assertValidYearDataset(department, session, dataset) {
     let expectedMax = expectedMin;
 
     const groupIds = new Set();
-    for (const group of year.optionGroups) {
+
+    const validateGroup = (group) => {
       assert.ok(!groupIds.has(group.id), `${context}: duplicate option group ${group.id}`);
       groupIds.add(group.id);
       assert.ok(group.label.trim().length > 0, `${context}/${group.id}: label must not be empty`);
@@ -107,8 +108,31 @@ function assertValidYearDataset(department, session, dataset) {
       }
 
       packageSums.sort((a, b) => a - b);
-      expectedMin += packageSums.slice(0, group.choose).reduce((sum, n) => sum + n, 0);
-      expectedMax += packageSums.slice(-group.choose).reduce((sum, n) => sum + n, 0);
+      return {
+        min: packageSums.slice(0, group.choose).reduce((sum, n) => sum + n, 0),
+        max: packageSums.slice(-group.choose).reduce((sum, n) => sum + n, 0),
+      };
+    };
+
+    for (const group of year.optionGroups) {
+      const range = validateGroup(group);
+      expectedMin += range.min;
+      expectedMax += range.max;
+    }
+
+    // Exclusive groups are alternatives: exactly one group is taken, so the
+    // range contribution is the min/max across the alternative groups.
+    const exclusiveGroups = year.exclusiveOptionGroups ?? [];
+    if (exclusiveGroups.length > 0) {
+      let exclusiveMin = Infinity;
+      let exclusiveMax = 0;
+      for (const group of exclusiveGroups) {
+        const range = validateGroup(group);
+        exclusiveMin = Math.min(exclusiveMin, range.min);
+        exclusiveMax = Math.max(exclusiveMax, range.max);
+      }
+      expectedMin += exclusiveMin;
+      expectedMax += exclusiveMax;
     }
 
     assert.equal(

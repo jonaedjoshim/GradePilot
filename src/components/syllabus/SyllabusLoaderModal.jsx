@@ -104,6 +104,9 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
   const [selectedPackages, setSelectedPackages] = useState(
     () => readLastSelection()?.selectedPackages ?? {},
   );
+  const [selectedExclusiveGroups, setSelectedExclusiveGroups] = useState(
+    () => readLastSelection()?.selectedExclusiveGroups ?? {},
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -208,12 +211,23 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
     [selectedYears, sessionByYear, baseSession, datasetsBySession],
   );
 
-  const groupsReady = selectedYearData.every((item) =>
-    (item.yearData.optionGroups ?? []).every((group) => {
+  const groupsReady = selectedYearData.every((item) => {
+    const regularReady = (item.yearData.optionGroups ?? []).every((group) => {
       const selected = selectedPackages[packageKey(item.year, group.id)] ?? [];
       return selected.length === group.choose;
-    }),
-  );
+    });
+    const exclusiveGroups = item.yearData.exclusiveOptionGroups ?? [];
+    const chosenExclusive = exclusiveGroups.find(
+      (group) => group.id === selectedExclusiveGroups[item.year],
+    );
+    const exclusiveReady =
+      exclusiveGroups.length === 0 ||
+      (Boolean(chosenExclusive) &&
+        (selectedPackages[packageKey(item.year, chosenExclusive.id)] ?? [])
+          .length === chosenExclusive.choose);
+
+    return regularReady && exclusiveReady;
+  });
 
   const preview = useMemo(() => {
     let count = 0;
@@ -231,10 +245,24 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
           credits += pkg.courses.reduce((sum, course) => sum + course.credits, 0);
         }
       }
+
+      const chosenExclusive = (yearData.exclusiveOptionGroups ?? []).find(
+        (group) => group.id === selectedExclusiveGroups[year],
+      );
+      if (chosenExclusive) {
+        const selected = new Set(
+          selectedPackages[packageKey(year, chosenExclusive.id)] ?? [],
+        );
+        for (const pkg of chosenExclusive.packages) {
+          if (!selected.has(pkg.id)) continue;
+          count += pkg.courses.length;
+          credits += pkg.courses.reduce((sum, course) => sum + course.credits, 0);
+        }
+      }
     }
 
     return { count, credits };
-  }, [selectedYearData, selectedPackages]);
+  }, [selectedYearData, selectedPackages, selectedExclusiveGroups]);
 
   const canLoad =
     Boolean(departmentSlug) &&
@@ -253,6 +281,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
     setSelectedYears([]);
     setSessionByYear({});
     setSelectedPackages({});
+    setSelectedExclusiveGroups({});
   };
 
   const handleFacultyChange = (facultyId) => {
@@ -267,6 +296,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
       setSelectedYears([]);
       setSessionByYear({});
       setSelectedPackages({});
+      setSelectedExclusiveGroups({});
     }
   };
 
@@ -274,6 +304,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
     setBaseSession(session);
     setSessionByYear({});
     setSelectedPackages({});
+    setSelectedExclusiveGroups({});
   };
 
   const toggleYear = (year) => {
@@ -295,6 +326,24 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
       }
       return next;
     });
+    setSelectedExclusiveGroups((previous) => {
+      const next = { ...previous };
+      delete next[year];
+      return next;
+    });
+  };
+
+  const selectExclusiveGroup = (year, groupId) => {
+    setSelectedExclusiveGroups((previous) => ({ ...previous, [year]: groupId }));
+    setSelectedPackages((previous) => {
+      const next = { ...previous };
+      for (const key of Object.keys(next)) {
+        if (key.startsWith(`${year}:`) && key !== packageKey(year, groupId)) {
+          delete next[key];
+        }
+      }
+      return next;
+    });
   };
 
   const togglePackage = (year, group, packageId) => {
@@ -308,6 +357,78 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
           : current;
       return { ...previous, [key]: next };
     });
+  };
+
+  const renderOptionGroup = (group, item, exclusiveActive = null) => {
+    const key = packageKey(item.year, group.id);
+    const selected = selectedPackages[key] ?? [];
+    const isActive = exclusiveActive === null || exclusiveActive;
+
+    return (
+      <div
+        key={group.id}
+        className={`rounded-xl border p-3 ${isActive ? "" : "opacity-60"}`}
+        style={{
+          borderColor:
+            exclusiveActive === true
+              ? "var(--gp-primary)"
+              : "var(--gp-border)",
+        }}
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p className="text-xs font-semibold" style={{ color: "var(--gp-text-secondary)" }}>
+            {t(group.label)}
+            <span style={{ color: "var(--gp-text-muted)" }}>
+              {" "}
+              {t("— choose {choose} ({selected}/{choose} selected)", {
+                choose: group.choose,
+                selected: selected.length,
+              })}
+            </span>
+          </p>
+
+          {exclusiveActive !== null && (
+            <button
+              type="button"
+              aria-pressed={exclusiveActive}
+              onClick={() => selectExclusiveGroup(item.year, group.id)}
+              className="gp-btn gp-btn-secondary px-2 py-1 text-[11px]"
+            >
+              {exclusiveActive ? t("Selected group") : t("Use this group")}
+            </button>
+          )}
+        </div>
+
+        <div className="mt-2 space-y-1.5">
+          {group.packages.map((pkg) => {
+            const checked = selected.includes(pkg.id);
+            const details = pkg.courses
+              .map(
+                (course) =>
+                  `${course.code} · ${course.title} (${t("{credit} cr", { credit: course.credits })})`,
+              )
+              .join("; ");
+            return (
+              <label key={pkg.id} className={`flex items-start gap-2.5 text-sm ${isActive ? "cursor-pointer" : "cursor-not-allowed"}`} style={{ color: "var(--gp-text)" }}>
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={!isActive}
+                  onChange={() => togglePackage(item.year, group, pkg.id)}
+                  className="mt-0.5 size-4 shrink-0 accent-(--gp-primary)"
+                />
+                <span>
+                  <span className="font-medium">{t(pkg.label ?? pkg.id)}</span>
+                  <span className="block text-[11px] leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>
+                    {details}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+    );
   };
 
   const handleLoad = async () => {
@@ -324,10 +445,18 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
         packagesForYear[group.id] =
           selectedPackages[packageKey(year, group.id)] ?? [];
       }
+      const chosenExclusive = (yearData.exclusiveOptionGroups ?? []).find(
+        (group) => group.id === selectedExclusiveGroups[year],
+      );
+      if (chosenExclusive) {
+        packagesForYear[chosenExclusive.id] =
+          selectedPackages[packageKey(year, chosenExclusive.id)] ?? [];
+      }
       rows.push(
         ...expandPreset(dataset, {
           years: [year],
           selectedPackages: packagesForYear,
+          selectedExclusiveGroups: chosenExclusive ? [chosenExclusive.id] : [],
         }),
       );
     }
@@ -351,6 +480,7 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
             selectedYears,
             sessionByYear,
             selectedPackages,
+            selectedExclusiveGroups,
           }),
         );
       } catch {
@@ -620,58 +750,27 @@ export default function SyllabusLoaderModal({ open, onClose, onLoad }) {
           )}
 
           {selectedYearData
-            .filter((item) => (item.yearData.optionGroups ?? []).length > 0)
+            .filter(
+              (item) =>
+                (item.yearData.optionGroups ?? []).length > 0 ||
+                (item.yearData.exclusiveOptionGroups ?? []).length > 0,
+            )
             .map((item) => (
               <div key={item.year}>
                 <h3 className="text-sm font-semibold" style={{ color: "var(--gp-text)" }}>
                   {t("4. Optional papers — {year}", { year: t(item.year) })}
                 </h3>
                 <div className="mt-2 space-y-3">
-                  {(item.yearData.optionGroups ?? []).map((group) => {
-                    const key = packageKey(item.year, group.id);
-                    const selected = selectedPackages[key] ?? [];
-                    return (
-                      <div key={group.id} className="rounded-xl border p-3" style={{ borderColor: "var(--gp-border)" }}>
-                        <p className="text-xs font-semibold" style={{ color: "var(--gp-text-secondary)" }}>
-                          {t(group.label)}
-                          <span style={{ color: "var(--gp-text-muted)" }}>
-                            {" "}
-                            {t("— choose {choose} ({selected}/{choose} selected)", {
-                              choose: group.choose,
-                              selected: selected.length,
-                            })}
-                          </span>
-                        </p>
-                        <div className="mt-2 space-y-1.5">
-                          {group.packages.map((pkg) => {
-                            const checked = selected.includes(pkg.id);
-                            const details = pkg.courses
-                              .map(
-                                (course) =>
-                                  `${course.code} · ${course.title} (${t("{credit} cr", { credit: course.credits })})`,
-                              )
-                              .join("; ");
-                            return (
-                              <label key={pkg.id} className="flex cursor-pointer items-start gap-2.5 text-sm" style={{ color: "var(--gp-text)" }}>
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={() => togglePackage(item.year, group, pkg.id)}
-                                  className="mt-0.5 size-4 shrink-0 accent-(--gp-primary)"
-                                />
-                                <span>
-                                  <span className="font-medium">{t(pkg.label ?? pkg.id)}</span>
-                                  <span className="block text-[11px] leading-relaxed" style={{ color: "var(--gp-text-muted)" }}>
-                                    {details}
-                                  </span>
-                                </span>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {(item.yearData.optionGroups ?? []).map((group) =>
+                    renderOptionGroup(group, item, null),
+                  )}
+                  {(item.yearData.exclusiveOptionGroups ?? []).map((group) =>
+                    renderOptionGroup(
+                      group,
+                      item,
+                      selectedExclusiveGroups[item.year] === group.id,
+                    ),
+                  )}
                 </div>
               </div>
             ))}

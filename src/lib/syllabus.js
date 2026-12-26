@@ -81,6 +81,9 @@ function toSubjectRow(course, yearName, createId, departmentSlug) {
  * @param {string[]} [selections.years] defaults to every year in the dataset
  * @param {Record<string, string[]>} [selections.selectedPackages]
  *   map of option-group id -> selected package ids
+ * @param {string[]} [selections.selectedExclusiveGroups]
+ *   ids of the chosen group from each year's exclusiveOptionGroups
+ *   alternatives (at most one per year)
  * @param {() => string} [createId] id factory (defaults to crypto.randomUUID)
  */
 export function expandPreset(dataset, selections = {}, createId) {
@@ -89,7 +92,11 @@ export function expandPreset(dataset, selections = {}, createId) {
   }
 
   const makeId = typeof createId === "function" ? createId : () => crypto.randomUUID();
-  const { years, selectedPackages = {} } = selections ?? {};
+  const {
+    years,
+    selectedPackages = {},
+    selectedExclusiveGroups = [],
+  } = selections ?? {};
   const availableYears = Object.keys(dataset.years);
   const requestedYears = years ?? availableYears;
 
@@ -112,7 +119,27 @@ export function expandPreset(dataset, selections = {}, createId) {
       rows.push(toSubjectRow(course, yearName, makeId, dataset.department));
     }
 
-    for (const group of year.optionGroups ?? []) {
+    // Exclusive groups are alternatives ("Either Group-A or Group-B"):
+    // expand only the one group the caller selected for this year.
+    const exclusiveGroups = year.exclusiveOptionGroups ?? [];
+    const chosenExclusiveIds = exclusiveGroups
+      .map((group) => group.id)
+      .filter((id) => selectedExclusiveGroups.includes(id));
+
+    if (chosenExclusiveIds.length > 1) {
+      throw new Error(
+        `At most one exclusive group may be selected (${yearName}), got ${chosenExclusiveIds.join(", ")}`,
+      );
+    }
+
+    const groupsToExpand = [
+      ...(year.optionGroups ?? []),
+      ...exclusiveGroups.filter((group) =>
+        selectedExclusiveGroups.includes(group.id),
+      ),
+    ];
+
+    for (const group of groupsToExpand) {
       const selectedIds = selectedPackages[group.id] ?? [];
       const packageIds = new Set(group.packages.map((pkg) => pkg.id));
 
