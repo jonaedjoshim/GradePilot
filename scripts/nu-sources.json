@@ -738,6 +738,45 @@
           }
         }
       }
+    },
+    "social-work": {
+      "title": "Social Work",
+      "programme": "bss-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BSS_Honours/Social_Work_First_Year_Pub_Date_12112025.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Social Work.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Social Work.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Social Work.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Social Work.doc"
+          }
+        }
+      }
     }
   }
 }
