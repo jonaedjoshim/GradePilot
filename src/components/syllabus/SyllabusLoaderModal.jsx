@@ -19,6 +19,12 @@ const SESSION_OPTIONS = [
     title: "Old syllabus (2013-2014)",
     description: "For students admitted before 2024-25. All four years available.",
   },
+  {
+    value: "2015-2016",
+    title: "Professional syllabus (2015-2016)",
+    description:
+      "For BBA in Tourism & Hospitality Management students. Semester programme effective from 2015-2016.",
+  },
 ];
 
 function availableYearsFor(datasetsBySession) {

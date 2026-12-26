@@ -3,7 +3,7 @@
 // downloaded. Data comes from https://www.nu.ac.bd/ (see scripts/nu-sources.json)
 // and is manually QA'd before it is committed here.
 
-export const NU_SESSIONS = ["2024-2025", "2013-2014"];
+export const NU_SESSIONS = ["2024-2025", "2015-2016", "2013-2014"];
 
 export const NU_PROGRAMME_LABELS = {
   "bsc-honours": "BSc Honours",
@@ -247,6 +247,13 @@ export const NU_DEPARTMENTS = [
     faculty: "life-earth",
     sessions: ["2024-2025", "2013-2014"],
   },
+  {
+    slug: "tourism-and-hospitality-management",
+    title: "Tourism & Hospitality Management",
+    programme: "bba-honours",
+    faculty: "business",
+    sessions: ["2015-2016"],
+  },
 ];
 
 const LOADERS = {
@@ -334,6 +341,8 @@ const LOADERS = {
     import("./departments/environmental-science/2013-2014.js"),
   "soil-science/2024-2025": () => import("./departments/soil-science/2024-2025.js"),
   "soil-science/2013-2014": () => import("./departments/soil-science/2013-2014.js"),
+  "tourism-and-hospitality-management/2015-2016": () =>
+    import("./departments/tourism-and-hospitality-management/2015-2016.js"),
 };
 
 export function isValidNuDepartment(slug) {

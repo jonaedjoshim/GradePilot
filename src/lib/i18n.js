@@ -557,6 +557,8 @@ const BN_TRANSLATIONS = {
   "Coming soon": "শীঘ্রই আসছে",
   "1. Faculty & department": "1. অনুষদ ও ডিপার্টমেন্ট",
   "Select faculty first": "আগে অনুষদ সিলেক্ট করো",
+  "Professional syllabus (2015-2016)": "প্রফেশনাল সিলেবাস (2015-2016)",
+  "For BBA in Tourism & Hospitality Management students. Semester programme effective from 2015-2016.": "BBA ইন Tourism & Hospitality Management শিক্ষার্থীদের জন্য। 2015-2016 থেকে কার্যকর সেমিস্টার প্রোগ্রাম।",
   "Use this group": "এই গ্রুপটি নাও",
   "Selected group": "নির্বাচিত গ্রুপ",
   "Close syllabus loader": "সিলেবাস লোডার বন্ধ করো",

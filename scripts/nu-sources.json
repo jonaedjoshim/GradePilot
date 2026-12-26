@@ -1301,6 +1301,34 @@
           }
         }
       }
+    },
+    "tourism-and-hospitality-management": {
+      "title": "Tourism & Hospitality Management",
+      "programme": "bba-honours",
+      "sessions": {
+        "2015-2016": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2019-07-03",
+            "url": "uploads/2018/syllabus_2019/BBA (Honours) in Tourism and Hospitality Management Syllabus_pub_date_03072019.pdf"
+          },
+          "2nd Year": {
+            "format": "pdf",
+            "publishedAt": "2019-07-03",
+            "url": "uploads/2018/syllabus_2019/BBA (Honours) in Tourism and Hospitality Management Syllabus_pub_date_03072019.pdf"
+          },
+          "3rd Year": {
+            "format": "pdf",
+            "publishedAt": "2019-07-03",
+            "url": "uploads/2018/syllabus_2019/BBA (Honours) in Tourism and Hospitality Management Syllabus_pub_date_03072019.pdf"
+          },
+          "4th Year": {
+            "format": "pdf",
+            "publishedAt": "2019-07-03",
+            "url": "uploads/2018/syllabus_2019/BBA (Honours) in Tourism and Hospitality Management Syllabus_pub_date_03072019.pdf"
+          }
+        }
+      }
     }
   }
 }
