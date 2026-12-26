@@ -699,6 +699,45 @@
           }
         }
       }
+    },
+    "sociology": {
+      "title": "Sociology",
+      "programme": "bss-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-25",
+            "url": "Syllabus/Syllabus_Honours/BSS_Honours/NU_HONOURS_1ST_YEAR_SOCIOLOGY_SYLLABUS_FINAL_24.11.25.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Sociology.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Sociology.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Sociology.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Sociology.doc"
+          }
+        }
+      }
     }
   }
 }
