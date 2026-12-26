@@ -1156,6 +1156,24 @@
           }
         }
       }
+    },
+    "psychology": {
+      "title": "Psychology",
+      "programme": "bsc-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BSc_Honours/Psychology_First_Year_Pub_Date_12112025.pdf"
+          },
+          "2nd Year": {
+            "format": "pdf",
+            "publishedAt": "2026-10-13",
+            "url": "Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_Psychology_Session-2024%E2%80%932025.pdf"
+          }
+        }
+      }
     }
   }
 }

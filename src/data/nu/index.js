@@ -219,6 +219,13 @@ export const NU_DEPARTMENTS = [
     faculty: "life-earth",
     sessions: ["2024-2025", "2013-2014"],
   },
+  {
+    slug: "psychology",
+    title: "Psychology",
+    programme: "bsc-honours",
+    faculty: "life-earth",
+    sessions: ["2024-2025"],
+  },
 ];
 
 const LOADERS = {
@@ -295,6 +302,7 @@ const LOADERS = {
   "botany/2013-2014": () => import("./departments/botany/2013-2014.js"),
   "zoology/2024-2025": () => import("./departments/zoology/2024-2025.js"),
   "zoology/2013-2014": () => import("./departments/zoology/2013-2014.js"),
+  "psychology/2024-2025": () => import("./departments/psychology/2024-2025.js"),
 };
 
 export function isValidNuDepartment(slug) {
