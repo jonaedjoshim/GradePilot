@@ -191,6 +191,13 @@ export const NU_DEPARTMENTS = [
     faculty: "science",
     sessions: ["2024-2025", "2013-2014"],
   },
+  {
+    slug: "biochemistry",
+    title: "Biochemistry and Molecular Biology",
+    programme: "bsc-honours",
+    faculty: "science",
+    sessions: ["2024-2025", "2013-2014"],
+  },
 ];
 
 const LOADERS = {
@@ -257,6 +264,10 @@ const LOADERS = {
     import("./departments/mathematics/2013-2014.js"),
   "statistics/2024-2025": () => import("./departments/statistics/2024-2025.js"),
   "statistics/2013-2014": () => import("./departments/statistics/2013-2014.js"),
+  "biochemistry/2024-2025": () =>
+    import("./departments/biochemistry/2024-2025.js"),
+  "biochemistry/2013-2014": () =>
+    import("./departments/biochemistry/2013-2014.js"),
 };
 
 export function isValidNuDepartment(slug) {

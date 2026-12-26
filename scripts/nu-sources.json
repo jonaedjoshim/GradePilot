@@ -997,6 +997,50 @@
           }
         }
       }
+    },
+    "biochemistry": {
+      "title": "Biochemistry and Molecular Biology",
+      "programme": "bsc-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BSc_Honours/Biochemistry_and_Molecular_Biology_First_Year_Pub_Date_12112025.pdf"
+          },
+          "2nd Year": {
+            "format": "pdf",
+            "publishedAt": "2026-10-18",
+            "url": "Syllabus/Syllabus_Honours/honours-second-year-2024%E2%80%932025/Second-Year-Syllabus_Biochemistry_Session-2024%E2%80%932025.pdf"
+          }
+        },
+        "2013-2014": {
+          "1st Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/1st%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Biochemistry and Molecular Biology.doc"
+          },
+          "2nd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/2nd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Biochemistry and Molecular Biology.doc"
+          },
+          "3rd Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/3rd%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Biochemistry and Molecular Biology.doc"
+          },
+          "4th Year": {
+            "format": "doc",
+            "publishedAt": null,
+            "archive": "uploads/Honours%20Syllabus%202013-2014/4th%20Year%20Honours%20Syllabus%202013-2014.zip",
+            "member": "Biochemistry and Molecular Biology.doc"
+          }
+        }
+      }
     }
   }
 }
