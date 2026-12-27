@@ -1329,6 +1329,19 @@
           }
         }
       }
+    },
+    "music": {
+      "title": "Music",
+      "programme": "ba-honours",
+      "sessions": {
+        "2024-2025": {
+          "1st Year": {
+            "format": "pdf",
+            "publishedAt": "2025-11-12",
+            "url": "Syllabus/Syllabus_Honours/BA_Honours/B.A._Honours_in_Music_ First_Year_2024_2025.pdf"
+          }
+        }
+      }
     }
   }
 }

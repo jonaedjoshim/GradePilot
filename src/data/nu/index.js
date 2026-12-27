@@ -254,6 +254,13 @@ export const NU_DEPARTMENTS = [
     faculty: "business",
     sessions: ["2015-2016"],
   },
+  {
+    slug: "music",
+    title: "Music",
+    programme: "ba-honours",
+    faculty: "arts",
+    sessions: ["2024-2025"],
+  },
 ];
 
 const LOADERS = {
@@ -343,6 +350,7 @@ const LOADERS = {
   "soil-science/2013-2014": () => import("./departments/soil-science/2013-2014.js"),
   "tourism-and-hospitality-management/2015-2016": () =>
     import("./departments/tourism-and-hospitality-management/2015-2016.js"),
+  "music/2024-2025": () => import("./departments/music/2024-2025.js"),
 };
 
 export function isValidNuDepartment(slug) {
